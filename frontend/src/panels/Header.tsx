@@ -1,7 +1,7 @@
 import type { Source } from "../api/client";
 import { useAppStore } from "../store/appStore";
 import { useRunStore, type RunStatus } from "../store/runStore";
-import { Button, Icon, Switch } from "../ui/controls";
+import { Button, Icon, Kbd, Switch } from "../ui/controls";
 
 const STATUS_TEXT: Record<RunStatus, string> = {
   idle: "Hazır",
@@ -85,18 +85,9 @@ export function Header({
         >
           <Icon name="expand" />
           {presentation ? "Sunumdan çık" : "Sunum"}
-          <kbd className="text-caption text-tertiary">P</kbd>
+          <Kbd k="P" />
         </Button>
       </div>
     </header>
-  );
-}
-
-export function AssumptionNote({ text }: { text: string }) {
-  return (
-    <p className="px-4 pb-3 text-caption text-tertiary">
-      <span className="font-semibold text-secondary">Varsayım: </span>
-      {text}
-    </p>
   );
 }

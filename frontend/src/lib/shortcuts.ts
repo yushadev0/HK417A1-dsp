@@ -1,4 +1,7 @@
-/** Klavye kısayolları: boşluk = oynat/duraklat, ←/→ = adım, 1–4 = hız, P = sunum modu. */
+/**
+ * Klavye kısayolları: boşluk = oynat/duraklat, ←/→ = adım, 1–4 = hız, P = sunum modu,
+ * C = sinematik kamera (sunum modunda).
+ */
 
 export const SPEEDS = [0.5, 1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
@@ -7,7 +10,8 @@ export type ShortcutAction =
   | { type: "toggle-play" }
   | { type: "step"; delta: -1 | 1 }
   | { type: "speed"; speed: Speed }
-  | { type: "presentation" };
+  | { type: "presentation" }
+  | { type: "cinematic" };
 
 interface KeyLike {
   key: string;
@@ -39,6 +43,9 @@ export function shortcutFor(event: KeyLike): ShortcutAction | null {
     case "p":
     case "P":
       return { type: "presentation" };
+    case "c":
+    case "C":
+      return { type: "cinematic" };
     case "1":
     case "2":
     case "3":

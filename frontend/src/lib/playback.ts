@@ -127,10 +127,51 @@ export function activePenalties(plan: Plan, time: number): PenaltyTag[] {
   return time >= step.penaltyStart && time < step.moveStart ? step.penalties : [];
 }
 
-/** Parçanın sökülmüş (patlatılmış) konumu için yerel öteleme: yön × mesafe. */
-export function removalOffset(part: Pick<PartOut, "direction" | "distance">): Vec3 {
-  const [x, y, z] = part.direction;
-  return [x * part.distance, y * part.distance, z * part.distance];
+/**
+ * Sökme yolunun köşe noktaları (yerel öteleme): ilk nokta takılı konum (0), son nokta sökülmüş
+ * konum. Her yol parçası bir öncekinin ucuna yön × mesafe ekler.
+ */
+export function pathPoints(path: PartOut["path"]): Vec3[] {
+  const points: Vec3[] = [[0, 0, 0]];
+  for (const { direction, distance } of path) {
+    const [x, y, z] = points[points.length - 1] as Vec3;
+    points.push([
+      x + direction[0] * distance,
+      y + direction[1] * distance,
+      z + direction[2] * distance,
+    ]);
+  }
+  return points;
+}
+
+/** Yol üzerinde `f` (0–1) oranındaki nokta. Oran yol uzunluğuna göre dağılır (sabit hız). */
+export function pointOnPath(points: Vec3[], f: number): Vec3 {
+  const lengths = points.slice(1).map((p, i) => {
+    const q = points[i] as Vec3;
+    return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  });
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let rest = Math.min(Math.max(f, 0), 1) * total;
+  for (let i = 0; i < lengths.length; i++) {
+    const len = lengths[i] as number;
+    const a = points[i] as Vec3;
+    const b = points[i + 1] as Vec3;
+    if (rest <= len || i === lengths.length - 1) {
+      const k = len > 0 ? Math.min(rest / len, 1) : 1;
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    }
+    rest -= len;
+  }
+  return points[points.length - 1] ?? [0, 0, 0];
+}
+
+/**
+ * Menteşe açan parçanın (ör. arka pim) hareket oranının bölünmesi: ilk yarıda parça kendi yolunu
+ * izler, ikinci yarıda menteşe döner. Takarken tersine: önce menteşe kapanır, sonra parça girer.
+ */
+export function splitHingeFactor(f: number): { path: number; hinge: number } {
+  const x = Math.min(Math.max(f, 0), 1);
+  return { path: Math.min(1, x * 2), hinge: Math.max(0, x * 2 - 1) };
 }
 
 /** Yumuşak hızlanıp yavaşlama (sinüs). */

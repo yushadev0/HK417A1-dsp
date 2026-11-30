@@ -9,11 +9,14 @@
 #   - after: bu parçadan ÖNCE sökülmesi gereken parçalar (sökme grafı).
 #     Takma grafı ayrı yazılmaz; bu kenarlar ters çevrilerek üretilir.
 #   - time: saniye. tool / orientation: aşağıdaki listelerden biri.
-#   - direction: sökme yönü, birim vektör. distance: metre.
-#     Eksenler: +X namlu yönü (ileri), +Y yukarı, +Z silahın sağ tarafı.
-#     Yönler gerçek hareketten türetilip patlatılmış görünümde parçalar birbirini ve gövdeyi
-#     örtmeyecek şekilde ayarlandı (ör. taşıyıcı geri-yukarı, el kundağı ileri-aşağı).
-#     kapak, kam_pimi, igne_pimi, igne: kapak_tasiyici'ye GÖRE hareket eder (GLB'de çocuğudur).
+#   - path: sökme yolu; sırayla uygulanan doğrusal hareketler (direction: birim vektör,
+#     distance: metre). Eksenler: +X namlu yönü (ileri), +Y yukarı, +Z silahın sağ tarafı.
+#     Yollar gerçek hareketi izler ve parçalar birbirinin içinden geçmez (ör. el kundağı önce
+#     namlu boyunca ileri kayıp ağızlıktan çıkar, sonra uzaklaşır). Blender'da çakışma
+#     denetimiyle doğrulandı. Yol, parçanın ebeveyninin yerel eksenlerindedir:
+#       - kapak, kam_pimi, igne_pimi, igne: kapak_tasiyici'ye göre (GLB'de onun çocuğu).
+#       - el_kundagi, piston, kapak_tasiyici, kurma_kolu: üst gövdeye göre; üst gövde
+#         açıldığında onunla birlikte döner (bkz. hinges).
 #   - body: true olan parça (govde) yalnızca deney modunda include_body açıkken sıraya girer.
 
 meta:
@@ -38,6 +41,27 @@ penalties:
   orientation_change: 3.0  # silahın tutuş yönünü değiştirmek
   branch_switch: 3.0       # bir daldan (A/B/C) diğerine atlamak (araya ortak parça girse de)
 
+# Menteşeler: sıraya girmeyen, yalnızca gösterimde dönen gövde kısımları. Maliyete etkisi yok.
+#   node: GLB node adı (parça değildir). Pivot node'un kendi orijinidir (ön pim ekseni).
+#   opens_with: bu parça söküldüğünde açılır, takıldığında kapanır. Parçanın hareketinin
+#     ilk yarısı kendi yolu, ikinci yarısı menteşenin dönüşüdür (önce pim çıkar, sonra açılır).
+#   axis: dönme ekseni (birim vektör, ebeveyn eksenlerinde). angle: derece.
+#   detaches_with (isteğe bağlı): bu parça söküldüğünde kısım tamamen ayrılır; düzleşerek
+#     detach_path boyunca alınır. opens_with'ten sonra sökülmesi gereken bir parça olmalı.
+#     Hareket bölmesi opens_with ile aynıdır (önce pim, sonra ayrılma).
+# Açı 55°: tampon ve yayının tüpten çıkıp açık gövdeden yukarı alınabildiği en küçük açı
+# (35° ve 45°'de üst gövdenin arka ucuna çarpıyorlar).
+hinges:
+  - node: ust_govde
+    name: Üst gövde
+    opens_with: arka_pim
+    axis: [0, 0, -1]   # arka uç yukarı kalkar
+    angle: 55
+    detaches_with: on_pim
+    detach_path:
+      - {direction: [0, 1, 0], distance: 0.18}
+      - {direction: [-1, 0, 0], distance: 0.15}   # el kundağı ağızlıktan çıkarken kadrajda kalsın
+
 parts:
   - id: sarjor
     name: Şarjör
@@ -46,8 +70,8 @@ parts:
     time: {disassembly: 3.0, assembly: 4.0}
     tool: el
     orientation: yan
-    direction: [0, -1, 0]
-    distance: 0.25
+    path:
+      - {direction: [0, -1, 0], distance: 0.25}
 
   - id: arka_pim
     name: Arka sökme pimi
@@ -56,8 +80,8 @@ parts:
     time: {disassembly: 4.0, assembly: 5.0}
     tool: pim_itici
     orientation: yan
-    direction: [0, 0, 1]
-    distance: 0.08
+    path:
+      - {direction: [0, 0, 1], distance: 0.08}
 
   - id: tampon
     name: Tampon
@@ -66,8 +90,10 @@ parts:
     time: {disassembly: 3.0, assembly: 5.0}
     tool: el
     orientation: dik
-    direction: [0, -1, 0]
-    distance: 0.18
+    path:
+      - {direction: [1, 0, 0], distance: 0.11}   # tüpten ileri
+      - {direction: [0, 1, 0], distance: 0.14}   # açık gövdeden yukarı
+      - {direction: [-1, 0, 0], distance: 0.3}   # dipçiğin üstüne (taşıyıcının yolunu açar)
 
   - id: tampon_yayi
     name: Tampon yayı
@@ -76,8 +102,9 @@ parts:
     time: {disassembly: 2.0, assembly: 4.0}
     tool: el
     orientation: dik
-    direction: [-0.6, -0.8, 0]
-    distance: 0.22
+    path:
+      - {direction: [1, 0, 0], distance: 0.18}
+      - {direction: [0, 1, 0], distance: 0.12}
 
   - id: kapak_tasiyici
     name: Kapak taşıyıcı
@@ -86,8 +113,9 @@ parts:
     time: {disassembly: 3.0, assembly: 4.0}
     tool: el
     orientation: yan
-    direction: [-0.8, 0.6, 0]
-    distance: 0.32
+    path:
+      - {direction: [-1, 0, 0], distance: 0.25}  # üst gövdenin arkasından kayarak
+      - {direction: [0, 1, 0], distance: 0.12}
 
   - id: kurma_kolu
     name: Kurma kolu
@@ -96,8 +124,9 @@ parts:
     time: {disassembly: 2.0, assembly: 3.0}
     tool: el
     orientation: yan
-    direction: [-0.6, 0.8, 0]
-    distance: 0.30
+    path:
+      - {direction: [-1, 0, 0], distance: 0.17}  # kanalından geriye
+      - {direction: [0, 1, 0], distance: 0.04}
 
   - id: igne_pimi
     name: İğne tutma pimi
@@ -106,8 +135,8 @@ parts:
     time: {disassembly: 3.0, assembly: 4.0}
     tool: pim_itici
     orientation: ters
-    direction: [0, 0, 1]
-    distance: 0.05
+    path:
+      - {direction: [0, 0, 1], distance: 0.05}
 
   - id: igne
     name: Ateşleme iğnesi
@@ -116,8 +145,8 @@ parts:
     time: {disassembly: 2.0, assembly: 3.0}
     tool: el
     orientation: dik
-    direction: [-1, 0, 0]
-    distance: 0.10
+    path:
+      - {direction: [-1, 0, 0], distance: 0.1}
 
   - id: kam_pimi
     name: Kam pimi
@@ -126,8 +155,8 @@ parts:
     time: {disassembly: 2.0, assembly: 3.0}
     tool: el
     orientation: ters
-    direction: [0, 1, 0]
-    distance: 0.06
+    path:
+      - {direction: [0, 1, 0], distance: 0.06}
 
   - id: kapak
     name: Kapak (bolt)
@@ -136,8 +165,8 @@ parts:
     time: {disassembly: 3.0, assembly: 4.0}
     tool: el
     orientation: yan
-    direction: [1, 0, 0]
-    distance: 0.08
+    path:
+      - {direction: [1, 0, 0], distance: 0.08}
 
   - id: on_pim
     name: Ön pim
@@ -146,8 +175,8 @@ parts:
     time: {disassembly: 4.0, assembly: 5.0}
     tool: pim_itici
     orientation: yan
-    direction: [0, 0, 1]
-    distance: 0.08
+    path:
+      - {direction: [0, 0, 1], distance: 0.08}
 
   - id: el_kundagi
     name: El kundağı
@@ -156,8 +185,9 @@ parts:
     time: {disassembly: 6.0, assembly: 8.0}
     tool: el
     orientation: ters
-    direction: [0.6, -0.8, 0]
-    distance: 0.28
+    path:
+      - {direction: [1, 0, 0], distance: 0.48}   # namlu boyunca, ağızlığı geçene kadar
+      - {direction: [0, -1, 0], distance: 0.15}
 
   - id: piston
     name: Piston ve piston yayı
@@ -166,8 +196,9 @@ parts:
     time: {disassembly: 5.0, assembly: 7.0}
     tool: el
     orientation: ters
-    direction: [0, 1, 0]
-    distance: 0.15
+    path:
+      - {direction: [0, 1, 0], distance: 0.05}
+      - {direction: [1, 0, 0], distance: 0.1}
 
   # Gövde ve namlu: normalde sabit node. Yalnızca deney modunda (include_body) sökülebilir.
   # Öncelik: tüm uç parçalar ondan önce çıkmalı.
@@ -179,5 +210,5 @@ parts:
     time: {disassembly: 5.0, assembly: 6.0}
     tool: el
     orientation: yan
-    direction: [0, 1, 0]
-    distance: 0.40
+    path:
+      - {direction: [0, 1, 0], distance: 0.4}

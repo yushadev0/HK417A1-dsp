@@ -26,6 +26,14 @@ class ModelError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class PathSegment:
+    """Sökme yolunun bir doğrusal parçası: birim yön × mesafe (metre)."""
+
+    direction: tuple[float, float, float]
+    distance: float
+
+
+@dataclass(frozen=True, slots=True)
 class Part:
     id: str
     name: str
@@ -35,9 +43,21 @@ class Part:
     assembly_time: float
     tool: str
     orientation: str
-    direction: tuple[float, float, float]
-    distance: float
+    path: tuple[PathSegment, ...]
     body: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Hinge:
+    """Sıraya girmeyen, yalnızca gösterimde dönen gövde kısmı (ör. üst gövde)."""
+
+    node: str
+    name: str
+    opens_with: str
+    axis: tuple[float, float, float]
+    angle: float
+    detaches_with: str | None = None
+    detach_path: tuple[PathSegment, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +76,7 @@ class Model:
     orientations: tuple[str, ...]
     penalties: Penalties
     parts: tuple[Part, ...]
+    hinges: tuple[Hinge, ...] = ()
 
     def part(self, part_id: str) -> Part:
         for part in self.parts:
@@ -119,6 +140,14 @@ def parse_model(data: Any) -> Model:  # noqa: ANN401 - ham YAML verisi
         if not p.body and any(a in bodies for a in p.after):
             raise ModelError(f"'{p.id}' gövdeye bağlı olamaz; gövde her zaman en son çıkar")
 
+    raw_hinges = root.get("hinges", [])
+    if not isinstance(raw_hinges, list):
+        raise ModelError("'hinges' bir liste olmalı")
+    hinges = tuple(_parse_hinge(raw, i, parts) for i, raw in enumerate(raw_hinges))
+    nodes = [h.node for h in hinges]
+    if len(set(nodes)) != len(nodes):
+        raise ModelError(f"Tekrarlanan menteşe node'ları: {nodes}")
+
     return Model(
         name=str(meta.get("name", "")),
         assumption=str(meta.get("assumption", "")).strip(),
@@ -127,6 +156,7 @@ def parse_model(data: Any) -> Model:  # noqa: ANN401 - ham YAML verisi
         orientations=orientations,
         penalties=penalties,
         parts=parts,
+        hinges=hinges,
     )
 
 
@@ -197,15 +227,7 @@ def _parse_part(
         raise ModelError(f"{where}: bilinmeyen yön {orientation!r}")
 
     time = _mapping(d.get("time"), f"{where}.time")
-    direction = d.get("direction")
-    if (
-        not isinstance(direction, list)
-        or len(direction) != 3
-        or not all(isinstance(x, int | float) for x in direction)
-    ):
-        raise ModelError(f"{where}: direction üç sayıdan oluşan bir liste olmalı")
-    if abs(math.hypot(*direction) - 1.0) > _UNIT_TOLERANCE:
-        raise ModelError(f"{where}: direction birim vektör olmalı, gelen: {direction}")
+    path = _parse_path(d.get("path"), where)
 
     return Part(
         id=part_id,
@@ -216,10 +238,95 @@ def _parse_part(
         assembly_time=_non_negative(time.get("assembly"), f"{where}.time.assembly"),
         tool=str(tool),
         orientation=str(orientation),
-        direction=(float(direction[0]), float(direction[1]), float(direction[2])),
-        distance=_non_negative(d.get("distance"), f"{where}.distance"),
+        path=path,
         body=bool(d.get("body", False)),
     )
+
+
+def _ancestors(part_id: str, after: Mapping[str, tuple[str, ...]]) -> set[str]:
+    """Bir parçadan önce (dolaylı olarak) sökülmesi gereken tüm parçalar."""
+    seen: set[str] = set()
+    stack = list(after[part_id])
+    while stack:
+        current = stack.pop()
+        if current not in seen:
+            seen.add(current)
+            stack.extend(after[current])
+    return seen
+
+
+def _parse_hinge(raw: Any, index: int, parts: tuple[Part, ...]) -> Hinge:  # noqa: ANN401
+    part_ids = {p.id for p in parts}
+    where = f"hinges[{index}]"
+    d = _mapping(raw, where)
+    node = d.get("node")
+    if not isinstance(node, str) or not _ID_PATTERN.match(node):
+        raise ModelError(f"{where}: node snake_case ve ASCII olmalı, gelen: {node!r}")
+    if node in part_ids:
+        raise ModelError(f"{where}: node '{node}' bir parça kimliğiyle aynı olamaz")
+    opens_with = d.get("opens_with")
+    if opens_with not in part_ids:
+        raise ModelError(f"{where}: opens_with bilinmeyen parça {opens_with!r}")
+    angle = d.get("angle")
+    if isinstance(angle, bool) or not isinstance(angle, int | float) or not 0 < abs(angle) <= 180:
+        raise ModelError(f"{where}: angle 0 ile 180 derece arasında olmalı, gelen: {angle!r}")
+
+    detaches_with = d.get("detaches_with")
+    detach_path: tuple[PathSegment, ...] = ()
+    if detaches_with is not None:
+        if detaches_with not in part_ids:
+            raise ModelError(f"{where}: detaches_with bilinmeyen parça {detaches_with!r}")
+        after = {p.id: p.after for p in parts}
+        if opens_with not in _ancestors(detaches_with, after):
+            raise ModelError(
+                f"{where}: detaches_with '{detaches_with}', opens_with '{opens_with}' "
+                "söküldükten sonra sökülmeli"
+            )
+        detach_path = _parse_path(d.get("detach_path"), where, key="detach_path")
+    elif "detach_path" in d:
+        raise ModelError(f"{where}: detach_path yalnızca detaches_with ile birlikte verilir")
+
+    return Hinge(
+        node=node,
+        name=str(d.get("name", node)),
+        opens_with=str(opens_with),
+        axis=_unit_vector(d.get("axis"), f"{where}.axis"),
+        angle=float(angle),
+        detaches_with=None if detaches_with is None else str(detaches_with),
+        detach_path=detach_path,
+    )
+
+
+def _unit_vector(raw: Any, where: str) -> tuple[float, float, float]:  # noqa: ANN401
+    if (
+        not isinstance(raw, list)
+        or len(raw) != 3
+        or not all(isinstance(x, int | float) and not isinstance(x, bool) for x in raw)
+    ):
+        raise ModelError(f"{where}: üç sayıdan oluşan bir liste olmalı")
+    if abs(math.hypot(*raw) - 1.0) > _UNIT_TOLERANCE:
+        raise ModelError(f"{where}: birim vektör olmalı, gelen: {raw}")
+    return (float(raw[0]), float(raw[1]), float(raw[2]))
+
+
+def _parse_path(raw: Any, where: str, key: str = "path") -> tuple[PathSegment, ...]:  # noqa: ANN401
+    if not isinstance(raw, list) or not raw:
+        raise ModelError(f"{where}: {key} boş olmayan bir liste olmalı")
+    segments = []
+    for i, seg_raw in enumerate(raw):
+        at = f"{where}.{key}[{i}]"
+        seg = _mapping(seg_raw, at)
+        direction = _unit_vector(seg.get("direction"), f"{at}.direction")
+        distance = _non_negative(seg.get("distance"), f"{at}.distance")
+        if distance == 0:
+            raise ModelError(f"{at}: distance sıfırdan büyük olmalı")
+        segments.append(
+            PathSegment(
+                direction=direction,
+                distance=distance,
+            )
+        )
+    return tuple(segments)
 
 
 def _mapping(value: Any, where: str) -> Mapping[str, Any]:  # noqa: ANN401

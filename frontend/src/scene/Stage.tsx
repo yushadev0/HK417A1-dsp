@@ -10,28 +10,31 @@ import {
   OrbitControls,
   useGLTF,
 } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import * as THREE from "three";
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { DRACO_URL, MODEL_URL } from "../api/client";
-import type { PartOut } from "../api/types";
+import type { HingeOut, PartOut } from "../api/types";
 import { activePenalties, partFactors, SEEK_EPSILON, stepAt, type Plan } from "../lib/playback";
 import { useAppStore } from "../store/appStore";
 import { usePlaybackStore } from "../store/playbackStore";
-import { motion, palette } from "../ui/tokens";
+import { layout, motion, palette } from "../ui/tokens";
+import { useReducedMotion } from "../ui/useReducedMotion";
+import { DRIFT_PER_SECOND, followFactor, shotDirection, shotDistance, shotFor } from "./cinematic";
 import { applyFactors, applyHighlights, buildRig, partOf, type Highlight, type Rig } from "./rig";
 
 interface StageProps {
   parts: PartOut[];
+  hinges: HingeOut[];
   partNames: Record<string, string>;
   plan: Plan | null;
   modelFileAvailable: boolean;
   onRig: (rig: Rig) => void;
 }
 
-export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: StageProps) {
+export function Stage({ parts, hinges, partNames, plan, modelFileAvailable, onRig }: StageProps) {
   const shadows = useAppStore((s) => s.shadows);
   const [rig, setRig] = useState<Rig | null>(null);
   const hover = useStableHover();
@@ -69,16 +72,23 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
           <ModelBoundary
             key={partsKey}
             fallback={
-              <WeaponRig scene={null} parts={parts} tint={palette.placeholder} onRig={handleRig} />
+              <WeaponRig
+                scene={null}
+                parts={parts}
+                hinges={hinges}
+                tint={palette.placeholder}
+                onRig={handleRig}
+              />
             }
           >
-            <GlbWeapon parts={parts} tint={palette.placeholder} onRig={handleRig} />
+            <GlbWeapon parts={parts} hinges={hinges} tint={palette.placeholder} onRig={handleRig} />
           </ModelBoundary>
         ) : (
           <WeaponRig
             key={partsKey}
             scene={null}
             parts={parts}
+            hinges={hinges}
             tint={palette.placeholder}
             onRig={handleRig}
           />
@@ -119,6 +129,7 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
         target={FRAME_TARGET}
       />
       <CameraFit />
+      <CinematicCamera rig={rig} plan={plan} />
     </Canvas>
   );
 }
@@ -129,49 +140,206 @@ const FRAME_HALF_HEIGHT = 0.42;
 const FRAME_TARGET: [number, number, number] = [0, -0.02, 0];
 const VIEW_DIRECTION = new THREE.Vector3(0.13, 0.12, 1).normalize();
 
+interface Pose {
+  position: THREE.Vector3;
+  target: THREE.Vector3;
+}
+
 /**
- * Tuval boyutu değişince kamerayı, patlatılmış görünüm tam sığacak en yakın mesafeye alır.
- * Yalnızca boyut değişiminde çalışır; kullanıcının döndürdüğü açıyı bozmaz.
+ * Patlatılmış görünümün tamamını gösteren başlangıç pozu. Sunum modunda sağdaki panelin
+ * kapladığı yer hariç tutulur: kadraj daralır, görüntü merkezi boş alanın ortasına kayar.
+ */
+function homePose(
+  camera: THREE.PerspectiveCamera,
+  width: number,
+  height: number,
+  presentation: boolean,
+): Pose {
+  const rail = presentation ? layout.railWidth + layout.railInset : 0;
+  const free = Math.max(width - rail, 1);
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const aspect = free / height;
+  const distance = Math.max(FRAME_HALF_HEIGHT / tan, FRAME_HALF_WIDTH / (tan * aspect)) * 1.05;
+  const target = new THREE.Vector3(...FRAME_TARGET);
+  return { position: VIEW_DIRECTION.clone().multiplyScalar(distance).add(target), target };
+}
+
+/**
+ * Görüntüyü yatayda kaydırır (film ofseti): sunum modunda görüntü merkezi, sağdaki panelin
+ * dışında kalan boş alanın ortasına gelir. Kameranın en-boy oranına dokunmaz.
+ */
+function applyViewShift(
+  camera: THREE.PerspectiveCamera,
+  width: number,
+  presentation: boolean,
+): void {
+  const shiftPx = presentation ? (layout.railWidth + layout.railInset) / 2 : 0;
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  camera.filmOffset =
+    width > 0 ? (shiftPx / width) * 2 * tan * camera.aspect * camera.getFilmWidth() : 0;
+  camera.updateProjectionMatrix();
+}
+
+/**
+ * Tuval boyutu veya sunum modu değişince kamerayı, patlatılmış görünüm tam sığacak en yakın
+ * mesafeye alır. Kullanıcının döndürdüğü açıyı yalnızca bu durumlarda sıfırlar.
  */
 function CameraFit() {
   const camera = useThree((s) => s.camera);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
+  const presentation = useAppStore((s) => s.presentation);
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera) || height === 0) return;
-    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const aspect = width / height;
-    const distance = Math.max(FRAME_HALF_HEIGHT / tan, FRAME_HALF_WIDTH / (tan * aspect)) * 1.05;
-    camera.position
-      .copy(VIEW_DIRECTION)
-      .multiplyScalar(distance)
-      .add(new THREE.Vector3(...FRAME_TARGET));
-    camera.lookAt(...FRAME_TARGET);
-  }, [camera, width, height]);
+    applyViewShift(camera, width, presentation);
+    const pose = homePose(camera, width, height, presentation);
+    camera.position.copy(pose.position);
+    camera.lookAt(pose.target);
+  }, [camera, width, height, presentation]);
   return null;
+}
+
+type CinemaMode = "idle" | "follow" | "home";
+
+/** drei OrbitControls'un burada kullanılan kısmı (yalnızca `enabled` iken kendini günceller). */
+interface OrbitControlsImpl {
+  enabled: boolean;
+  target: THREE.Vector3;
+}
+
+/**
+ * Sinematik kamera (sunum modu + "Sinematik" açıkken, oynarken): her adımda kamera sökülen
+ * parçayı (ve onun açtığı menteşeyi) kendi açısından çerçeveler, adım boyunca yavaşça döner ve
+ * parçayı yumuşakça takip eder. Sıra bitince ya da kapatılınca geniş plana döner. Duraklatınca
+ * kontrol kullanıcıya geçer. Hareket azaltma açıksa kayma yerine kesme geçişler kullanılır.
+ */
+function CinematicCamera({ rig, plan }: { rig: Rig | null; plan: Plan | null }) {
+  const presentation = useAppStore((s) => s.presentation);
+  const cinematic = usePlaybackStore((s) => s.cinematic);
+  const reduced = useReducedMotion();
+  const get = useThree((s) => s.get);
+  const state = useRef({ mode: "idle" as CinemaMode, step: -1, stepStart: 0 });
+  const scratch = useMemo(
+    () => ({
+      box: new THREE.Box3(),
+      sphere: new THREE.Sphere(),
+      position: new THREE.Vector3(),
+      direction: new THREE.Vector3(),
+    }),
+    [],
+  );
+
+  useFrame(({ camera, clock, size, controls: raw }, dt) => {
+    const controls = raw as unknown as OrbitControlsImpl | null;
+    if (!controls || !(camera instanceof THREE.PerspectiveCamera)) return;
+    const s = state.current;
+    const playback = usePlaybackStore.getState();
+    const active = presentation && cinematic && rig !== null && plan !== null;
+    const step = plan?.steps[playback.stepIndex];
+
+    if (active && playback.playing && step && !playback.finished) {
+      s.mode = "follow";
+    } else if (s.mode === "follow") {
+      // Sıra bitti ya da sinematik kapandı: geniş plana dön. Duraklatıldıysa kontrol kullanıcıda.
+      s.mode = active && !playback.finished && playback.playing === false && step ? "idle" : "home";
+    }
+    controls.enabled = s.mode === "idle";
+    if (s.mode === "idle") return;
+
+    let cut = false;
+    if (s.mode === "follow" && step && rig) {
+      if (s.step !== step.index) {
+        s.step = step.index;
+        s.stepStart = clock.elapsedTime;
+        cut = reduced;
+      }
+      // Çerçevelenecek nesneler: parça (çocuklarıyla) ve bu adımda dönen/ayrılan gövde kısmı.
+      scratch.box.makeEmpty();
+      const part = rig.parts.get(step.part);
+      if (part) scratch.box.expandByObject(part.object);
+      for (const hinge of rig.hinges) {
+        if (hinge.opensWith === step.part || hinge.detachesWith === step.part) {
+          scratch.box.expandByObject(hinge.object);
+        }
+      }
+      if (scratch.box.isEmpty()) return;
+      scratch.box.getBoundingSphere(scratch.sphere);
+      const drift = reduced ? 0 : (clock.elapsedTime - s.stepStart) * DRIFT_PER_SECOND;
+      const [x, y, z] = shotDirection(shotFor(step.index), drift);
+      scratch.direction.set(x, y, z);
+      scratch.position
+        .copy(scratch.direction)
+        .multiplyScalar(shotDistance(scratch.sphere.radius, camera.fov))
+        .add(scratch.sphere.center);
+      moveCamera(
+        camera,
+        controls,
+        scratch.position,
+        scratch.sphere.center,
+        cut ? 1 : followFactor(dt),
+      );
+      return;
+    }
+
+    // Geniş plana dönüş.
+    s.step = -1;
+    const home = homePose(camera, size.width, size.height, presentation);
+    const k = reduced ? 1 : followFactor(dt, 1.6);
+    moveCamera(camera, controls, home.position, home.target, k);
+    if (camera.position.distanceTo(home.position) < 0.002) {
+      s.mode = "idle";
+      controls.enabled = true;
+    }
+  });
+
+  // Bileşen kalkarsa kontrol kullanıcıya geri verilir.
+  useEffect(
+    () => () => {
+      const controls = get().controls as unknown as OrbitControlsImpl | null;
+      if (controls) controls.enabled = true;
+    },
+    [get],
+  );
+  return null;
+}
+
+function moveCamera(
+  camera: THREE.PerspectiveCamera,
+  controls: OrbitControlsImpl,
+  position: THREE.Vector3,
+  target: THREE.Vector3,
+  k: number,
+): void {
+  camera.position.lerp(position, k);
+  controls.target.lerp(target, k);
+  camera.lookAt(controls.target);
 }
 
 function GlbWeapon({
   parts,
+  hinges,
   tint,
   onRig,
 }: {
   parts: PartOut[];
+  hinges: HingeOut[];
   tint: string;
   onRig: (rig: Rig) => void;
 }) {
   const { scene } = useGLTF(MODEL_URL, DRACO_URL);
-  return <WeaponRig scene={scene} parts={parts} tint={tint} onRig={onRig} />;
+  return <WeaponRig scene={scene} parts={parts} hinges={hinges} tint={tint} onRig={onRig} />;
 }
 
 function WeaponRig({
   scene,
   parts,
+  hinges,
   tint,
   onRig,
 }: {
   scene: THREE.Object3D | null;
   parts: PartOut[];
+  hinges: HingeOut[];
   tint: string;
   onRig: (rig: Rig) => void;
 }) {
@@ -179,8 +347,8 @@ function WeaponRig({
   useEffect(() => {
     if (built.current) return;
     built.current = true;
-    onRig(buildRig(scene, parts, tint));
-  }, [scene, parts, tint, onRig]);
+    onRig(buildRig(scene, parts, hinges, tint));
+  }, [scene, parts, hinges, tint, onRig]);
   return null;
 }
 
@@ -270,6 +438,12 @@ function usePlaybackDriver(rig: Rig | null, plan: Plan | null): void {
     const render = () => {
       applyFactors(rig, partFactors(plan, proxy.t));
       const finished = proxy.t >= plan.duration - 1e-6;
+      // t = 0: henüz hiçbir adım başlamadı (ilk parça vurgulanmaz). Adıma atlama küçük bir
+      // pay (SEEK_EPSILON) ekler, böylece 1. adıma gidildiğinde vurgu görünür.
+      if (proxy.t <= 0) {
+        usePlaybackStore.getState().report(-1, [], false, false);
+        return;
+      }
       const index = stepAt(plan, proxy.t);
       const midStep = proxy.t - (plan.steps[index]?.penaltyStart ?? 0) > MID_STEP_S;
       usePlaybackStore.getState().report(index, activePenalties(plan, proxy.t), finished, midStep);

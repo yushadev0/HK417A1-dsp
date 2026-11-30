@@ -91,6 +91,10 @@ export function useShortcuts(stepCount: number): void {
         case "presentation":
           useAppStore.getState().togglePresentation();
           break;
+        case "cinematic":
+          if (!useAppStore.getState().presentation) return;
+          playback.setCinematic(!playback.cinematic);
+          break;
       }
     };
     // Fareyle bir düğmeye tıklandıktan sonra odak orada kalır; boşluk hem kısayolu hem düğmeyi
@@ -111,6 +115,11 @@ export function useShortcuts(stepCount: number): void {
 export function usePresentationFullscreen(): void {
   const presentation = useAppStore((s) => s.presentation);
   const setPresentation = useAppStore((s) => s.setPresentation);
+
+  useEffect(() => {
+    // Sinematik yalnızca sunum modunda anlamlı; çıkınca kapanır (hız kilidi de kalkar).
+    if (!presentation) usePlaybackStore.getState().setCinematic(false);
+  }, [presentation]);
 
   useEffect(() => {
     const doc = document;

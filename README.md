@@ -242,5 +242,6 @@ algoritma ya da maliyet hesabı yapmaz; her şey backend'den gelir.
 - **Kısıtsız deney modu:** kuralı çiğneyen adımlar zaman çizelgesinde kırmızı ve uyarı
   ikonuyla işaretlenir; 3D'de parça yarı saydam kırmızı bir "hayalet" olarak geçer.
 - **Klavye:** boşluk = oynat/duraklat, ←/→ = adım, 1–4 = hız (0,5×–4×), P = sunum modu
-  (paneller gizlenir, tam ekran, yazılar büyür).
+  (üst başlık ve paneller gizlenir, tam ekran, yazılar büyür; zaman çizelgesi sağda dikey bir
+  panele geçer), C = sinematik kamera (sunum modunda; kamera sökülen parçayı takip eder).
 - Çevrimdışı çalışır: CDN, uzak font veya uzak model yok (çalışırken dışarıya istek gitmez).

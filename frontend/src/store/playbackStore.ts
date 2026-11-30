@@ -7,6 +7,9 @@ import { create } from "zustand";
 import { navigateTarget, type PenaltyTag } from "../lib/playback";
 import type { Speed } from "../lib/shortcuts";
 
+/** Sinematik kamerada oynatma hızı sabittir: kamera hareketleri yetişsin, izlenebilir olsun. */
+export const CINEMATIC_SPEED: Speed = 0.5;
+
 interface PlaybackState {
   selectedLabel: string | null;
   playing: boolean;
@@ -20,11 +23,16 @@ interface PlaybackState {
   midStep: boolean;
   /** Adıma atlama isteği; `nonce` aynı adıma tekrar atlamayı mümkün kılar. */
   seek: { index: number; nonce: number } | null;
+  /** Sunum modunda sinematik kamera: oynarken kamera aktif parçayı takip eder. */
+  cinematic: boolean;
+  /** Sinematik açıkken hız CINEMATIC_SPEED'e kilitlenir; kapanınca bu hıza dönülür. */
+  speedBeforeCinematic: Speed;
 
   select: (label: string | null) => void;
   setPlaying: (playing: boolean) => void;
   togglePlaying: () => void;
   setSpeed: (speed: Speed) => void;
+  setCinematic: (cinematic: boolean) => void;
   /** Belirli bir adımın başına atla (oynatma durur). */
   seekTo: (index: number) => void;
   /** ←/→. Adım bilgisi hemen güncellenir: art arda basışlar bayat değeri okumaz. */
@@ -41,6 +49,8 @@ export const usePlaybackStore = create<PlaybackState>((set) => ({
   finished: false,
   midStep: false,
   seek: null,
+  cinematic: false,
+  speedBeforeCinematic: 1,
 
   select: (selectedLabel) =>
     set({
@@ -54,7 +64,14 @@ export const usePlaybackStore = create<PlaybackState>((set) => ({
     }),
   setPlaying: (playing) => set({ playing }),
   togglePlaying: () => set((s) => ({ playing: !s.playing })),
-  setSpeed: (speed) => set({ speed }),
+  setSpeed: (speed) => set((s) => (s.cinematic ? s : { speed })),
+  setCinematic: (cinematic) =>
+    set((s) => {
+      if (cinematic === s.cinematic) return s;
+      return cinematic
+        ? { cinematic, speedBeforeCinematic: s.speed, speed: CINEMATIC_SPEED }
+        : { cinematic, speed: s.speedBeforeCinematic };
+    }),
   seekTo: (index) =>
     set((s) => ({
       playing: false,

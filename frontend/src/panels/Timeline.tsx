@@ -7,23 +7,31 @@ import { SPEEDS, type Speed } from "../lib/shortcuts";
 import { useAppStore } from "../store/appStore";
 import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore } from "../store/runStore";
-import { Button, Icon, Segmented } from "../ui/controls";
+import { Button, Icon, Kbd, Segmented, Switch } from "../ui/controls";
 import { seconds } from "../ui/format";
 import { palette } from "../ui/tokens";
 import { useReducedMotion } from "../ui/useReducedMotion";
 
 const PHASE_TEXT = { disassembly: "Sökme", assembly: "Takma" } as const;
 
+/**
+ * Oynatma ve adım şeridi. `bar`: alttaki yatay çubuk. `rail`: sunum modunda sağdaki yüzen,
+ * yukarıdan aşağı akan panel (sinematik kamera seçeneği yalnızca burada).
+ */
 export function Timeline({
   plan,
   partNames,
   algorithms,
+  layout = "bar",
 }: {
   plan: Plan | null;
   partNames: Record<string, string>;
   algorithms: AlgorithmInfo[];
+  layout?: "bar" | "rail";
 }) {
   const presentation = useAppStore((s) => s.presentation);
+  const cinematic = usePlaybackStore((s) => s.cinematic);
+  const rail = layout === "rail";
   const order = useRunStore((s) => s.order);
   const labels = useRunStore((s) => s.labels);
   const { selectedLabel, playing, speed, stepIndex, finished } = usePlaybackStore();
@@ -48,14 +56,14 @@ export function Timeline({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2">
+    <div className={`flex flex-col gap-3 ${rail ? "h-full min-h-0" : ""}`}>
+      <div className={`flex gap-3 ${rail ? "flex-col" : "flex-wrap items-center"}`}>
+        <label className={`flex gap-2 ${rail ? "flex-col" : "items-center"}`}>
           <span className="text-caption text-secondary">Oynatılan sıra</span>
           <select
             value={selectedLabel ?? ""}
             onChange={(e) => select(e.target.value || null)}
-            className="h-9 rounded-control bg-raised px-2 text-body text-primary"
+            className={`h-9 rounded-control bg-raised px-2 text-body text-primary ${rail ? "w-full" : ""}`}
           >
             {playable.map((l) => {
               const run = labels[l];
@@ -73,7 +81,11 @@ export function Timeline({
           </select>
         </label>
 
-        <div className="flex items-center gap-1" role="group" aria-label="Oynatma">
+        <div
+          className={`flex items-center gap-1 ${rail ? "w-full" : ""}`}
+          role="group"
+          aria-label="Oynatma"
+        >
           <Button
             kind="plain"
             ariaLabel="Önceki adım (←)"
@@ -81,17 +93,18 @@ export function Timeline({
             onClick={() => step(-1)}
             disabled={stepIndex <= 0 && !midStep && !finished}
           >
-            <Icon name="prev" />
+            <Kbd k="left" />
           </Button>
           <Button
-            kind="secondary"
+            kind={rail ? "primary" : "secondary"}
             ariaLabel={playing ? "Duraklat (boşluk)" : "Oynat (boşluk)"}
             title={playing ? "Duraklat (boşluk)" : "Oynat (boşluk)"}
             onClick={togglePlaying}
-            className="w-24"
+            className={rail ? "flex-1" : "min-w-36"}
           >
             <Icon name={playing ? "pause" : "play"} />
             {playing ? "Duraklat" : finished ? "Baştan" : "Oynat"}
+            <Kbd k="space" tone={rail ? "onAccent" : "default"} />
           </Button>
           <Button
             kind="plain"
@@ -100,30 +113,46 @@ export function Timeline({
             onClick={() => step(1)}
             disabled={stepIndex >= steps.length - 1}
           >
-            <Icon name="next" />
+            <Kbd k="right" />
           </Button>
         </div>
 
-        <div className="w-56">
+        <div className={rail ? "" : "w-80"}>
           <Segmented<Speed>
-            label="Hız (1–4)"
+            label={cinematic ? "Hız (sinematikte 0,5×)" : "Hız (1–4)"}
             hideLabel
-            options={SPEEDS.map((s) => ({ value: s, label: `${String(s).replace(".", ",")}×` }))}
+            options={SPEEDS.map((s, i) => ({
+              value: s,
+              label: `${String(s).replace(".", ",")}×`,
+              shortcut: String(i + 1),
+            }))}
             value={speed}
             onChange={setSpeed}
+            disabled={cinematic}
           />
         </div>
+
+        {rail && (
+          <Switch
+            label="Sinematik"
+            shortcut="C"
+            hint="Kamera sökülen parçayı takip eder · hız 0,5×"
+            checked={cinematic}
+            onChange={usePlaybackStore.getState().setCinematic}
+          />
+        )}
 
         <CurrentStep
           step={current}
           total={steps.length}
           name={current ? (partNames[current.part] ?? current.part) : ""}
           finished={finished}
+          wrap={rail}
         />
 
         {violations > 0 && (
           <span
-            className="ml-auto inline-flex items-center gap-2 text-body font-medium text-danger"
+            className={`${rail ? "" : "ml-auto"} inline-flex items-center gap-2 text-body font-medium text-danger`}
             role="status"
           >
             <Icon name="warning" />
@@ -132,12 +161,13 @@ export function Timeline({
         )}
       </div>
 
-      {!presentation || steps.length <= 30 ? (
+      {rail || !presentation || steps.length <= 30 ? (
         <StepStrip
           steps={steps}
           activeIndex={finished ? -1 : stepIndex}
           partNames={partNames}
           onSelect={go}
+          vertical={rail}
         />
       ) : null}
     </div>
@@ -149,18 +179,23 @@ function CurrentStep({
   total,
   name,
   finished,
+  wrap,
 }: {
   step: PlanStep | undefined;
   total: number;
   name: string;
   finished: boolean;
+  wrap: boolean;
 }) {
   if (!step) return null;
   if (finished) {
     return <span className="text-body text-secondary">Sıra tamamlandı · {total} adım</span>;
   }
   return (
-    <span className="tabular flex min-w-0 items-baseline gap-2 text-body" aria-live="polite">
+    <span
+      className={`tabular flex min-w-0 items-baseline gap-x-2 text-body ${wrap ? "flex-wrap" : ""}`}
+      aria-live="polite"
+    >
       <span className="text-secondary">
         Adım {step.index + 1}/{total} · {PHASE_TEXT[step.phase]}
       </span>
@@ -183,11 +218,13 @@ function StepStrip({
   activeIndex,
   partNames,
   onSelect,
+  vertical,
 }: {
   steps: PlanStep[];
   activeIndex: number;
   partNames: Record<string, string>;
   onSelect: (index: number) => void;
+  vertical: boolean;
 }) {
   const container = useRef<HTMLOListElement>(null);
   const reduced = useReducedMotion();
@@ -198,13 +235,21 @@ function StepStrip({
     const el = container.current?.querySelector<HTMLElement>(`[data-step="${activeIndex}"]`);
     el?.scrollIntoView({
       behavior: reduced || playing ? "auto" : "smooth",
-      block: "nearest",
-      inline: "center",
+      block: vertical ? "center" : "nearest",
+      inline: vertical ? "nearest" : "center",
     });
-  }, [activeIndex, reduced, playing]);
+  }, [activeIndex, reduced, playing, vertical]);
 
   return (
-    <ol ref={container} className="flex gap-1 overflow-x-auto pb-1" aria-label="Sıranın adımları">
+    <ol
+      ref={container}
+      className={
+        vertical
+          ? "flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1"
+          : "flex gap-1 overflow-x-auto pb-1"
+      }
+      aria-label="Sıranın adımları"
+    >
       {steps.map((step) => {
         const active = step.index === activeIndex;
         const phaseStart = step.index > 0 && steps[step.index - 1]?.phase !== step.phase;
@@ -212,7 +257,13 @@ function StepStrip({
         return (
           <li
             key={step.index}
-            className={`flex shrink-0 items-stretch ${phaseStart ? "ml-3 border-l border-separator pl-3" : ""}`}
+            className={`flex shrink-0 items-stretch ${
+              phaseStart
+                ? vertical
+                  ? "mt-3 border-t border-separator pt-3"
+                  : "ml-3 border-l border-separator pl-3"
+                : ""
+            }`}
           >
             <button
               type="button"
@@ -220,7 +271,7 @@ function StepStrip({
               onClick={() => onSelect(step.index)}
               aria-current={active ? "step" : undefined}
               aria-label={`Adım ${step.index + 1}: ${PHASE_TEXT[step.phase]} ${partNames[step.part] ?? step.part}${step.violated ? ", kural ihlali" : ""}`}
-              className={`flex flex-col items-start rounded-control px-2 py-1 text-left transition-colors duration-200 ${
+              className={`flex flex-col items-start rounded-control px-2 py-1 text-left transition-colors duration-200 ${vertical ? "w-full" : ""} ${
                 active
                   ? "bg-accent text-on-accent"
                   : done

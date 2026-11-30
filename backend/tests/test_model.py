@@ -52,10 +52,13 @@ def test_assumption_note_present(model):
     assert "resmi" in model.assumption
 
 
-def test_directions_are_unit_vectors(model):
+def test_path_directions_are_unit_vectors(model):
     for part in model.parts:
-        x, y, z = part.direction
-        assert abs((x * x + y * y + z * z) ** 0.5 - 1) < 1e-6
+        assert part.path, part.id
+        for seg in part.path:
+            x, y, z = seg.direction
+            assert abs((x * x + y * y + z * z) ** 0.5 - 1) < 1e-6
+            assert seg.distance > 0
 
 
 @pytest.mark.parametrize(
@@ -67,7 +70,9 @@ def test_directions_are_unit_vectors(model):
         ({"id": "b", "tool": "tornavida"}, "alet"),
         ({"id": "b", "orientation": "yatay"}, "yön"),
         ({"id": "b", "branch": "Z"}, "dal"),
-        ({"id": "b", "direction": [1, 1, 0]}, "birim"),
+        ({"id": "b", "path": [{"direction": [1, 1, 0], "distance": 0.1}]}, "birim"),
+        ({"id": "b", "path": []}, "path"),
+        ({"id": "b", "path": [{"direction": [1, 0, 0], "distance": 0}]}, "sıfırdan"),
         ({"id": "b", "time": {"disassembly": -1, "assembly": 1}}, "negatif"),
         ({"id": "a"}, "Tekrarlanan"),
     ],
@@ -109,3 +114,59 @@ def test_cost_overrides(model):
 def test_invalid_overrides_rejected(model, overrides):
     with pytest.raises(ModelError):
         apply_overrides(model, overrides)
+
+
+def test_upper_receiver_hinge(model):
+    assert [h.node for h in model.hinges] == ["ust_govde"]
+    hinge = model.hinges[0]
+    assert hinge.opens_with == "arka_pim"
+    assert 0 < hinge.angle <= 90
+    assert hinge.detaches_with == "on_pim"
+    assert hinge.detach_path
+
+
+@pytest.mark.parametrize(
+    ("hinge", "message"),
+    [
+        ({"node": "a", "opens_with": "a", "axis": [0, 0, 1], "angle": 30}, "parça kimliğiyle"),
+        ({"node": "kapak", "opens_with": "yok", "axis": [0, 0, 1], "angle": 30}, "opens_with"),
+        ({"node": "kapak", "opens_with": "a", "axis": [0, 1, 1], "angle": 30}, "birim"),
+        ({"node": "kapak", "opens_with": "a", "axis": [0, 0, 1], "angle": 0}, "angle"),
+        (
+            {
+                "node": "kapak",
+                "opens_with": "a",
+                "axis": [0, 0, 1],
+                "angle": 30,
+                "detaches_with": "a",
+                "detach_path": [{"direction": [0, 1, 0], "distance": 0.1}],
+            },
+            "sonra sökülmeli",
+        ),
+        (
+            {
+                "node": "kapak",
+                "opens_with": "a",
+                "axis": [0, 0, 1],
+                "angle": 30,
+                "detaches_with": "b",
+            },
+            "detach_path",
+        ),
+        (
+            {
+                "node": "kapak",
+                "opens_with": "a",
+                "axis": [0, 0, 1],
+                "angle": 30,
+                "detach_path": [{"direction": [0, 1, 0], "distance": 0.1}],
+            },
+            "yalnızca detaches_with",
+        ),
+    ],
+)
+def test_invalid_hinges_rejected(hinge, message):
+    data = toy_data([{"id": "a"}, {"id": "b", "after": ["a"]}])
+    data["hinges"] = [hinge]
+    with pytest.raises(ModelError, match=message):
+        parse_model(data)

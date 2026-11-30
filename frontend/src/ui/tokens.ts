@@ -76,6 +76,13 @@ export const motion = {
   hoverOutMs: 200,
 } as const;
 
+/** Yerleşim ölçüleri (px). */
+export const layout = {
+  /** Sunum modunda sağdaki yüzen zaman çizelgesinin genişliği ve kenar boşluğu. */
+  railWidth: 360,
+  railInset: 16,
+} as const;
+
 /** Token'ları CSS değişkenlerine yazar (Tailwind @theme bunları kullanır). */
 export function applyTokens(presentation: boolean): void {
   const root = document.documentElement;

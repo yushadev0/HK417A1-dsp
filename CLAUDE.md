@@ -10,7 +10,7 @@ Ders projesi. HK417A1'in sahada sökme/takma sırası bir öncelik grafı üzeri
 - `frontend/` — React + Vite + TypeScript + React Three Fiber. Yalnızca gösterim.
 - İkisi yalnızca HTTP (REST) ve WebSocket üzerinden konuşur. Frontend hiçbir zaman algoritma mantığı içermez.
 
-Önemli varsayım: HK417A1'in resmi sökme sırası açık kaynakta yok. Model, AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Bu not README'de ve arayüzde görünür kalmalıdır; kaldırma.
+Önemli varsayım: HK417A1'in resmi sökme sırası açık kaynakta yok. Model, AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Bu not README'de kalmalıdır; kaldırma. (Arayüzden kullanıcının isteğiyle kaldırıldı.)
 
 ## Komutlar
 
@@ -123,8 +123,10 @@ Temel ilke: **Model sahnenin yıldızıdır, arayüz ona hizmet eder.** İzleyic
 - `prefers-reduced-motion` açıksa arayüz geçişleri anında olur; parça animasyonu kısaltılır ama kaldırılmaz.
 
 **Sunum modu**
-- `P` tuşu panelleri gizler; tam ekran; yazı ölçeği bir kademe büyür (en küçük metin 17 px).
-- Klavye: boşluk = oynat/duraklat, ←/→ = önceki/sonraki adım, `1`–`4` = oynatma hızı.
+- `P` tuşu üst başlığı ve yan panelleri gizler; tam ekran; yazı ölçeği bir kademe büyür (en küçük metin 17 px).
+- Zaman çizelgesi sağda yüzen, yukarıdan aşağı akan bir panele geçer; durum ve çıkış da orada kalır.
+- "Sinematik" seçeneği: oynarken kamera sökülen parçayı kendi açısından çerçeveler ve takip eder. Çekimler adım sırasından türetilir (rastgelelik yok); hareket azaltma açıksa kesme geçiş kullanılır.
+- Klavye: boşluk = oynat/duraklat, ←/→ = önceki/sonraki adım, `1`–`4` = oynatma hızı, `C` = sinematik (sunum modunda).
 - Hiçbir bilgi yalnızca hover ile erişilebilir olmamalı; projektörde fare yoktur.
 
 **Erişilebilirlik**
@@ -137,5 +139,5 @@ Temel ilke: **Model sahnenin yıldızıdır, arayüz ona hizmet eder.** İzleyic
 - Parça listesini, öncelikleri veya süreleri koda gömme.
 - Seed'i bozan rastgelelik (`random` modülü, `Math.random`) kullanma.
 - Yeni bağımlılığı sormadan ekleme.
-- Varsayım notunu kaldırma veya "resmi sıra" diye sunma.
+- README'deki varsayım notunu kaldırma veya sırayı "resmi sıra" diye sunma.
 - Detaylı (usta seviyesi) sökme, fizik simülasyonu veya çarpışma tespiti ekleme; kapsam dışı.

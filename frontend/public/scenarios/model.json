@@ -31,12 +31,16 @@
    "assembly_time": 4.0,
    "tool": "el",
    "orientation": "yan",
-   "direction": [
-    0.0,
-    -1.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "distance": 0.25
+    }
    ],
-   "distance": 0.25,
    "body": false
   },
   {
@@ -50,12 +54,16 @@
    "assembly_time": 5.0,
    "tool": "pim_itici",
    "orientation": "yan",
-   "direction": [
-    0.0,
-    0.0,
-    1.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distance": 0.08
+    }
    ],
-   "distance": 0.08,
    "body": false
   },
   {
@@ -69,12 +77,32 @@
    "assembly_time": 5.0,
    "tool": "el",
    "orientation": "dik",
-   "direction": [
-    0.0,
-    -1.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.11
+    },
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.14
+    },
+    {
+     "direction": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.3
+    }
    ],
-   "distance": 0.18,
    "body": false
   },
   {
@@ -88,12 +116,24 @@
    "assembly_time": 4.0,
    "tool": "el",
    "orientation": "dik",
-   "direction": [
-    -0.6,
-    -0.8,
-    0.0
+   "path": [
+    {
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.18
+    },
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.12
+    }
    ],
-   "distance": 0.22,
    "body": false
   },
   {
@@ -107,12 +147,24 @@
    "assembly_time": 4.0,
    "tool": "el",
    "orientation": "yan",
-   "direction": [
-    -0.8,
-    0.6,
-    0.0
+   "path": [
+    {
+     "direction": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.25
+    },
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.12
+    }
    ],
-   "distance": 0.32,
    "body": false
   },
   {
@@ -126,12 +178,24 @@
    "assembly_time": 3.0,
    "tool": "el",
    "orientation": "yan",
-   "direction": [
-    -0.6,
-    0.8,
-    0.0
+   "path": [
+    {
+     "direction": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.17
+    },
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.04
+    }
    ],
-   "distance": 0.3,
    "body": false
   },
   {
@@ -145,12 +209,16 @@
    "assembly_time": 4.0,
    "tool": "pim_itici",
    "orientation": "ters",
-   "direction": [
-    0.0,
-    0.0,
-    1.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distance": 0.05
+    }
    ],
-   "distance": 0.05,
    "body": false
   },
   {
@@ -164,12 +232,16 @@
    "assembly_time": 3.0,
    "tool": "el",
    "orientation": "dik",
-   "direction": [
-    -1.0,
-    0.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.1
+    }
    ],
-   "distance": 0.1,
    "body": false
   },
   {
@@ -183,12 +255,16 @@
    "assembly_time": 3.0,
    "tool": "el",
    "orientation": "ters",
-   "direction": [
-    0.0,
-    1.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.06
+    }
    ],
-   "distance": 0.06,
    "body": false
   },
   {
@@ -202,12 +278,16 @@
    "assembly_time": 4.0,
    "tool": "el",
    "orientation": "yan",
-   "direction": [
-    1.0,
-    0.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.08
+    }
    ],
-   "distance": 0.08,
    "body": false
   },
   {
@@ -221,12 +301,16 @@
    "assembly_time": 5.0,
    "tool": "pim_itici",
    "orientation": "yan",
-   "direction": [
-    0.0,
-    0.0,
-    1.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distance": 0.08
+    }
    ],
-   "distance": 0.08,
    "body": false
   },
   {
@@ -240,12 +324,24 @@
    "assembly_time": 8.0,
    "tool": "el",
    "orientation": "ters",
-   "direction": [
-    0.6,
-    -0.8,
-    0.0
+   "path": [
+    {
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.48
+    },
+    {
+     "direction": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "distance": 0.15
+    }
    ],
-   "distance": 0.28,
    "body": false
   },
   {
@@ -259,12 +355,24 @@
    "assembly_time": 7.0,
    "tool": "el",
    "orientation": "ters",
-   "direction": [
-    0.0,
-    1.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.05
+    },
+    {
+     "direction": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.1
+    }
    ],
-   "distance": 0.15,
    "body": false
   },
   {
@@ -282,13 +390,49 @@
    "assembly_time": 6.0,
    "tool": "el",
    "orientation": "yan",
-   "direction": [
-    0.0,
-    1.0,
-    0.0
+   "path": [
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.4
+    }
    ],
-   "distance": 0.4,
    "body": true
+  }
+ ],
+ "hinges": [
+  {
+   "node": "ust_govde",
+   "name": "Üst gövde",
+   "opens_with": "arka_pim",
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "angle": 55.0,
+   "detaches_with": "on_pim",
+   "detach_path": [
+    {
+     "direction": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 0.18
+    },
+    {
+     "direction": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.15
+    }
+   ]
   }
  ],
  "edges": [

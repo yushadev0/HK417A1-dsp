@@ -5,6 +5,7 @@ type S = components["schemas"];
 
 export type ModelOut = S["ModelOut"];
 export type PartOut = S["PartOut"];
+export type HingeOut = S["HingeOut"];
 export type AlgorithmInfo = S["AlgorithmInfo"];
 export type ParamSchema = S["ParamSchema"];
 export type RunRequest = S["RunRequest"];

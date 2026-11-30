@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useAlgorithms, useModel, useModelFile, useSource } from "./api/queries";
 import { useRunStream } from "./api/useRunStream";
 import { AnalysisPanel } from "./panels/AnalysisPanel";
-import { AssumptionNote, Header } from "./panels/Header";
+import { Header } from "./panels/Header";
 import { ParamsPanel, ScenarioPanel } from "./panels/ParamsPanel";
+import { PresentationRail } from "./panels/PresentationRail";
 import { Timeline } from "./panels/Timeline";
 import type { Rig } from "./scene/rig";
 import { Stage } from "./scene/Stage";
@@ -23,7 +24,7 @@ import { usePlaybackStore } from "./store/playbackStore";
 import { useRunStore } from "./store/runStore";
 import { Icon } from "./ui/controls";
 import { seconds } from "./ui/format";
-import { applyTokens } from "./ui/tokens";
+import { applyTokens, layout } from "./ui/tokens";
 
 export function App() {
   const queryClient = useQueryClient();
@@ -68,8 +69,8 @@ export function App() {
 
   return (
     <div className="flex h-full flex-col bg-bg">
-      <Header name={model.data.name} source={source.data} onRetry={retry} />
-      <main className="flex min-h-0 flex-1 gap-3 px-3">
+      {!presentation && <Header name={model.data.name} source={source.data} onRetry={retry} />}
+      <main className={`flex min-h-0 flex-1 gap-3 px-3 ${presentation ? "py-3" : ""}`}>
         {!presentation && (
           <aside
             aria-label="Parametreler"
@@ -88,6 +89,7 @@ export function App() {
         >
           <Stage
             parts={model.data.parts}
+            hinges={model.data.hinges}
             partNames={partNames}
             plan={plan}
             modelFileAvailable={modelFile.data === true}
@@ -97,7 +99,16 @@ export function App() {
             rig={rig}
             modelFileKnown={modelFile.isFetched}
             modelFileAvailable={modelFile.data === true}
+            presentation={presentation}
           />
+          {presentation && (
+            <PresentationRail
+              source={source.data}
+              plan={plan}
+              partNames={partNames}
+              algorithms={algorithms.data}
+            />
+          )}
         </section>
         {!presentation && (
           <aside
@@ -113,10 +124,11 @@ export function App() {
           </aside>
         )}
       </main>
-      <div className="mx-3 mt-3 rounded-panel bg-surface p-3">
-        <Timeline plan={plan} partNames={partNames} algorithms={algorithms.data} />
-      </div>
-      <AssumptionNote text={model.data.assumption} />
+      {!presentation && (
+        <div className="m-3 rounded-panel bg-surface p-3">
+          <Timeline plan={plan} partNames={partNames} algorithms={algorithms.data} />
+        </div>
+      )}
     </div>
   );
 }
@@ -125,18 +137,25 @@ function StageOverlays({
   rig,
   modelFileKnown,
   modelFileAvailable,
+  presentation,
 }: {
   rig: Rig | null;
   modelFileKnown: boolean;
   modelFileAvailable: boolean;
+  presentation: boolean;
 }) {
+  // Sunum modunda sağdaki panelin kapladığı yer hariç, boş alanın ortası.
+  const freeCenter = presentation
+    ? `calc((100% - ${layout.railWidth + layout.railInset}px) / 2)`
+    : "50%";
   const penalties = usePlaybackStore((s) => s.penalties);
   const missing = rig?.check.missing ?? [];
   return (
     <>
       {penalties.length > 0 && (
         <div
-          className="pointer-events-none absolute top-4 left-1/2 flex -translate-x-1/2 gap-2"
+          className="pointer-events-none absolute top-4 flex -translate-x-1/2 gap-2"
+          style={{ left: freeCenter }}
           role="status"
         >
           {penalties.map((p) => (
@@ -157,9 +176,18 @@ function StageOverlays({
             : `Modelde eksik parça: ${missing.join(", ")}. Yer tutucu kutuyla gösteriliyor.`}
         </p>
       )}
-      <p className="pointer-events-none absolute right-3 bottom-3 text-caption text-tertiary">
-        Sürükle: döndür · Tekerlek: yakınlaştır
-      </p>
+      {!presentation && (
+        <p className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-3 text-caption text-tertiary">
+          <span className="inline-flex items-center gap-1">
+            <Icon name="mouseDrag" />
+            Döndür
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Icon name="mouseWheel" />
+            Yakınlaştır
+          </span>
+        </p>
+      )}
     </>
   );
 }

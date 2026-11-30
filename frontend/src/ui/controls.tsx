@@ -49,12 +49,15 @@ export function Button({
 
 export function Switch({
   label,
+  shortcut,
   hint,
   checked,
   onChange,
   disabled,
 }: {
   label: string;
+  /** Etiketin yanında gösterilecek klavye kısayolu. */
+  shortcut?: string;
   hint?: string;
   checked: boolean;
   onChange: (value: boolean) => void;
@@ -64,7 +67,10 @@ export function Switch({
   return (
     <div className={`flex items-center justify-between gap-3 ${disabled ? "opacity-40" : ""}`}>
       <label htmlFor={id} className="min-w-0 cursor-pointer">
-        <span className="block text-body text-primary">{label}</span>
+        <span className="flex items-center gap-2 text-body text-primary">
+          {label}
+          {shortcut && <Kbd k={shortcut} />}
+        </span>
         {hint && <span className="block text-caption text-tertiary">{hint}</span>}
       </label>
       <button
@@ -90,15 +96,22 @@ export function Segmented<T extends string | number>({
   value,
   onChange,
   hideLabel,
+  disabled,
 }: {
   label: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; shortcut?: string }[];
   value: T;
   onChange: (value: T) => void;
   hideLabel?: boolean;
+  disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      aria-disabled={disabled}
+      className={`flex flex-col gap-1 ${disabled ? "opacity-40" : ""}`}
+    >
       {!hideLabel && <span className="text-caption text-secondary">{label}</span>}
       <div className="flex gap-1 rounded-control bg-bg p-1">
         {options.map((o) => {
@@ -109,10 +122,12 @@ export function Segmented<T extends string | number>({
               type="button"
               role="radio"
               aria-checked={active}
+              disabled={disabled}
               onClick={() => onChange(o.value)}
-              className={`h-7 flex-1 rounded-[6px] px-2 text-caption font-medium transition-colors duration-200 ${active ? "bg-raised text-primary" : "text-secondary hover:text-primary"}`}
+              className={`inline-flex min-h-7 flex-1 items-center justify-center gap-1.5 rounded-[6px] px-2 py-0.5 text-caption font-medium transition-colors duration-200 disabled:cursor-not-allowed ${active ? "bg-raised text-primary" : "text-secondary enabled:hover:text-primary"}`}
             >
               {o.label}
+              {o.shortcut && <Kbd k={o.shortcut} />}
             </button>
           );
         })}
@@ -342,10 +357,16 @@ const ICONS = {
   warning: "M12 3 2 20h20L12 3zm-1 6h2v6h-2zm0 8h2v2h-2z",
   stop: "M7 7h10v10H7z",
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  /** Fare: sol tuş basılı (sürükle). */
+  mouseDrag: "M7 8a5 5 0 0 1 10 0v8a5 5 0 0 1-10 0zM7 10h10M12 3v7M3 12h1.5M19.5 12H21",
+  /** Fare: tekerlek. */
+  mouseWheel: "M7 8a5 5 0 0 1 10 0v8a5 5 0 0 1-10 0zM12 6.5v3",
 } as const;
 
+const STROKE_ICONS = new Set<keyof typeof ICONS>(["chevron", "expand", "mouseDrag", "mouseWheel"]);
+
 export function Icon({ name, className = "" }: { name: keyof typeof ICONS; className?: string }) {
-  const stroke = name === "chevron" || name === "expand";
+  const stroke = STROKE_ICONS.has(name);
   return (
     <svg
       viewBox="0 0 24 24"
@@ -361,6 +382,53 @@ export function Icon({ name, className = "" }: { name: keyof typeof ICONS; class
     >
       <path d={ICONS[name]} />
     </svg>
+  );
+}
+
+const KEY_GLYPHS = {
+  space: "M5 10v4h14v-4",
+  left: "M19 12H5m6-6-6 6 6 6",
+  right: "M5 12h14m-6-6 6 6-6 6",
+} as const;
+
+/**
+ * Klavye tuşu görünümü (kısayol göstergesi). Ekran okuyucudan gizlidir: kısayol, kontrolün
+ * kendi `aria-label`'ında yazılıdır. Boyutu yazı ölçeğine bağlıdır (sunum modunda büyür).
+ */
+export function Kbd({
+  k,
+  tone = "default",
+}: {
+  /** Tek karakter ("P", "1") ya da özel tuş. */
+  k: keyof typeof KEY_GLYPHS | string;
+  tone?: "default" | "onAccent";
+}) {
+  const glyph = k in KEY_GLYPHS ? KEY_GLYPHS[k as keyof typeof KEY_GLYPHS] : null;
+  const colors =
+    tone === "onAccent"
+      ? "border-on-accent/60 text-on-accent"
+      : "border-separator bg-surface text-secondary";
+  return (
+    <kbd
+      aria-hidden="true"
+      className={`inline-flex h-[1.5em] min-w-[1.5em] shrink-0 items-center justify-center rounded-[4px] border border-b-2 px-[0.3em] font-sans text-caption leading-none font-medium ${k === "space" ? "min-w-[2.6em]" : ""} ${colors}`}
+    >
+      {glyph ? (
+        <svg
+          viewBox="0 0 24 24"
+          className="h-[1em] w-[1em]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={glyph} />
+        </svg>
+      ) : (
+        k
+      )}
+    </kbd>
   );
 }
 

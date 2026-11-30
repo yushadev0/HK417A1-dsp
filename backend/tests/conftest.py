@@ -29,8 +29,7 @@ def toy_data(
             "time": {"disassembly": 1.0, "assembly": 1.0},
             "tool": "el",
             "orientation": "yan",
-            "direction": [1, 0, 0],
-            "distance": 0.1,
+            "path": [{"direction": [1, 0, 0], "distance": 0.1}],
         }
         part.update(copy.deepcopy(p))
         part.setdefault("name", part["id"])

@@ -7,7 +7,15 @@ CLI, çevrimdışı "kayıt oynatma" için bu yanıtların kopyalarını yazar; 
 from __future__ import annotations
 
 from dsp.algorithms import ALGORITHMS
-from dsp.api.schemas import AlgorithmInfo, ModelOut, ParamSchema, PartOut, Penalties
+from dsp.api.schemas import (
+    AlgorithmInfo,
+    HingeOut,
+    ModelOut,
+    ParamSchema,
+    PartOut,
+    PathSegmentOut,
+    Penalties,
+)
 from dsp.core.graph import PrecedenceGraph
 from dsp.core.model import Model
 
@@ -35,11 +43,27 @@ def model_out(model: Model) -> ModelOut:
                 assembly_time=p.assembly_time,
                 tool=p.tool,
                 orientation=p.orientation,
-                direction=p.direction,
-                distance=p.distance,
+                path=[
+                    PathSegmentOut(direction=seg.direction, distance=seg.distance) for seg in p.path
+                ],
                 body=p.body,
             )
             for p in model.parts
+        ],
+        hinges=[
+            HingeOut(
+                node=h.node,
+                name=h.name,
+                opens_with=h.opens_with,
+                axis=h.axis,
+                angle=h.angle,
+                detaches_with=h.detaches_with,
+                detach_path=[
+                    PathSegmentOut(direction=seg.direction, distance=seg.distance)
+                    for seg in h.detach_path
+                ],
+            )
+            for h in model.hinges
         ],
         edges=[(before, p.id) for p in model.parts for before in p.after],
         valid_sequence_count=graph.count_topological_orders(),

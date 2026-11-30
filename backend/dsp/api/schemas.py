@@ -42,6 +42,13 @@ class Penalties(_Model):
     branch_switch: float
 
 
+class PathSegmentOut(_Model):
+    direction: tuple[float, float, float] = Field(
+        description="Birim yön (+X ileri, +Y yukarı, +Z sağ)"
+    )
+    distance: float = Field(description="Metre")
+
+
 class PartOut(_Model):
     id: str
     name: str
@@ -51,9 +58,24 @@ class PartOut(_Model):
     assembly_time: float
     tool: str
     orientation: str
-    direction: tuple[float, float, float]
-    distance: float
+    path: list[PathSegmentOut] = Field(
+        description="Sökme yolu: sırayla uygulanan doğrusal hareketler (yerel eksenlerde)"
+    )
     body: bool
+
+
+class HingeOut(_Model):
+    node: str = Field(description="GLB node adı (parça değil); pivot node'un orijinidir")
+    name: str
+    opens_with: str = Field(description="Bu parça söküldükçe açılır, takıldıkça kapanır")
+    axis: tuple[float, float, float] = Field(description="Dönme ekseni (ebeveyn eksenlerinde)")
+    angle: float = Field(description="Tam açık konumda dönme açısı, derece")
+    detaches_with: str | None = Field(
+        description="Bu parça söküldükçe kısım düzleşip detach_path boyunca ayrılır"
+    )
+    detach_path: list[PathSegmentOut] = Field(
+        description="Ayrılma yolu (ebeveyn eksenlerinde); detaches_with yoksa boş"
+    )
 
 
 class ModelOut(_Model):
@@ -64,6 +86,9 @@ class ModelOut(_Model):
     orientations: list[str]
     penalties: Penalties
     parts: list[PartOut]
+    hinges: list[HingeOut] = Field(
+        description="Gösterim için menteşeler; sıra ve maliyete etkisi yoktur"
+    )
     edges: list[tuple[str, str]] = Field(
         description="Sökme grafı kenarları: (önce, sonra). Takma grafı bunların tersidir."
     )

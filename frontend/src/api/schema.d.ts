@@ -240,6 +240,41 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** HingeOut */
+    HingeOut: {
+      /**
+       * Node
+       * @description GLB node adı (parça değil); pivot node'un orijinidir
+       */
+      node: string;
+      /** Name */
+      name: string;
+      /**
+       * Opens With
+       * @description Bu parça söküldükçe açılır, takıldıkça kapanır
+       */
+      opens_with: string;
+      /**
+       * Axis
+       * @description Dönme ekseni (ebeveyn eksenlerinde)
+       */
+      axis: [number, number, number];
+      /**
+       * Angle
+       * @description Tam açık konumda dönme açısı, derece
+       */
+      angle: number;
+      /**
+       * Detaches With
+       * @description Bu parça söküldükçe kısım düzleşip detach_path boyunca ayrılır
+       */
+      detaches_with: string | null;
+      /**
+       * Detach Path
+       * @description Ayrılma yolu (ebeveyn eksenlerinde); detaches_with yoksa boş
+       */
+      detach_path: components["schemas"]["PathSegmentOut"][];
+    };
     /** HistoryPoint */
     HistoryPoint: {
       /** Iteration */
@@ -313,6 +348,11 @@ export interface components {
       /** Parts */
       parts: components["schemas"]["PartOut"][];
       /**
+       * Hinges
+       * @description Gösterim için menteşeler; sıra ve maliyete etkisi yoktur
+       */
+      hinges: components["schemas"]["HingeOut"][];
+      /**
        * Edges
        * @description Sökme grafı kenarları: (önce, sonra). Takma grafı bunların tersidir.
        */
@@ -376,12 +416,26 @@ export interface components {
       tool: string;
       /** Orientation */
       orientation: string;
-      /** Direction */
-      direction: [number, number, number];
-      /** Distance */
-      distance: number;
+      /**
+       * Path
+       * @description Sökme yolu: sırayla uygulanan doğrusal hareketler (yerel eksenlerde)
+       */
+      path: components["schemas"]["PathSegmentOut"][];
       /** Body */
       body: boolean;
+    };
+    /** PathSegmentOut */
+    PathSegmentOut: {
+      /**
+       * Direction
+       * @description Birim yön (+X ileri, +Y yukarı, +Z sağ)
+       */
+      direction: [number, number, number];
+      /**
+       * Distance
+       * @description Metre
+       */
+      distance: number;
     };
     /** Penalties */
     Penalties: {

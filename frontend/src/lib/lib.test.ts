@@ -10,8 +10,10 @@ import {
   navigateTarget,
   SEEK_EPSILON,
   partFactors,
-  removalOffset,
+  pathPoints,
+  pointOnPath,
   removedBefore,
+  splitHingeFactor,
   stepAt,
 } from "./playback";
 import {
@@ -167,7 +169,30 @@ describe("playback", () => {
   it("sökülmüş parçalar ve öteleme", () => {
     expect([...removedBefore(plan, 2)].sort()).toEqual(["a", "b"]);
     expect([...removedBefore(plan, 3)]).toEqual(["a"]);
-    expect(removalOffset({ direction: [0, -1, 0], distance: 0.25 })).toEqual([0, -0.25, 0]);
+  });
+
+  it("sökme yolu: köşe noktaları, uzunluğa göre konum, menteşe bölmesi", () => {
+    const points = pathPoints([
+      { direction: [1, 0, 0], distance: 0.3 },
+      { direction: [0, -1, 0], distance: 0.1 },
+    ]);
+    expect(points).toEqual([
+      [0, 0, 0],
+      [0.3, 0, 0],
+      [0.3, -0.1, 0],
+    ]);
+    expect(pointOnPath(points, 0)).toEqual([0, 0, 0]);
+    const mid = pointOnPath(points, 0.5);
+    expect(mid[0]).toBeCloseTo(0.2);
+    expect(mid[1]).toBeCloseTo(0);
+    const late = pointOnPath(points, 0.875);
+    expect(late[0]).toBeCloseTo(0.3);
+    expect(late[1]).toBeCloseTo(-0.05);
+    const end = pointOnPath(points, 1);
+    expect(end[0]).toBeCloseTo(0.3);
+    expect(end[1]).toBeCloseTo(-0.1);
+    expect(splitHingeFactor(0.25)).toEqual({ path: 0.5, hinge: 0 });
+    expect(splitHingeFactor(0.75)).toEqual({ path: 1, hinge: 0.5 });
   });
 });
 
@@ -316,6 +341,7 @@ describe("shortcuts", () => {
     expect(shortcutFor({ key: "ArrowRight" })).toEqual({ type: "step", delta: 1 });
     expect(shortcutFor({ key: "3" })).toEqual({ type: "speed", speed: 2 });
     expect(shortcutFor({ key: "P" })).toEqual({ type: "presentation" });
+    expect(shortcutFor({ key: "c" })).toEqual({ type: "cinematic" });
     expect(shortcutFor({ key: "p", ctrlKey: true })).toBeNull();
     expect(
       shortcutFor({ key: " ", target: { tagName: "INPUT" } as unknown as EventTarget }),
