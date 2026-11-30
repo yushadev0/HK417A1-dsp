@@ -35,7 +35,12 @@ uv run python -m dsp.cli run --algo brute  # kesin optimum, adım adım döküm
 uv run python -m dsp.cli run --algo brute --mode disassembly --out ../sonuc.json
 ```
 
-`make test` ve `make dev` kök dizinden de çalışır (`make` kurulu olmalı).
+Kök dizinden `make test`, `make lint` ve `make dev` de kullanılabilir. Makefile kabuktan
+bağımsızdır (cmd, PowerShell ve bash'te aynı çalışır). Windows'ta make kurulumu:
+
+```powershell
+winget install --id ezwinports.make -e
+```
 
 CLI seçenekleri: `--mode` (`disassembly`, `assembly`, `disassembly+assembly`),
 `--constraints` (`precedence`, `none`), `--violation-penalty`, `--include-body`, `--seed`,
