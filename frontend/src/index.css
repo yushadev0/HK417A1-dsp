@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Renk ve yazı ölçeği değerleri src/ui/tokens.ts'ten CSS değişkeni olarak gelir. */
+@theme inline {
+  --color-bg: var(--t-bg);
+  --color-surface: var(--t-surface);
+  --color-raised: var(--t-raised);
+  --color-separator: var(--t-separator);
+  --color-primary: var(--t-text-primary);
+  --color-secondary: var(--t-text-secondary);
+  --color-tertiary: var(--t-text-tertiary);
+  --color-accent: var(--t-accent);
+  --color-on-accent: var(--t-on-accent);
+  --color-danger: var(--t-danger);
+  --color-stage: var(--t-stage);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: 1.35;
+  --text-body: var(--fs-body);
+  --text-body--line-height: 1.45;
+  --text-headline: var(--fs-headline);
+  --text-headline--line-height: 1.35;
+  --text-title: var(--fs-title);
+  --text-title--line-height: 1.25;
+  --text-display: var(--fs-display);
+  --text-display--line-height: 1.2;
+
+  --radius-control: 8px;
+  --radius-panel: 12px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--t-bg);
+  color: var(--t-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sayılar her yerde eşit genişlikli. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Görünür odak halkası: tüm etkileşimli öğeler. */
+:where(button, [role="button"], input, select, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  accent-color: var(--t-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

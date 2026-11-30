@@ -1,0 +1,263 @@
+import { describe, expect, it } from "vitest";
+
+import type { AlgorithmInfo, StepCost } from "../api/types";
+import { seconds, percent, count } from "../ui/format";
+import { layeredLayout } from "./graphLayout";
+import {
+  activePenalties,
+  buildPlan,
+  partFactors,
+  removalOffset,
+  removedBefore,
+  stepAt,
+} from "./playback";
+import { bestLabel, buildRunRequest, defaultConfig, expectedIterations, labelStyle } from "./runs";
+import { firstReach, toCurve, yDomain } from "./series";
+import { shortcutFor } from "./shortcuts";
+import { checkModelNodes } from "./validate";
+
+const step = (over: Partial<StepCost>): StepCost => ({
+  phase: "disassembly",
+  part: "x",
+  base_time: 2,
+  tool_penalty: 0,
+  orientation_penalty: 0,
+  branch_penalty: 0,
+  violation_penalty: 0,
+  violated: false,
+  total: 2,
+  ...over,
+});
+
+const ALGORITHMS: AlgorithmInfo[] = [
+  { name: "brute", label: "Brute-force", description: "", params: [] },
+  {
+    name: "ga",
+    label: "Genetik algoritma",
+    description: "",
+    params: [
+      {
+        name: "population",
+        label: "Popülasyon",
+        kind: "int",
+        default: 60,
+        advanced: false,
+        description: "",
+      },
+      {
+        name: "generations",
+        label: "Nesil",
+        kind: "int",
+        default: 200,
+        advanced: false,
+        description: "",
+      },
+      {
+        name: "elite_count",
+        label: "Elit",
+        kind: "int",
+        default: 3,
+        advanced: false,
+        description: "",
+      },
+    ],
+  },
+  { name: "aco", label: "Karınca kolonisi", description: "", params: [] },
+];
+
+describe("format", () => {
+  it("Türkçe sayı biçimi", () => {
+    expect(seconds(184.5)).toBe("184,5 sn");
+    expect(seconds(0.391, 2)).toBe("0,39 sn");
+    expect(percent(0.023)).toBe("%2,3");
+    expect(count(138600)).toBe("138.600");
+  });
+});
+
+describe("playback", () => {
+  const breakdown = [
+    step({ part: "a", base_time: 4 }),
+    step({ part: "b", base_time: 2, tool_penalty: 2, orientation_penalty: 3 }),
+    step({ phase: "assembly", part: "b", base_time: 1, violated: true, violation_penalty: 5 }),
+  ];
+  const plan = buildPlan(breakdown, 0.5);
+
+  it("süreler maliyetle orantılı, ceza hareketten önce", () => {
+    expect(plan.steps.map((s) => [s.penaltyStart, s.moveStart, s.end])).toEqual([
+      [0, 0, 2],
+      [2, 4.5, 5.5],
+      [5.5, 8, 8.5],
+    ]);
+    expect(plan.duration).toBe(8.5);
+    expect(plan.steps[1]?.penalties.map((p) => p.kind)).toEqual(["tool", "orientation"]);
+  });
+
+  it("sökme 0→1, takma 1→0", () => {
+    expect([plan.steps[0]?.from, plan.steps[0]?.to]).toEqual([0, 1]);
+    expect([plan.steps[2]?.from, plan.steps[2]?.to]).toEqual([1, 0]);
+    expect(plan.steps[2]?.violated).toBe(true);
+  });
+
+  it("zamandan adım ve ceza etiketi", () => {
+    expect(stepAt(plan, 0)).toBe(0);
+    expect(stepAt(plan, 1.99)).toBe(0);
+    expect(stepAt(plan, 2)).toBe(1);
+    expect(stepAt(plan, 100)).toBe(2);
+    expect(stepAt(buildPlan([], 1), 0)).toBe(-1);
+    expect(activePenalties(plan, 3).map((p) => p.kind)).toEqual(["tool", "orientation"]);
+    expect(activePenalties(plan, 5)).toEqual([]);
+  });
+
+  it("zamandan parça konumları (ileri ve geri atlamada aynı)", () => {
+    expect(Object.fromEntries(partFactors(plan, 0))).toEqual({ a: 0, b: 0 });
+    expect(partFactors(plan, 1).get("a")).toBeCloseTo(0.5);
+    expect(Object.fromEntries(partFactors(plan, 5.5))).toEqual({ a: 1, b: 1 });
+    expect(Object.fromEntries(partFactors(plan, 100))).toEqual({ a: 1, b: 0 });
+    // Yalnız takma modu: parça başta sökülmüş durumda başlar.
+    const assemblyOnly = buildPlan([step({ phase: "assembly", part: "c" })], 1);
+    expect(partFactors(assemblyOnly, 0).get("c")).toBe(1);
+  });
+
+  it("sökülmüş parçalar ve öteleme", () => {
+    expect([...removedBefore(plan, 2)].sort()).toEqual(["a", "b"]);
+    expect([...removedBefore(plan, 3)]).toEqual(["a"]);
+    expect(removalOffset({ direction: [0, -1, 0], distance: 0.25 })).toEqual([0, -0.25, 0]);
+  });
+});
+
+describe("runs", () => {
+  it("varsayılan yapılandırma ve istek", () => {
+    const config = defaultConfig(ALGORITHMS);
+    const request = buildRunRequest(config);
+    expect(request.algorithms.map((a) => a.label)).toEqual([
+      "brute",
+      "greedy",
+      "ga_elitizmsiz",
+      "ga_elitizmli",
+      "aco",
+    ]);
+    const ga = request.algorithms.filter((a) => a.name === "ga");
+    expect(ga.map((a) => a.params?.["elite_count"])).toEqual([0, 3]);
+    // Adil karşılaştırma: iki GA koşusu aynı popülasyon ve nesil sayısıyla.
+    expect(ga[0]?.params?.["population"]).toBe(ga[1]?.params?.["population"]);
+    expect(request.violation_penalty).toBe(0);
+    expect(request.include_body).toBe(false);
+  });
+
+  it("kısıtsız modda brute-force çıkar, deney ayarları geçer", () => {
+    const config = {
+      ...defaultConfig(ALGORITHMS),
+      constraints: "none" as const,
+      violationPenalty: 5,
+      includeBody: true,
+    };
+    const request = buildRunRequest(config);
+    expect(request.algorithms.some((a) => a.name === "brute")).toBe(false);
+    expect([request.violation_penalty, request.include_body]).toEqual([5, true]);
+  });
+
+  it("beklenen iterasyon, görünen ad ve en iyi etiket", () => {
+    expect(expectedIterations("ga", { generations: 200 }, undefined)).toBe(200);
+    expect(expectedIterations("greedy", {}, undefined)).toBe(1);
+    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS)).toMatchObject({
+      name: "GA · elitizmsiz",
+      dashed: true,
+    });
+    expect(labelStyle("ga", { elite_count: 3 }, ALGORITHMS).dashed).toBe(false);
+    expect(labelStyle("aco", {}, ALGORITHMS).name).toBe("Karınca kolonisi");
+    const result = (cost: number) => ({
+      best_sequence: [],
+      best_cost: cost,
+      violations: 0,
+      iterations: 1,
+      elapsed_s: 0,
+      breakdown: [],
+      history: [],
+    });
+    expect(
+      bestLabel([
+        { label: "brute", result: result(181) },
+        { label: "ga", result: result(181) },
+        { label: "greedy", result: result(187) },
+        { label: "aco", result: null },
+      ]),
+    ).toBe("brute");
+  });
+});
+
+describe("series", () => {
+  it("ilerleme ekseni ve hedefe ulaşma", () => {
+    const curve = toCurve(
+      [
+        { iteration: 0, best_cost: 200, current_cost: 200, violations: 0 },
+        { iteration: 50, best_cost: 181, current_cost: 185, violations: 0 },
+        { iteration: 200, best_cost: 181, current_cost: 181, violations: 0 },
+      ],
+      200,
+      "best_cost",
+    );
+    expect(curve.map((p) => p.progress)).toEqual([0, 25, 100]);
+    expect(firstReach(curve, 181)).toBe(25);
+    expect(firstReach(curve, 100)).toBeNull();
+    expect(yDomain([181, 200])).toEqual([179, 202]);
+  });
+});
+
+describe("graphLayout", () => {
+  it("katmanlar en uzun öncül zincirine göre", () => {
+    const nodes = layeredLayout(
+      ["a", "b", "c", "d"],
+      [
+        ["a", "b"],
+        ["a", "c"],
+        ["b", "d"],
+        ["c", "d"],
+      ],
+      { nodeWidth: 10, nodeHeight: 10, gapX: 0, gapY: 0 },
+    );
+    expect(Object.fromEntries(nodes.map((n) => [n.id, n.depth]))).toEqual({
+      a: 0,
+      b: 1,
+      c: 1,
+      d: 2,
+    });
+    expect(() =>
+      layeredLayout(
+        ["a", "b"],
+        [
+          ["a", "b"],
+          ["b", "a"],
+        ],
+        {
+          nodeWidth: 1,
+          nodeHeight: 1,
+          gapX: 0,
+          gapY: 0,
+        },
+      ),
+    ).toThrow(/döngü/);
+  });
+});
+
+describe("validate", () => {
+  it("eksik ve fazla node'lar", () => {
+    expect(checkModelNodes(["a", "b", "c"], ["a", "c", "Scene", "x"])).toEqual({
+      found: ["a", "c"],
+      missing: ["b"],
+      extra: ["Scene", "x"],
+    });
+  });
+});
+
+describe("shortcuts", () => {
+  it("tuşlar ve form alanları", () => {
+    expect(shortcutFor({ key: " " })).toEqual({ type: "toggle-play" });
+    expect(shortcutFor({ key: "ArrowRight" })).toEqual({ type: "step", delta: 1 });
+    expect(shortcutFor({ key: "3" })).toEqual({ type: "speed", speed: 2 });
+    expect(shortcutFor({ key: "P" })).toEqual({ type: "presentation" });
+    expect(shortcutFor({ key: "p", ctrlKey: true })).toBeNull();
+    expect(
+      shortcutFor({ key: " ", target: { tagName: "INPUT" } as unknown as EventTarget }),
+    ).toBeNull();
+  });
+});
