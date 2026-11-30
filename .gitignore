@@ -26,3 +26,6 @@ Thumbs.db
 # Satın alınmış 3D model kaynakları (lisans: yeniden dağıtılamaz, repoya girmez)
 *.zip
 model_src/
+
+# Üretilen 3D model (satın alınan modelden türetilir; yalnızca yerelde)
+frontend/public/models/*.glb
