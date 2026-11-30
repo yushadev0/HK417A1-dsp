@@ -22,3 +22,7 @@ Thumbs.db
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Satın alınmış 3D model kaynakları (lisans: yeniden dağıtılamaz, repoya girmez)
+*.zip
+model_src/
