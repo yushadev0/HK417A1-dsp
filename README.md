@@ -5,7 +5,8 @@ MPT-76'nın sahada sökme ve takma sırasını bir öncelik grafı üzerinde opt
 
 > **Varsayım notu:** MPT-76'nın resmi sahada sökme sırası açık kaynakta yok. Bu projedeki
 > parça ve öncelik modeli, AR tipi gövde ve kısa stroklu piston mimarisinden **türetilmiştir**;
-> resmi bir sıra değildir. Süre ve ceza değerleri tahminidir.
+> resmi bir sıra değildir. Süre ve ceza değerleri tahminidir. 3D görsel, aynı AR-10 ailesinden
+> **HK417A1** modelidir; içte kalan küçük parçalar basitleştirilerek eklenmiştir.
 
 Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 
@@ -16,7 +17,7 @@ Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 | 1. Veri ve çekirdek | `mpt76.yaml`, graf, maliyet fonksiyonu, brute-force, CLI | ✅ |
 | 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | ✅ |
 | 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | ✅ |
-| 4. 3D model | GLB, node adları = YAML kimlikleri | — |
+| 4. 3D model | GLB, node adları = YAML kimlikleri | ✅ (yerelde) |
 | 5. Frontend | sahne, paneller, zaman çizelgesi, yakınsama grafiği | — |
 | 6. Sunum cilası | sunum modu, hazır senaryolar, çevrimdışı prova | — |
 
@@ -163,3 +164,20 @@ bulur, kalanlarda %3,3 farkla kalır.
   canlı eğri seyrektir; her etiketin `done` mesajı tam yakınsama geçmişini (`history`) taşır.
   Durdurma, `code: "cancelled"` alanlı bir `error` mesajıyla bildirilir. Her şey gönderilince
   bağlantı kapanır; bitmiş bir çalışmaya sonradan bağlanan da `done` mesajlarını alır.
+
+## 3D model
+
+`frontend/public/models/mpt76.glb` **repoda yoktur**: satın alınmış bir modelden (CGTrader,
+HK417A1, royalty-free lisans) türetilir ve lisans gereği yeniden dağıtılmaz. Dosya yalnızca
+geliştirme bilgisayarında ve uygulamanın yayınlandığı sunucuda bulunur. Model yoksa arayüz
+eksik parçaları yer tutucu kutularla gösterir.
+
+- Tek GLB, Draco sıkıştırmalı (~1,5 MB), dokular 1024 px.
+- Birim metre, Y yukarı, namlu +X, silahın sağ tarafı +Z; silah orijinde ortalanmış.
+- 14 node: YAML'daki 13 parça + sabit `govde`. Node adları YAML kimlikleriyle birebir aynıdır.
+- Her parçanın pivotu kendi merkezindedir. `kapak`, `kam_pimi`, `igne_pimi` ve `igne`,
+  `kapak_tasiyici`'nin çocuklarıdır: taşıyıcıyla birlikte hareket eder, sökme yönleri ona göredir.
+- Kaynak modelde olmayan iç parçalar (tampon, tampon yayı, kam pimi, iğne, iğne pimi ve pim
+  gövdeleri) basit, düşük poligonlu şekillerle eklenmiştir.
+- Sökme yönleri ve mesafeleri YAML'dadır; patlatılmış görünümde parçalar birbirini örtmeyecek
+  şekilde ayarlanmıştır.

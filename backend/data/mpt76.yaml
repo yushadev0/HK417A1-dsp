@@ -11,6 +11,9 @@
 #   - time: saniye. tool / orientation: aşağıdaki listelerden biri.
 #   - direction: sökme yönü, birim vektör. distance: metre.
 #     Eksenler: +X namlu yönü (ileri), +Y yukarı, +Z silahın sağ tarafı.
+#     Yönler gerçek hareketten türetilip patlatılmış görünümde parçalar birbirini ve gövdeyi
+#     örtmeyecek şekilde ayarlandı (ör. taşıyıcı geri-yukarı, el kundağı ileri-aşağı).
+#     kapak, kam_pimi, igne_pimi, igne: kapak_tasiyici'ye GÖRE hareket eder (GLB'de çocuğudur).
 #   - body: true olan parça (govde) yalnızca deney modunda include_body açıkken sıraya girer.
 
 meta:
@@ -18,7 +21,8 @@ meta:
   version: 1
   assumption: >-
     MPT-76'nın resmi sökme sırası açık kaynakta yok. Bu model AR tipi gövde ve kısa stroklu
-    piston mimarisinden türetilmiştir; resmi sıra değildir. Süreler tahminidir.
+    piston mimarisinden türetilmiştir; resmi sıra değildir. Süreler tahminidir. 3D görsel,
+    aynı AR-10 ailesinden HK417A1 modelidir; iç parçalar basitleştirilerek eklenmiştir.
 
 branches:
   A: Alt gövde
@@ -53,7 +57,7 @@ parts:
     tool: pim_itici
     orientation: yan
     direction: [0, 0, 1]
-    distance: 0.04
+    distance: 0.08
 
   - id: tampon
     name: Tampon
@@ -62,8 +66,8 @@ parts:
     time: {disassembly: 3.0, assembly: 5.0}
     tool: el
     orientation: dik
-    direction: [-1, 0, 0]
-    distance: 0.15
+    direction: [0, -1, 0]
+    distance: 0.18
 
   - id: tampon_yayi
     name: Tampon yayı
@@ -72,8 +76,8 @@ parts:
     time: {disassembly: 2.0, assembly: 4.0}
     tool: el
     orientation: dik
-    direction: [-1, 0, 0]
-    distance: 0.25
+    direction: [-0.6, -0.8, 0]
+    distance: 0.22
 
   - id: kapak_tasiyici
     name: Kapak taşıyıcı
@@ -82,8 +86,8 @@ parts:
     time: {disassembly: 3.0, assembly: 4.0}
     tool: el
     orientation: yan
-    direction: [-1, 0, 0]
-    distance: 0.30
+    direction: [-0.8, 0.6, 0]
+    distance: 0.32
 
   - id: kurma_kolu
     name: Kurma kolu
@@ -92,8 +96,8 @@ parts:
     time: {disassembly: 2.0, assembly: 3.0}
     tool: el
     orientation: yan
-    direction: [-1, 0, 0]
-    distance: 0.25
+    direction: [-0.6, 0.8, 0]
+    distance: 0.30
 
   - id: igne_pimi
     name: İğne tutma pimi
@@ -103,7 +107,7 @@ parts:
     tool: pim_itici
     orientation: ters
     direction: [0, 0, 1]
-    distance: 0.03
+    distance: 0.05
 
   - id: igne
     name: Ateşleme iğnesi
@@ -113,7 +117,7 @@ parts:
     tool: el
     orientation: dik
     direction: [-1, 0, 0]
-    distance: 0.08
+    distance: 0.10
 
   - id: kam_pimi
     name: Kam pimi
@@ -123,7 +127,7 @@ parts:
     tool: el
     orientation: ters
     direction: [0, 1, 0]
-    distance: 0.04
+    distance: 0.06
 
   - id: kapak
     name: Kapak (bolt)
@@ -133,7 +137,7 @@ parts:
     tool: el
     orientation: yan
     direction: [1, 0, 0]
-    distance: 0.06
+    distance: 0.08
 
   - id: on_pim
     name: Ön pim
@@ -143,7 +147,7 @@ parts:
     tool: pim_itici
     orientation: yan
     direction: [0, 0, 1]
-    distance: 0.04
+    distance: 0.08
 
   - id: el_kundagi
     name: El kundağı
@@ -152,8 +156,8 @@ parts:
     time: {disassembly: 6.0, assembly: 8.0}
     tool: el
     orientation: ters
-    direction: [1, 0, 0]
-    distance: 0.30
+    direction: [0.6, -0.8, 0]
+    distance: 0.28
 
   - id: piston
     name: Piston ve piston yayı
@@ -162,8 +166,8 @@ parts:
     time: {disassembly: 5.0, assembly: 7.0}
     tool: el
     orientation: ters
-    direction: [-1, 0, 0]
-    distance: 0.12
+    direction: [0, 1, 0]
+    distance: 0.15
 
   # Gövde ve namlu: normalde sabit node. Yalnızca deney modunda (include_body) sökülebilir.
   # Öncelik: tüm uç parçalar ondan önce çıkmalı.
