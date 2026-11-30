@@ -1,0 +1,5844 @@
+{
+ "format": "mpt76-dsp/scenario@1",
+ "id": "tam_butce",
+ "title": "Tam bütçe",
+ "description": "Kısıtlı mod, sökme + takma, tam bütçe, seed 42",
+ "state": {
+  "run_id": "tam_butce",
+  "status": "done",
+  "seed": 42,
+  "settings": {
+   "mode": "disassembly+assembly",
+   "constraints": "precedence",
+   "violation_penalty": 0.0,
+   "include_body": false,
+   "cost_overrides": {
+    "penalties": {},
+    "parts": {}
+   }
+  },
+  "labels": [
+   {
+    "label": "brute",
+    "algorithm": "brute",
+    "params": {},
+    "status": "done",
+    "iteration": 138600,
+    "best_cost": 153.0,
+    "current_cost": 153.0,
+    "violations": 0,
+    "best_sequence": [
+     "sarjor",
+     "arka_pim",
+     "kapak_tasiyici",
+     "kurma_kolu",
+     "kam_pimi",
+     "igne_pimi",
+     "on_pim",
+     "kapak",
+     "igne",
+     "tampon",
+     "tampon_yayi",
+     "el_kundagi",
+     "piston"
+    ],
+    "evaluations": 138600,
+    "elapsed_s": 2.653299,
+    "result": {
+     "best_sequence": [
+      "sarjor",
+      "arka_pim",
+      "kapak_tasiyici",
+      "kurma_kolu",
+      "kam_pimi",
+      "igne_pimi",
+      "on_pim",
+      "kapak",
+      "igne",
+      "tampon",
+      "tampon_yayi",
+      "el_kundagi",
+      "piston"
+     ],
+     "best_cost": 153.0,
+     "violations": 0,
+     "iterations": 138600,
+     "evaluations": 138600,
+     "elapsed_s": 2.653299,
+     "breakdown": [
+      {
+       "phase": "disassembly",
+       "part": "sarjor",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 3.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "arka_pim",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak_tasiyici",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kurma_kolu",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kam_pimi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "on_pim",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon_yayi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "el_kundagi",
+       "base_time": 6.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 12.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "piston",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "piston",
+       "base_time": 7.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "el_kundagi",
+       "base_time": 8.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon_yayi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 10.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "on_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne_pimi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kam_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kurma_kolu",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak_tasiyici",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "arka_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "sarjor",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      }
+     ],
+     "history": [
+      {
+       "iteration": 1,
+       "best_cost": 179.0,
+       "current_cost": 179.0,
+       "violations": 0,
+       "evaluations": 1
+      },
+      {
+       "iteration": 11,
+       "best_cost": 173.0,
+       "current_cost": 173.0,
+       "violations": 0,
+       "evaluations": 11
+      },
+      {
+       "iteration": 69,
+       "best_cost": 171.0,
+       "current_cost": 171.0,
+       "violations": 0,
+       "evaluations": 69
+      },
+      {
+       "iteration": 72,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 72
+      },
+      {
+       "iteration": 5000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 5000
+      },
+      {
+       "iteration": 10000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 10000
+      },
+      {
+       "iteration": 15000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 15000
+      },
+      {
+       "iteration": 20000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 20000
+      },
+      {
+       "iteration": 25000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 25000
+      },
+      {
+       "iteration": 30000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 30000
+      },
+      {
+       "iteration": 35000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 35000
+      },
+      {
+       "iteration": 40000,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 40000
+      },
+      {
+       "iteration": 42853,
+       "best_cost": 161.0,
+       "current_cost": 161.0,
+       "violations": 0,
+       "evaluations": 42853
+      },
+      {
+       "iteration": 44431,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 44431
+      },
+      {
+       "iteration": 44443,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 44443
+      },
+      {
+       "iteration": 45000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 45000
+      },
+      {
+       "iteration": 50000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 50000
+      },
+      {
+       "iteration": 55000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 55000
+      },
+      {
+       "iteration": 60000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 60000
+      },
+      {
+       "iteration": 65000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 65000
+      },
+      {
+       "iteration": 70000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 70000
+      },
+      {
+       "iteration": 75000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 75000
+      },
+      {
+       "iteration": 80000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 80000
+      },
+      {
+       "iteration": 85000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 85000
+      },
+      {
+       "iteration": 90000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 90000
+      },
+      {
+       "iteration": 95000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 95000
+      },
+      {
+       "iteration": 100000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 100000
+      },
+      {
+       "iteration": 105000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 105000
+      },
+      {
+       "iteration": 110000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 110000
+      },
+      {
+       "iteration": 115000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 115000
+      },
+      {
+       "iteration": 120000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 120000
+      },
+      {
+       "iteration": 125000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 125000
+      },
+      {
+       "iteration": 130000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 130000
+      },
+      {
+       "iteration": 135000,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 135000
+      },
+      {
+       "iteration": 138600,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138600
+      }
+     ]
+    },
+    "error": null
+   },
+   {
+    "label": "greedy",
+    "algorithm": "greedy",
+    "params": {},
+    "status": "done",
+    "iteration": 1,
+    "best_cost": 159.0,
+    "current_cost": 159.0,
+    "violations": 0,
+    "best_sequence": [
+     "sarjor",
+     "arka_pim",
+     "on_pim",
+     "kapak_tasiyici",
+     "kurma_kolu",
+     "kam_pimi",
+     "igne_pimi",
+     "igne",
+     "tampon",
+     "tampon_yayi",
+     "kapak",
+     "el_kundagi",
+     "piston"
+    ],
+    "evaluations": 1,
+    "elapsed_s": 0.000339,
+    "result": {
+     "best_sequence": [
+      "sarjor",
+      "arka_pim",
+      "on_pim",
+      "kapak_tasiyici",
+      "kurma_kolu",
+      "kam_pimi",
+      "igne_pimi",
+      "igne",
+      "tampon",
+      "tampon_yayi",
+      "kapak",
+      "el_kundagi",
+      "piston"
+     ],
+     "best_cost": 159.0,
+     "violations": 0,
+     "iterations": 1,
+     "evaluations": 1,
+     "elapsed_s": 0.000339,
+     "breakdown": [
+      {
+       "phase": "disassembly",
+       "part": "sarjor",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 3.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "arka_pim",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "on_pim",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak_tasiyici",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kurma_kolu",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kam_pimi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne",
+       "base_time": 2.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon_yayi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 9.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "el_kundagi",
+       "base_time": 6.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 12.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "piston",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "piston",
+       "base_time": 7.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "el_kundagi",
+       "base_time": 8.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 10.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon_yayi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 10.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne_pimi",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 9.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kam_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kurma_kolu",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak_tasiyici",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "on_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "arka_pim",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "sarjor",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      }
+     ],
+     "history": [
+      {
+       "iteration": 1,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 1
+      }
+     ]
+    },
+    "error": null
+   },
+   {
+    "label": "ga_elitizmsiz",
+    "algorithm": "ga",
+    "params": {
+     "elite_count": 0
+    },
+    "status": "done",
+    "iteration": 200,
+    "best_cost": 153.0,
+    "current_cost": 159.0,
+    "violations": 0,
+    "best_sequence": [
+     "sarjor",
+     "arka_pim",
+     "on_pim",
+     "kapak_tasiyici",
+     "kurma_kolu",
+     "el_kundagi",
+     "piston",
+     "igne_pimi",
+     "kam_pimi",
+     "kapak",
+     "igne",
+     "tampon",
+     "tampon_yayi"
+    ],
+    "evaluations": 678,
+    "elapsed_s": 0.458256,
+    "result": {
+     "best_sequence": [
+      "sarjor",
+      "arka_pim",
+      "on_pim",
+      "kapak_tasiyici",
+      "kurma_kolu",
+      "el_kundagi",
+      "piston",
+      "igne_pimi",
+      "kam_pimi",
+      "kapak",
+      "igne",
+      "tampon",
+      "tampon_yayi"
+     ],
+     "best_cost": 153.0,
+     "violations": 0,
+     "iterations": 200,
+     "evaluations": 678,
+     "elapsed_s": 0.458256,
+     "breakdown": [
+      {
+       "phase": "disassembly",
+       "part": "sarjor",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 3.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "arka_pim",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "on_pim",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak_tasiyici",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kurma_kolu",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "el_kundagi",
+       "base_time": 6.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 12.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "piston",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kam_pimi",
+       "base_time": 2.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon_yayi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon_yayi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kam_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne_pimi",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "piston",
+       "base_time": 7.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 12.0
+      },
+      {
+       "phase": "assembly",
+       "part": "el_kundagi",
+       "base_time": 8.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kurma_kolu",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 9.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak_tasiyici",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "on_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "arka_pim",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "sarjor",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      }
+     ],
+     "history": [
+      {
+       "iteration": 0,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 59
+      },
+      {
+       "iteration": 1,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 110
+      },
+      {
+       "iteration": 2,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 164
+      },
+      {
+       "iteration": 3,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 208
+      },
+      {
+       "iteration": 4,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 255
+      },
+      {
+       "iteration": 5,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 301
+      },
+      {
+       "iteration": 6,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 334
+      },
+      {
+       "iteration": 7,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 361
+      },
+      {
+       "iteration": 8,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 383
+      },
+      {
+       "iteration": 9,
+       "best_cost": 159.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 408
+      },
+      {
+       "iteration": 10,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 419
+      },
+      {
+       "iteration": 11,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 427
+      },
+      {
+       "iteration": 12,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 433
+      },
+      {
+       "iteration": 13,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 439
+      },
+      {
+       "iteration": 14,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 444
+      },
+      {
+       "iteration": 15,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 449
+      },
+      {
+       "iteration": 16,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 453
+      },
+      {
+       "iteration": 17,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 455
+      },
+      {
+       "iteration": 18,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 458
+      },
+      {
+       "iteration": 19,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 462
+      },
+      {
+       "iteration": 20,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 467
+      },
+      {
+       "iteration": 21,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 472
+      },
+      {
+       "iteration": 22,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 475
+      },
+      {
+       "iteration": 23,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 476
+      },
+      {
+       "iteration": 24,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 479
+      },
+      {
+       "iteration": 25,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 481
+      },
+      {
+       "iteration": 26,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 482
+      },
+      {
+       "iteration": 27,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 484
+      },
+      {
+       "iteration": 28,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 486
+      },
+      {
+       "iteration": 29,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 490
+      },
+      {
+       "iteration": 30,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 491
+      },
+      {
+       "iteration": 31,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 491
+      },
+      {
+       "iteration": 32,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 491
+      },
+      {
+       "iteration": 33,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 492
+      },
+      {
+       "iteration": 34,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 498
+      },
+      {
+       "iteration": 35,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 500
+      },
+      {
+       "iteration": 36,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 502
+      },
+      {
+       "iteration": 37,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 504
+      },
+      {
+       "iteration": 38,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 505
+      },
+      {
+       "iteration": 39,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 510
+      },
+      {
+       "iteration": 40,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 511
+      },
+      {
+       "iteration": 41,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 513
+      },
+      {
+       "iteration": 42,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 516
+      },
+      {
+       "iteration": 43,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 520
+      },
+      {
+       "iteration": 44,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 526
+      },
+      {
+       "iteration": 45,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 46,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 531
+      },
+      {
+       "iteration": 47,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 48,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 49,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 543
+      },
+      {
+       "iteration": 50,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 548
+      },
+      {
+       "iteration": 51,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 551
+      },
+      {
+       "iteration": 52,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 551
+      },
+      {
+       "iteration": 53,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 552
+      },
+      {
+       "iteration": 54,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 553
+      },
+      {
+       "iteration": 55,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 554
+      },
+      {
+       "iteration": 56,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 555
+      },
+      {
+       "iteration": 57,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 557
+      },
+      {
+       "iteration": 58,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 558
+      },
+      {
+       "iteration": 59,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 562
+      },
+      {
+       "iteration": 60,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 566
+      },
+      {
+       "iteration": 61,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 569
+      },
+      {
+       "iteration": 62,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 569
+      },
+      {
+       "iteration": 63,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 573
+      },
+      {
+       "iteration": 64,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 574
+      },
+      {
+       "iteration": 65,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 576
+      },
+      {
+       "iteration": 66,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 578
+      },
+      {
+       "iteration": 67,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 580
+      },
+      {
+       "iteration": 68,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 580
+      },
+      {
+       "iteration": 69,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 581
+      },
+      {
+       "iteration": 70,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 581
+      },
+      {
+       "iteration": 71,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 581
+      },
+      {
+       "iteration": 72,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 581
+      },
+      {
+       "iteration": 73,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 582
+      },
+      {
+       "iteration": 74,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 583
+      },
+      {
+       "iteration": 75,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 583
+      },
+      {
+       "iteration": 76,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 583
+      },
+      {
+       "iteration": 77,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 583
+      },
+      {
+       "iteration": 78,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 583
+      },
+      {
+       "iteration": 79,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 584
+      },
+      {
+       "iteration": 80,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 585
+      },
+      {
+       "iteration": 81,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 586
+      },
+      {
+       "iteration": 82,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 586
+      },
+      {
+       "iteration": 83,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 586
+      },
+      {
+       "iteration": 84,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 586
+      },
+      {
+       "iteration": 85,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 587
+      },
+      {
+       "iteration": 86,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 588
+      },
+      {
+       "iteration": 87,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 589
+      },
+      {
+       "iteration": 88,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 590
+      },
+      {
+       "iteration": 89,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 590
+      },
+      {
+       "iteration": 90,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 590
+      },
+      {
+       "iteration": 91,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 591
+      },
+      {
+       "iteration": 92,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 591
+      },
+      {
+       "iteration": 93,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 591
+      },
+      {
+       "iteration": 94,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 592
+      },
+      {
+       "iteration": 95,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 593
+      },
+      {
+       "iteration": 96,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 598
+      },
+      {
+       "iteration": 97,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 599
+      },
+      {
+       "iteration": 98,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 600
+      },
+      {
+       "iteration": 99,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 603
+      },
+      {
+       "iteration": 100,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 604
+      },
+      {
+       "iteration": 101,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 604
+      },
+      {
+       "iteration": 102,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 604
+      },
+      {
+       "iteration": 103,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 605
+      },
+      {
+       "iteration": 104,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 605
+      },
+      {
+       "iteration": 105,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 607
+      },
+      {
+       "iteration": 106,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 611
+      },
+      {
+       "iteration": 107,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 614
+      },
+      {
+       "iteration": 108,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 614
+      },
+      {
+       "iteration": 109,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 617
+      },
+      {
+       "iteration": 110,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 618
+      },
+      {
+       "iteration": 111,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 618
+      },
+      {
+       "iteration": 112,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 623
+      },
+      {
+       "iteration": 113,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 624
+      },
+      {
+       "iteration": 114,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 626
+      },
+      {
+       "iteration": 115,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 629
+      },
+      {
+       "iteration": 116,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 629
+      },
+      {
+       "iteration": 117,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 629
+      },
+      {
+       "iteration": 118,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 629
+      },
+      {
+       "iteration": 119,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 630
+      },
+      {
+       "iteration": 120,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 630
+      },
+      {
+       "iteration": 121,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 630
+      },
+      {
+       "iteration": 122,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 631
+      },
+      {
+       "iteration": 123,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 633
+      },
+      {
+       "iteration": 124,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 634
+      },
+      {
+       "iteration": 125,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 635
+      },
+      {
+       "iteration": 126,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 635
+      },
+      {
+       "iteration": 127,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 637
+      },
+      {
+       "iteration": 128,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 637
+      },
+      {
+       "iteration": 129,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 638
+      },
+      {
+       "iteration": 130,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 638
+      },
+      {
+       "iteration": 131,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 639
+      },
+      {
+       "iteration": 132,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 639
+      },
+      {
+       "iteration": 133,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 639
+      },
+      {
+       "iteration": 134,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 639
+      },
+      {
+       "iteration": 135,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 640
+      },
+      {
+       "iteration": 136,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 640
+      },
+      {
+       "iteration": 137,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 640
+      },
+      {
+       "iteration": 138,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 640
+      },
+      {
+       "iteration": 139,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 640
+      },
+      {
+       "iteration": 140,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 641
+      },
+      {
+       "iteration": 141,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 642
+      },
+      {
+       "iteration": 142,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 643
+      },
+      {
+       "iteration": 143,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 644
+      },
+      {
+       "iteration": 144,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 644
+      },
+      {
+       "iteration": 145,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 644
+      },
+      {
+       "iteration": 146,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 645
+      },
+      {
+       "iteration": 147,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 645
+      },
+      {
+       "iteration": 148,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 645
+      },
+      {
+       "iteration": 149,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 645
+      },
+      {
+       "iteration": 150,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 645
+      },
+      {
+       "iteration": 151,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 647
+      },
+      {
+       "iteration": 152,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 648
+      },
+      {
+       "iteration": 153,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 649
+      },
+      {
+       "iteration": 154,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 649
+      },
+      {
+       "iteration": 155,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 650
+      },
+      {
+       "iteration": 156,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 650
+      },
+      {
+       "iteration": 157,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 651
+      },
+      {
+       "iteration": 158,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 651
+      },
+      {
+       "iteration": 159,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 653
+      },
+      {
+       "iteration": 160,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 655
+      },
+      {
+       "iteration": 161,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 656
+      },
+      {
+       "iteration": 162,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 659
+      },
+      {
+       "iteration": 163,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 661
+      },
+      {
+       "iteration": 164,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 661
+      },
+      {
+       "iteration": 165,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 166,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 167,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 168,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 169,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 170,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 171,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 172,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 173,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 174,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 175,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 176,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 177,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 662
+      },
+      {
+       "iteration": 178,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 663
+      },
+      {
+       "iteration": 179,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 663
+      },
+      {
+       "iteration": 180,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 663
+      },
+      {
+       "iteration": 181,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 663
+      },
+      {
+       "iteration": 182,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 663
+      },
+      {
+       "iteration": 183,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 664
+      },
+      {
+       "iteration": 184,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 664
+      },
+      {
+       "iteration": 185,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 667
+      },
+      {
+       "iteration": 186,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 667
+      },
+      {
+       "iteration": 187,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 667
+      },
+      {
+       "iteration": 188,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 667
+      },
+      {
+       "iteration": 189,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 668
+      },
+      {
+       "iteration": 190,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 668
+      },
+      {
+       "iteration": 191,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 668
+      },
+      {
+       "iteration": 192,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 668
+      },
+      {
+       "iteration": 193,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 670
+      },
+      {
+       "iteration": 194,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 673
+      },
+      {
+       "iteration": 195,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 673
+      },
+      {
+       "iteration": 196,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 673
+      },
+      {
+       "iteration": 197,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 673
+      },
+      {
+       "iteration": 198,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 675
+      },
+      {
+       "iteration": 199,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 676
+      },
+      {
+       "iteration": 200,
+       "best_cost": 153.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 678
+      }
+     ]
+    },
+    "error": null
+   },
+   {
+    "label": "ga_elitizmli",
+    "algorithm": "ga",
+    "params": {
+     "elite_count": 3
+    },
+    "status": "done",
+    "iteration": 200,
+    "best_cost": 153.0,
+    "current_cost": 153.0,
+    "violations": 0,
+    "best_sequence": [
+     "sarjor",
+     "arka_pim",
+     "on_pim",
+     "kapak_tasiyici",
+     "kurma_kolu",
+     "igne_pimi",
+     "el_kundagi",
+     "piston",
+     "kam_pimi",
+     "kapak",
+     "igne",
+     "tampon",
+     "tampon_yayi"
+    ],
+    "evaluations": 542,
+    "elapsed_s": 0.427187,
+    "result": {
+     "best_sequence": [
+      "sarjor",
+      "arka_pim",
+      "on_pim",
+      "kapak_tasiyici",
+      "kurma_kolu",
+      "igne_pimi",
+      "el_kundagi",
+      "piston",
+      "kam_pimi",
+      "kapak",
+      "igne",
+      "tampon",
+      "tampon_yayi"
+     ],
+     "best_cost": 153.0,
+     "violations": 0,
+     "iterations": 200,
+     "evaluations": 542,
+     "elapsed_s": 0.427187,
+     "breakdown": [
+      {
+       "phase": "disassembly",
+       "part": "sarjor",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 3.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "arka_pim",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "on_pim",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak_tasiyici",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kurma_kolu",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "el_kundagi",
+       "base_time": 6.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 11.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "piston",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kam_pimi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon_yayi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon_yayi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kam_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "piston",
+       "base_time": 7.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 10.0
+      },
+      {
+       "phase": "assembly",
+       "part": "el_kundagi",
+       "base_time": 8.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne_pimi",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 9.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kurma_kolu",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak_tasiyici",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "on_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "arka_pim",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "sarjor",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      }
+     ],
+     "history": [
+      {
+       "iteration": 0,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 59
+      },
+      {
+       "iteration": 1,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 108
+      },
+      {
+       "iteration": 2,
+       "best_cost": 165.0,
+       "current_cost": 165.0,
+       "violations": 0,
+       "evaluations": 153
+      },
+      {
+       "iteration": 3,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 201
+      },
+      {
+       "iteration": 4,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 245
+      },
+      {
+       "iteration": 5,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 281
+      },
+      {
+       "iteration": 6,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 316
+      },
+      {
+       "iteration": 7,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 337
+      },
+      {
+       "iteration": 8,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 362
+      },
+      {
+       "iteration": 9,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 374
+      },
+      {
+       "iteration": 10,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 390
+      },
+      {
+       "iteration": 11,
+       "best_cost": 159.0,
+       "current_cost": 159.0,
+       "violations": 0,
+       "evaluations": 398
+      },
+      {
+       "iteration": 12,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 402
+      },
+      {
+       "iteration": 13,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 414
+      },
+      {
+       "iteration": 14,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 421
+      },
+      {
+       "iteration": 15,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 435
+      },
+      {
+       "iteration": 16,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 454
+      },
+      {
+       "iteration": 17,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 463
+      },
+      {
+       "iteration": 18,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 467
+      },
+      {
+       "iteration": 19,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 472
+      },
+      {
+       "iteration": 20,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 475
+      },
+      {
+       "iteration": 21,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 477
+      },
+      {
+       "iteration": 22,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 481
+      },
+      {
+       "iteration": 23,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 481
+      },
+      {
+       "iteration": 24,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 482
+      },
+      {
+       "iteration": 25,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 484
+      },
+      {
+       "iteration": 26,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 486
+      },
+      {
+       "iteration": 27,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 488
+      },
+      {
+       "iteration": 28,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 489
+      },
+      {
+       "iteration": 29,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 491
+      },
+      {
+       "iteration": 30,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 493
+      },
+      {
+       "iteration": 31,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 494
+      },
+      {
+       "iteration": 32,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 494
+      },
+      {
+       "iteration": 33,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 495
+      },
+      {
+       "iteration": 34,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 497
+      },
+      {
+       "iteration": 35,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 498
+      },
+      {
+       "iteration": 36,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 500
+      },
+      {
+       "iteration": 37,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 500
+      },
+      {
+       "iteration": 38,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 501
+      },
+      {
+       "iteration": 39,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 501
+      },
+      {
+       "iteration": 40,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 501
+      },
+      {
+       "iteration": 41,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 502
+      },
+      {
+       "iteration": 42,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 504
+      },
+      {
+       "iteration": 43,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 505
+      },
+      {
+       "iteration": 44,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 45,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 46,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 47,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 48,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 49,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 506
+      },
+      {
+       "iteration": 50,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 508
+      },
+      {
+       "iteration": 51,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 510
+      },
+      {
+       "iteration": 52,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 510
+      },
+      {
+       "iteration": 53,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 511
+      },
+      {
+       "iteration": 54,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 512
+      },
+      {
+       "iteration": 55,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 516
+      },
+      {
+       "iteration": 56,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 516
+      },
+      {
+       "iteration": 57,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 516
+      },
+      {
+       "iteration": 58,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 516
+      },
+      {
+       "iteration": 59,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 517
+      },
+      {
+       "iteration": 60,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 517
+      },
+      {
+       "iteration": 61,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 62,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 63,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 64,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 65,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 66,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 67,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 68,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 69,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 70,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 71,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 72,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 73,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 74,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 75,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 518
+      },
+      {
+       "iteration": 76,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 77,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 78,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 79,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 80,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 81,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 82,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 83,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 519
+      },
+      {
+       "iteration": 84,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 520
+      },
+      {
+       "iteration": 85,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 520
+      },
+      {
+       "iteration": 86,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 521
+      },
+      {
+       "iteration": 87,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 521
+      },
+      {
+       "iteration": 88,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 521
+      },
+      {
+       "iteration": 89,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 90,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 91,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 92,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 93,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 94,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 95,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 96,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 97,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 98,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 99,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 100,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 101,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 102,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 103,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 104,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 523
+      },
+      {
+       "iteration": 105,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 524
+      },
+      {
+       "iteration": 106,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 525
+      },
+      {
+       "iteration": 107,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 525
+      },
+      {
+       "iteration": 108,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 526
+      },
+      {
+       "iteration": 109,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 110,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 111,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 112,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 113,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 114,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 115,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 116,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 117,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 118,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 119,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 529
+      },
+      {
+       "iteration": 120,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 530
+      },
+      {
+       "iteration": 121,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 531
+      },
+      {
+       "iteration": 122,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 531
+      },
+      {
+       "iteration": 123,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 531
+      },
+      {
+       "iteration": 124,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 125,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 126,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 127,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 128,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 129,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 130,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 131,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 532
+      },
+      {
+       "iteration": 132,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 133,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 134,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 135,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 136,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 137,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 138,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 139,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 140,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 141,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 533
+      },
+      {
+       "iteration": 142,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 535
+      },
+      {
+       "iteration": 143,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 535
+      },
+      {
+       "iteration": 144,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 535
+      },
+      {
+       "iteration": 145,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 146,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 147,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 148,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 149,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 150,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 151,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 152,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 153,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 154,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 155,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 156,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 157,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 158,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 159,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 160,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 161,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 162,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 163,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 164,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 165,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 166,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 167,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 168,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 169,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 170,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 171,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 172,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 173,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 174,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 175,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 176,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 177,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 536
+      },
+      {
+       "iteration": 178,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 179,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 180,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 181,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 182,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 183,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 184,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 185,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 186,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 187,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 188,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 537
+      },
+      {
+       "iteration": 189,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 538
+      },
+      {
+       "iteration": 190,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 538
+      },
+      {
+       "iteration": 191,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 538
+      },
+      {
+       "iteration": 192,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 538
+      },
+      {
+       "iteration": 193,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 539
+      },
+      {
+       "iteration": 194,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 540
+      },
+      {
+       "iteration": 195,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 541
+      },
+      {
+       "iteration": 196,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 541
+      },
+      {
+       "iteration": 197,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 541
+      },
+      {
+       "iteration": 198,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 542
+      },
+      {
+       "iteration": 199,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 542
+      },
+      {
+       "iteration": 200,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 542
+      }
+     ]
+    },
+    "error": null
+   },
+   {
+    "label": "aco",
+    "algorithm": "aco",
+    "params": {},
+    "status": "done",
+    "iteration": 150,
+    "best_cost": 153.0,
+    "current_cost": 153.0,
+    "violations": 0,
+    "best_sequence": [
+     "sarjor",
+     "arka_pim",
+     "on_pim",
+     "kapak_tasiyici",
+     "kurma_kolu",
+     "kam_pimi",
+     "igne_pimi",
+     "kapak",
+     "igne",
+     "tampon",
+     "tampon_yayi",
+     "el_kundagi",
+     "piston"
+    ],
+    "evaluations": 140,
+    "elapsed_s": 1.02494,
+    "result": {
+     "best_sequence": [
+      "sarjor",
+      "arka_pim",
+      "on_pim",
+      "kapak_tasiyici",
+      "kurma_kolu",
+      "kam_pimi",
+      "igne_pimi",
+      "kapak",
+      "igne",
+      "tampon",
+      "tampon_yayi",
+      "el_kundagi",
+      "piston"
+     ],
+     "best_cost": 153.0,
+     "violations": 0,
+     "iterations": 150,
+     "evaluations": 140,
+     "elapsed_s": 1.02494,
+     "breakdown": [
+      {
+       "phase": "disassembly",
+       "part": "sarjor",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 3.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "arka_pim",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "on_pim",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak_tasiyici",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kurma_kolu",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kam_pimi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "kapak",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "igne",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "tampon_yayi",
+       "base_time": 2.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 2.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "el_kundagi",
+       "base_time": 6.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 12.0
+      },
+      {
+       "phase": "disassembly",
+       "part": "piston",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "piston",
+       "base_time": 7.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "el_kundagi",
+       "base_time": 8.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 8.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon_yayi",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 10.0
+      },
+      {
+       "phase": "assembly",
+       "part": "tampon",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 3.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "igne_pimi",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 9.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kam_pimi",
+       "base_time": 3.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kurma_kolu",
+       "base_time": 3.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 3.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      },
+      {
+       "phase": "assembly",
+       "part": "kapak_tasiyici",
+       "base_time": 4.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 4.0
+      },
+      {
+       "phase": "assembly",
+       "part": "on_pim",
+       "base_time": 5.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 7.0
+      },
+      {
+       "phase": "assembly",
+       "part": "arka_pim",
+       "base_time": 5.0,
+       "tool_penalty": 0.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 5.0
+      },
+      {
+       "phase": "assembly",
+       "part": "sarjor",
+       "base_time": 4.0,
+       "tool_penalty": 2.0,
+       "orientation_penalty": 0.0,
+       "branch_penalty": 0.0,
+       "violation_penalty": 0.0,
+       "violated": false,
+       "total": 6.0
+      }
+     ],
+     "history": [
+      {
+       "iteration": 1,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 30
+      },
+      {
+       "iteration": 2,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 57
+      },
+      {
+       "iteration": 3,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 73
+      },
+      {
+       "iteration": 4,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 86
+      },
+      {
+       "iteration": 5,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 97
+      },
+      {
+       "iteration": 6,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 105
+      },
+      {
+       "iteration": 7,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 112
+      },
+      {
+       "iteration": 8,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 120
+      },
+      {
+       "iteration": 9,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 125
+      },
+      {
+       "iteration": 10,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 126
+      },
+      {
+       "iteration": 11,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 128
+      },
+      {
+       "iteration": 12,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 131
+      },
+      {
+       "iteration": 13,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 132
+      },
+      {
+       "iteration": 14,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 133
+      },
+      {
+       "iteration": 15,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 16,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 17,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 18,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 19,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 20,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 21,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 22,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 23,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 24,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 134
+      },
+      {
+       "iteration": 25,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 135
+      },
+      {
+       "iteration": 26,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 136
+      },
+      {
+       "iteration": 27,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 28,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 29,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 30,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 31,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 32,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 33,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 34,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 35,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 36,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 37,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 38,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 39,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 40,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 41,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 42,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 43,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 44,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 138
+      },
+      {
+       "iteration": 45,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 46,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 47,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 48,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 49,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 50,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 51,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 52,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 53,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 54,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 55,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 56,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 57,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 58,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 59,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 60,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 61,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 62,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 63,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 64,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 65,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 66,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 67,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 68,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 69,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 70,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 71,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 72,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 73,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 74,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 75,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 76,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 77,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 78,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 79,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 80,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 81,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 82,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 83,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 84,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 85,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 86,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 87,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 88,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 89,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 90,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 91,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 92,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 93,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 94,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 95,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 96,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 97,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 98,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 99,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 100,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 101,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 102,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 103,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 104,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 105,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 106,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 107,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 108,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 109,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 110,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 111,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 112,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 113,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 114,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 115,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 116,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 117,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 118,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 119,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 120,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 121,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 122,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 123,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 124,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 125,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 126,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 127,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 128,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 129,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 130,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 131,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 132,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 133,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 134,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 135,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 136,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 137,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 138,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 139,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 140,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 141,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 142,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 143,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 144,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 145,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 146,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 147,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 148,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 149,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      },
+      {
+       "iteration": 150,
+       "best_cost": 153.0,
+       "current_cost": 153.0,
+       "violations": 0,
+       "evaluations": 140
+      }
+     ]
+    },
+    "error": null
+   }
+  ],
+  "error": null
+ }
+}

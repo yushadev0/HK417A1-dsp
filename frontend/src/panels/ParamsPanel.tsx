@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useCancelRun, useScenario, useScenarioIndex, useStartRun } from "../api/queries";
 import type { AlgorithmInfo, ModelOut, ParamSchema, ParamValue } from "../api/types";
 import {
+  budgetSummary,
   buildRunRequest,
   expectedIterations,
   isPresetAvailable,
@@ -24,6 +25,11 @@ import {
   Switch,
 } from "../ui/controls";
 
+const BUDGET_OPTIONS = [
+  { value: "sunum" as const, label: "Sunum" },
+  { value: "varsayilan" as const, label: "Tam" },
+];
+
 const MODE_OPTIONS = [
   { value: "disassembly" as const, label: "Sökme" },
   { value: "assembly" as const, label: "Takma" },
@@ -41,6 +47,7 @@ export function ParamsPanel({
   const update = useConfigStore((s) => s.update);
   const setEnabled = useConfigStore((s) => s.setEnabled);
   const reset = useConfigStore((s) => s.reset);
+  const setBudget = useConfigStore((s) => s.setBudget);
   const status = useRunStore((s) => s.status);
   const runId = useRunStore((s) => s.runId);
   const error = useRunStore((s) => s.error);
@@ -149,6 +156,18 @@ export function ParamsPanel({
             />
           </>
         )}
+        <div className="flex flex-col gap-1">
+          <Segmented
+            label="Hesaplama bütçesi"
+            options={BUDGET_OPTIONS}
+            value={config.budget}
+            onChange={(budget) => setBudget(budget, algorithms)}
+          />
+          <p className="text-caption text-tertiary">
+            {budgetSummary(algorithms, config.budget)}
+            {config.budget === "sunum" && " · küçük bütçe, her zaman optimum bulunmaz"}
+          </p>
+        </div>
         <NumberField
           label="Seed"
           technical="seed"

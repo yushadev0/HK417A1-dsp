@@ -266,9 +266,10 @@ function ComparisonTable({
         <thead className="text-tertiary">
           <tr>
             <th className="text-left font-medium">Algoritma</th>
-            <th className="text-right font-medium">En iyi</th>
-            <th className="text-right font-medium">Fark</th>
-            <th className="text-right font-medium">Süre</th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">En iyi</th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">Fark</th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">Denenen</th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">Süre</th>
           </tr>
         </thead>
         <tbody>
@@ -314,13 +315,16 @@ function ComparisonTable({
                     )}
                   </span>
                 </td>
-                <td className="tabular text-right text-primary">
+                <td className="tabular pl-2 whitespace-nowrap text-right text-primary">
                   {cost !== null ? seconds(cost) : statusText(run)}
                 </td>
-                <td className="tabular text-right text-secondary">
+                <td className="tabular pl-2 whitespace-nowrap text-right text-secondary">
                   {gap !== null ? percent(gap) : "—"}
                 </td>
-                <td className="tabular rounded-r-control pr-2 text-right text-secondary">
+                <td className="tabular pl-2 whitespace-nowrap text-right text-secondary">
+                  {run.evaluations > 0 ? count(run.evaluations) : "—"}
+                </td>
+                <td className="tabular pl-2 whitespace-nowrap rounded-r-control pr-2 text-right text-secondary">
                   {run.elapsed > 0 ? seconds(run.elapsed, 2) : "—"}
                 </td>
               </tr>
@@ -330,8 +334,8 @@ function ComparisonTable({
       </table>
       <p className="text-caption text-tertiary">
         {optimum !== null
-          ? "Fark, brute-force optimumuna göredir. Bir satırı seçince o sıra modelde oynatılır."
-          : "Fark için brute-force sonucu gerekir (kısıtsız modda çalışmaz). Bir satırı seçince o sıra oynatılır."}
+          ? "Fark, brute-force optimumuna göredir. Denenen: hesaplanan farklı tam sıra sayısı. Bir satırı seçince o sıra modelde oynatılır."
+          : "Fark için brute-force sonucu gerekir (kısıtsız modda çalışmaz). Denenen: hesaplanan farklı tam sıra sayısı. Bir satırı seçince o sıra oynatılır."}
       </p>
     </section>
   );

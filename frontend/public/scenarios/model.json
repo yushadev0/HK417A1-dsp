@@ -19,7 +19,7 @@
  "penalties": {
   "tool_change": 2.0,
   "orientation_change": 3.0,
-  "branch_switch": 10.0
+  "branch_switch": 3.0
  },
  "parts": [
   {

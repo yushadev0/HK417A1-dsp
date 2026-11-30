@@ -68,7 +68,16 @@ Backend adresi varsayılan olarak `http://127.0.0.1:8000`; farklıysa `VITE_API_
 cd backend
 uv run python -m dsp.cli export
 uv run python -m dsp.cli scenario varsayilan --title "Tüm algoritmalar"
-uv run python -m dsp.cli scenario kisitsiz --title "Kısıtsız deney" --constraints none --violation-penalty 5
+uv run python -m dsp.cli scenario kisitsiz --title "Kısıtsız deney" --constraints none --violation-penalty 20
+uv run python -m dsp.cli scenario tam_butce --title "Tam bütçe" --budget varsayilan
+```
+
+`compare` ve `scenario` varsayılan olarak **sunum bütçesiyle** çalışır (`--budget sunum`): GA 20
+birey × 30 nesil, ACO 5 karınca × 10 iterasyon. Bu bütçede eğriler gerçekten iner ve
+algoritmalar her zaman optimumu bulmaz. Tam bütçe için `--budget varsayilan`:
+
+```bash
+uv run python -m dsp.cli compare --budget varsayilan
 ```
 
 Kök dizinden `make test`, `make lint` ve `make dev` de kullanılabilir. Makefile kabuktan
@@ -127,7 +136,8 @@ toplam süre = Σ temel süre + Σ alet cezası + Σ yön cezası + Σ dal geçi
 - **Dal cezası:** bir dal parçası, en son çalışılan daldan (A alt gövde, B kapama, C gaz)
   farklı bir daldaysa. Ortak parçalar (`sarjor`, `arka_pim`, `on_pim`) cezasızdır ve dalı
   değiştirmez; ama araya ortak parça girmesi dal değişimini gizlemez (A → `on_pim` → C
-  cezalıdır). Ceza bilerek yüksek tutuldu (10 sn): sahada dal değiştirmek hata riskidir.
+  cezalıdır). Ceza 3 sn'dir: sahada dal değiştirmek hata riskidir, ama ceza sıralamayı tek
+  başına belirleyecek kadar büyük değildir.
 - **İhlal:** bir adım, önce çıkması gereken bir parça çıkmadan yapılmışsa (yalnızca kısıtsız deney modunda oluşur).
 - Sökme ve takma fazları temiz başlar; fazlar arası geçişte ceza yoktur.
 
@@ -155,18 +165,25 @@ yerel `numpy.random.Generator` ile; aynı seed her zaman aynı sonucu verir.
 - Açgözlü ve ACO bir adımın maliyetini `evaluate(..., partial=True)` ile ölçer (yarım sökme
   sırası); algoritmalar kendi maliyet hesabını yazmaz.
 
-Seed 42 ile `compare` çıktısı (kısıtlı mod, sökme + takma):
+Seed 42 ile `compare` çıktısı (kısıtlı mod, sökme + takma). "Denenen", algoritmanın maliyetini
+hesapladığı farklı tam sıra sayısıdır:
 
-| Algoritma | En iyi | Fark |
-| --- | --- | --- |
-| brute | 181,0 sn | %0,0 |
-| greedy | 187,0 sn | %3,3 |
-| ga_elitizmsiz | 181,0 sn | %0,0 |
-| ga_elitizmli | 181,0 sn | %0,0 |
-| aco | 181,0 sn | %0,0 |
+| Algoritma | Sunum bütçesi | Fark | Denenen | Tam bütçe | Fark | Denenen |
+| --- | --- | --- | --- | --- | --- | --- |
+| brute | 153,0 sn | %0,0 | 138.600 | 153,0 sn | %0,0 | 138.600 |
+| greedy | 159,0 sn | %3,9 | 1 | 159,0 sn | %3,9 | 1 |
+| ga_elitizmsiz | 159,0 sn | %3,9 | 151 | 153,0 sn | %0,0 | 678 |
+| ga_elitizmli | 159,0 sn | %3,9 | 144 | 153,0 sn | %0,0 | 542 |
+| aco | 153,0 sn | %0,0 | 31 | 153,0 sn | %0,0 | 140 |
 
-15 farklı seed'de elitizmli GA ve ACO her seferinde optimumu bulur; elitizmsiz GA 12'sinde
-bulur, kalanlarda %3,3 farkla kalır.
+138.600 geçerli sıranın 45'i optimumdur (153 sn). 15 farklı seed'de (1–15):
+
+- **Tam bütçe:** iki GA ve ACO her seferinde optimumu bulur.
+- **Sunum bütçesi:** ACO 13'ünde, elitizmsiz GA 5'inde, elitizmli GA 3'ünde bulur; kalanlarda
+  159 veya 165 sn'de kalır (%3,9 veya %7,8).
+
+Kısıtsız deneyde (ihlal cezası 20 sn, sunum bütçesi, seed 42) iki GA 195 ve 207 sn'de, 2 ihlalle
+kalır; ACO 153 sn'yi ihlalsiz bulur.
 
 ## API
 
@@ -216,7 +233,9 @@ algoritma ya da maliyet hesabı yapmaz; her şey backend'den gelir.
 
 - **Canlı mod:** "Çalıştır" seçili algoritmaları başlatır; yakınsama eğrileri WebSocket'ten akar.
   Bitince en iyi sıra seçilir ve 3D modelde adım adım sökülüp takılır. Karşılaştırma tablosunda
-  bir satır seçmek o sırayı oynatır.
+  bir satır seçmek o sırayı oynatır. Tabloda her algoritmanın denediği sıra sayısı da görünür.
+- **Hesaplama bütçesi:** sol paneldeki "Sunum / Tam" seçici popülasyon, nesil, karınca ve
+  iterasyon sayılarını birlikte değiştirir; varsayılan sunum bütçesidir.
 - **Kayıt oynatma:** backend'e ulaşılamazsa uygulama `public/scenarios/` içindeki hazır
   sonuçlarla çalışır ve bunu üst çubukta belirtir.
 - **Model yoksa:** `mpt76.glb` bulunamazsa parçalar yer tutucu kutularla gösterilir; eksik

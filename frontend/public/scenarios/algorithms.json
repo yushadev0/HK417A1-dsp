@@ -13,7 +13,8 @@
     "maximum": 50000000.0,
     "choices": null,
     "advanced": true,
-    "description": "Geçerli sıra sayısı bunu aşarsa çalışma reddedilir."
+    "description": "Geçerli sıra sayısı bunu aşarsa çalışma reddedilir.",
+    "presentation": null
    },
    {
     "name": "report_every",
@@ -24,7 +25,8 @@
     "maximum": null,
     "choices": null,
     "advanced": true,
-    "description": "Kaç sırada bir ilerleme bildirilir (iyileşmeler her zaman bildirilir)."
+    "description": "Kaç sırada bir ilerleme bildirilir (iyileşmeler her zaman bildirilir).",
+    "presentation": null
    }
   ]
  },
@@ -42,7 +44,8 @@
     "maximum": null,
     "choices": null,
     "advanced": false,
-    "description": "'otomatik': ilk adım da en ucuz işlemdir. Bir parça kimliği verilirse sıra o parçayla başlar (kısıtlı modda yalnızca başta yapılabilecek bir parça olabilir)."
+    "description": "'otomatik': ilk adım da en ucuz işlemdir. Bir parça kimliği verilirse sıra o parçayla başlar (kısıtlı modda yalnızca başta yapılabilecek bir parça olabilir).",
+    "presentation": null
    }
   ]
  },
@@ -60,7 +63,8 @@
     "maximum": 1000.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": 20
    },
    {
     "name": "generations",
@@ -71,7 +75,8 @@
     "maximum": 10000.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": 30
    },
    {
     "name": "elite_count",
@@ -82,7 +87,8 @@
     "maximum": 10.0,
     "choices": null,
     "advanced": false,
-    "description": "Her nesilde değişmeden aktarılan en iyi birey sayısı. 0 = elitizmsiz."
+    "description": "Her nesilde değişmeden aktarılan en iyi birey sayısı. 0 = elitizmsiz.",
+    "presentation": null
    },
    {
     "name": "crossover_rate",
@@ -93,7 +99,8 @@
     "maximum": 1.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": null
    },
    {
     "name": "mutation_rate",
@@ -104,7 +111,8 @@
     "maximum": 1.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": null
    },
    {
     "name": "tournament_size",
@@ -115,7 +123,8 @@
     "maximum": 10.0,
     "choices": null,
     "advanced": true,
-    "description": "Ebeveyn seçiminde karşılaştırılan rastgele birey sayısı."
+    "description": "Ebeveyn seçiminde karşılaştırılan rastgele birey sayısı.",
+    "presentation": null
    }
   ]
  },
@@ -133,7 +142,8 @@
     "maximum": 500.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": 5
    },
    {
     "name": "iterations",
@@ -144,7 +154,8 @@
     "maximum": 10000.0,
     "choices": null,
     "advanced": false,
-    "description": ""
+    "description": "",
+    "presentation": 10
    },
    {
     "name": "alpha",
@@ -155,7 +166,8 @@
     "maximum": 5.0,
     "choices": null,
     "advanced": false,
-    "description": "Seçimde feromonun etkisi."
+    "description": "Seçimde feromonun etkisi.",
+    "presentation": null
    },
    {
     "name": "beta",
@@ -166,7 +178,8 @@
     "maximum": 10.0,
     "choices": null,
     "advanced": false,
-    "description": "Seçimde adım maliyetinin (ucuz adımı tercih) etkisi."
+    "description": "Seçimde adım maliyetinin (ucuz adımı tercih) etkisi.",
+    "presentation": null
    },
    {
     "name": "evaporation",
@@ -177,7 +190,8 @@
     "maximum": 1.0,
     "choices": null,
     "advanced": false,
-    "description": "Her iterasyonda feromonun buharlaşan oranı."
+    "description": "Her iterasyonda feromonun buharlaşan oranı.",
+    "presentation": null
    }
   ]
  }
