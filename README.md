@@ -1,8 +1,7 @@
 # HK417A1 Sökme/Takma Sırası Optimizasyonu
 
 HK417A1'in sahada sökme ve takma sırasını bir öncelik grafı üzerinde optimize eden ve sonucu
-3D model üzerinde gösteren ders projesi. (Proje MPT-76 için başladı; repo, dosya ve kimlik
-adlarındaki "mpt76" bu yüzdendir. Arayüzde görünen ad YAML'daki `meta.name`'dir.)
+3D model üzerinde gösteren ders projesi.
 
 > **Varsayım notu:** Sökme sırası resmi bir kılavuzdan alınmamıştır. Parça ve öncelik modeli,
 > AR-10 tipi gövde ve kısa stroklu piston mimarisinden **türetilmiştir**; resmi bir sıra
@@ -15,7 +14,7 @@ Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 
 | Aşama | İçerik | Durum |
 | --- | --- | --- |
-| 1. Veri ve çekirdek | `mpt76.yaml`, graf, maliyet fonksiyonu, brute-force, CLI | ✅ |
+| 1. Veri ve çekirdek | `hk417a1.yaml`, graf, maliyet fonksiyonu, brute-force, CLI | ✅ |
 | 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | ✅ |
 | 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | ✅ |
 | 4. 3D model | GLB, node adları = YAML kimlikleri | ✅ (yerelde) |
@@ -95,7 +94,7 @@ CLI seçenekleri: `--mode` (`disassembly`, `assembly`, `disassembly+assembly`),
 
 ```
 backend/
-  data/mpt76.yaml        TEK doğruluk kaynağı: parçalar, öncelikler, süreler, sökme vektörleri
+  data/hk417a1.yaml      TEK doğruluk kaynağı: parçalar, öncelikler, süreler, sökme vektörleri
   dsp/core/model.py      YAML yükleme ve doğrulama, cost_overrides
   dsp/core/graph.py      öncelik grafı, döngü kontrolü, takma grafı, ihlal sayımı, topolojik sıralar
   dsp/core/problem.py    model + mod + kısıt ayarları (Problem)
@@ -211,7 +210,7 @@ kalır; ACO 153 sn'yi ihlalsiz bulur.
 
 ## 3D model
 
-`frontend/public/models/mpt76.glb` **repoda yoktur**: satın alınmış bir modelden (CGTrader,
+`frontend/public/models/hk417a1.glb` **repoda yoktur**: satın alınmış bir modelden (CGTrader,
 HK417A1, royalty-free lisans) türetilir ve lisans gereği yeniden dağıtılmaz. Dosya yalnızca
 geliştirme bilgisayarında ve uygulamanın yayınlandığı sunucuda bulunur. Model yoksa arayüz
 eksik parçaları yer tutucu kutularla gösterir.
@@ -238,7 +237,7 @@ algoritma ya da maliyet hesabı yapmaz; her şey backend'den gelir.
   iterasyon sayılarını birlikte değiştirir; varsayılan sunum bütçesidir.
 - **Kayıt oynatma:** backend'e ulaşılamazsa uygulama `public/scenarios/` içindeki hazır
   sonuçlarla çalışır ve bunu üst çubukta belirtir.
-- **Model yoksa:** `mpt76.glb` bulunamazsa parçalar yer tutucu kutularla gösterilir; eksik
+- **Model yoksa:** `hk417a1.glb` bulunamazsa parçalar yer tutucu kutularla gösterilir; eksik
   parçalar ekranda ve konsolda bildirilir.
 - **Kısıtsız deney modu:** kuralı çiğneyen adımlar zaman çizelgesinde kırmızı ve uyarı
   ikonuyla işaretlenir; 3D'de parça yarı saydam kırmızı bir "hayalet" olarak geçer.

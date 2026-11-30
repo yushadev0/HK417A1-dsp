@@ -1,16 +1,16 @@
-# CLAUDE.md — MPT-76 Sökme/Takma Sırası Optimizasyonu
+# CLAUDE.md — HK417A1 Sökme/Takma Sırası Optimizasyonu
 
 Bu dosya, bu repoda çalışan Claude için kalıcı talimatlardır. Kararların gerekçesi proje yönergesindedir; burada yalnızca uyulacak kurallar var.
 
 ## Proje özeti
 
-Ders projesi. MPT-76'nın sahada sökme/takma sırası bir öncelik grafı üzerinde optimize edilir ve sonuç gerçek bir 3D model üzerinde canlı gösterilir. Ürün bir **sınıf sunumunda** kullanılacak: güvenilirlik ve anlaşılırlık, özellik sayısından önemlidir.
+Ders projesi. HK417A1'in sahada sökme/takma sırası bir öncelik grafı üzerinde optimize edilir ve sonuç gerçek bir 3D model üzerinde canlı gösterilir. Ürün bir **sınıf sunumunda** kullanılacak: güvenilirlik ve anlaşılırlık, özellik sayısından önemlidir.
 
 - `backend/` — headless Python (FastAPI). Hesaplamanın tamamı burada.
 - `frontend/` — React + Vite + TypeScript + React Three Fiber. Yalnızca gösterim.
 - İkisi yalnızca HTTP (REST) ve WebSocket üzerinden konuşur. Frontend hiçbir zaman algoritma mantığı içermez.
 
-Önemli varsayım: MPT-76'nın resmi sökme sırası açık kaynakta yok. Model, AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Bu not README'de ve arayüzde görünür kalmalıdır; kaldırma.
+Önemli varsayım: HK417A1'in resmi sökme sırası açık kaynakta yok. Model, AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Bu not README'de ve arayüzde görünür kalmalıdır; kaldırma.
 
 ## Komutlar
 
@@ -41,14 +41,14 @@ Bir işi "bitti" saymadan önce ilgili testleri ve lint'i çalıştır. Başarı
 
 ```
 backend/
-  data/mpt76.yaml        # TEK doğruluk kaynağı: parçalar, öncelikler, maliyetler, sökme vektörleri
+  data/hk417a1.yaml      # TEK doğruluk kaynağı: parçalar, öncelikler, maliyetler, sökme vektörleri
   dsp/core/              # graph.py, cost.py
   dsp/algorithms/        # brute.py, greedy.py, ga.py, aco.py
   dsp/api/               # main.py, schemas.py, jobs.py
   dsp/cli.py
   tests/
 frontend/
-  public/models/mpt76.glb
+  public/models/hk417a1.glb
   public/scenarios/*.json   # çevrimdışı hazır sonuçlar
   src/scene/  src/panels/  src/api/  src/store/  src/ui/
 ```
@@ -56,7 +56,7 @@ frontend/
 ## Veri ve isimlendirme kuralları
 
 - Parça kimlikleri `snake_case` ve ASCII'dir (`kapak_tasiyici`, `kam_pimi`). Türkçe karakter yok.
-- Kimlikler yalnızca `mpt76.yaml`'da tanımlanır. Kodda parça listesi elle yazılmaz; YAML'dan veya `/model` uç noktasından okunur.
+- Kimlikler yalnızca `hk417a1.yaml`'da tanımlanır. Kodda parça listesi elle yazılmaz; YAML'dan veya `/model` uç noktasından okunur.
 - GLB'deki her sökülebilir node'un adı YAML'daki ID ile **birebir aynıdır**. Eşleştirme yalnızca isimle yapılır.
 - Takma grafı ayrı yazılmaz; sökme grafının kenarları ters çevrilerek üretilir.
 - Sökme yönü vektörü ve mesafesi YAML'da tutulur, Blender'da değil.

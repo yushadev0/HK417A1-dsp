@@ -627,10 +627,10 @@ export interface components {
     Scenario: {
       /**
        * Format
-       * @default mpt76-dsp/scenario@1
+       * @default hk417a1-dsp/scenario@1
        * @constant
        */
-      format: "mpt76-dsp/scenario@1";
+      format: "hk417a1-dsp/scenario@1";
       /** Id */
       id: string;
       /** Title */

@@ -15,7 +15,7 @@ import type {
 export const API_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined) ?? "http://127.0.0.1:8000";
 const SCENARIO_BASE = `${import.meta.env.BASE_URL}scenarios`;
-export const MODEL_URL = `${import.meta.env.BASE_URL}models/mpt76.glb`;
+export const MODEL_URL = `${import.meta.env.BASE_URL}models/hk417a1.glb`;
 export const DRACO_URL = `${import.meta.env.BASE_URL}draco/`;
 
 const HEALTH_TIMEOUT_MS = 1500;

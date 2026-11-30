@@ -237,7 +237,7 @@ class RunState(_Model):
 class Scenario(_Model):
     """`frontend/public/scenarios/<id>.json`: önceden koşturulmuş bir çalışma."""
 
-    format: Literal["mpt76-dsp/scenario@1"] = "mpt76-dsp/scenario@1"
+    format: Literal["hk417a1-dsp/scenario@1"] = "hk417a1-dsp/scenario@1"
     id: str
     title: str
     description: str = ""

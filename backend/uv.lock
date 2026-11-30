@@ -237,7 +237,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mpt76-dsp"
+name = "hk417a1-dsp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

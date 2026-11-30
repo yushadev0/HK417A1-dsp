@@ -1,5 +1,5 @@
 {
- "format": "mpt76-dsp/scenario@1",
+ "format": "hk417a1-dsp/scenario@1",
  "id": "varsayilan",
  "title": "Tüm algoritmalar",
  "description": "Kısıtlı mod, sökme + takma, sunum bütçesi, seed 42",

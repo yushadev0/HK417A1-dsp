@@ -1,4 +1,4 @@
-"""`data/mpt76.yaml` dosyasını yükler ve doğrular.
+"""`data/hk417a1.yaml` dosyasını yükler ve doğrular.
 
 Parça listesi, öncelikler ve maliyet parametreleri yalnızca YAML'dan gelir; burada hiçbir
 parça kimliği elle yazılmaz.
@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[2] / "data" / "mpt76.yaml"
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[2] / "data" / "hk417a1.yaml"
 
 _ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 _UNIT_TOLERANCE = 1e-3

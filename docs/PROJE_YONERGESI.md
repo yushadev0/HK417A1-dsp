@@ -1,10 +1,10 @@
-# MPT-76 Sökme/Takma Optimizasyonu — Proje Yönergesi
+# HK417A1 Sökme/Takma Optimizasyonu — Proje Yönergesi
 
 Nov 30, 2026 · @Yuşa Güverdik
 
 ## Amaç ve kapsam
 
-Proje, MPT-76'nın sahada sökme ve takma sırasını bir öncelik grafı üzerinde optimize eder ve sonucu gerçek bir 3D model üzerinde canlı olarak gösterir. Hedef, ders sunumunda algoritmanın neyi neden seçtiğini izleyiciye görsel olarak anlatabilmektir.
+Proje, HK417A1'in sahada sökme ve takma sırasını bir öncelik grafı üzerinde optimize eder ve sonucu gerçek bir 3D model üzerinde canlı olarak gösterir. Hedef, ders sunumunda algoritmanın neyi neden seçtiğini izleyiciye görsel olarak anlatabilmektir.
 
 Sunumda gösterilecekler:
 
@@ -17,7 +17,7 @@ GA iki sürümde incelenir: elitizmli ve elitizmsiz. Ayrıca bir deney modunda �
 
 Kapsam dışı: detaylı (usta seviyesi) sökme, fizik simülasyonu, çarpışma tespiti, mobil uyumluluk ve kullanıcı hesapları.
 
-Varsayım: MPT-76'nın resmi sahada sökme sırası açık kaynakta yok. Model AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Sunumda bu açıkça belirtilecek.
+Varsayım: HK417A1'in resmi sahada sökme sırası açık kaynakta yok. Model AR tipi gövde ve kısa stroklu piston mimarisinden türetilmiştir. Sunumda bu açıkça belirtilecek.
 
 ## Mimari genel bakış
 
@@ -29,7 +29,7 @@ Frontend bir çalışma başlatır, backend her iterasyonun en iyi sırasını g
 
 ## Parça ve öncelik modeli
 
-Model 13 sökme işleminden oluşur ve üç bağımsız dala ayrılır: alt gövde (A), kapama (B) ve gaz (C). Tek doğruluk kaynağı `backend/data/mpt76.yaml` dosyasıdır. Hem backend hem frontend parça kimliklerini buradan alır.
+Model 13 sökme işleminden oluşur ve üç bağımsız dala ayrılır: alt gövde (A), kapama (B) ve gaz (C). Tek doğruluk kaynağı `backend/data/hk417a1.yaml` dosyasıdır. Hem backend hem frontend parça kimliklerini buradan alır.
 
 | ID | Parça | Dal | Önce çıkması gereken |
 | --- | --- | --- | --- |
@@ -175,13 +175,13 @@ Projenin en riskli parçası modeldir: algoritma görüntüye ancak her parça a
 
 Kaynak seçenekleri (tercih sırasıyla):
 
-1. Sketchfab, CGTrader veya TurboSquid'de MPT-76 / HK417 benzeri, parçalara ayrılmış, lisansı eğitim kullanımına uygun bir model
+1. Sketchfab, CGTrader veya TurboSquid'de HK417A1 benzeri, parçalara ayrılmış, lisansı eğitim kullanımına uygun bir model
 2. Tek parça bir modeli Blender'da elle bölmek
 3. Basitleştirilmiş, düşük poligonlu bir modeli Blender'da sıfırdan modellemek (gerçekçilikten taviz, ama tam kontrol)
 
 Teslim formatı ve kurallar:
 
-- Tek bir `mpt76.glb` dosyası, Draco sıkıştırmalı, hedef boyut < 15 MB
+- Tek bir `hk417a1.glb` dosyası, Draco sıkıştırmalı, hedef boyut < 15 MB
 - Her sökülebilir parça ayrı bir node'dur ve **node adı YAML'daki ID ile birebir aynıdır** (`kapak_tasiyici`, `kam_pimi` ...). Kod eşleştirmeyi yalnızca isimle yapar.
 - Her parçanın pivot noktası kendi merkezindedir; birim metre, Y ekseni yukarı.
 - Gövde ve namlu tek bir sabit node'dur (`govde`).
@@ -209,9 +209,9 @@ Sunumun sınıfta internet, backend veya projektör sorunu yüzünden çökmemes
 Tek bir monorepo, iki ana klasör. Parça verisi backend'de tutulur, frontend onu API'den (çevrimdışı modda kopyadan) okur.
 
 ```
-mpt76-dsp/
+hk417a1-dsp/
 ├─ backend/
-│  ├─ data/mpt76.yaml          # parçalar, öncelikler, maliyetler, sökme vektörleri
+│  ├─ data/hk417a1.yaml        # parçalar, öncelikler, maliyetler, sökme vektörleri
 │  ├─ dsp/
 │  │  ├─ core/graph.py, cost.py
 │  │  ├─ algorithms/brute.py, greedy.py, ga.py, aco.py
@@ -220,7 +220,7 @@ mpt76-dsp/
 │  ├─ tests/
 │  └─ pyproject.toml
 ├─ frontend/
-│  ├─ public/models/mpt76.glb
+│  ├─ public/models/hk417a1.glb
 │  ├─ public/scenarios/*.json
 │  ├─ src/scene/              # R3F sahnesi, parça animasyonları
 │  ├─ src/panels/             # parametre, analiz, zaman çizelgesi
@@ -245,7 +245,7 @@ mpt76-dsp/
 
 Altı aşama sırayla ilerler; her aşama bir çıkış kriteriyle kapanır. Sunum tarihi belli olunca aşamalara tarih eklenecek.
 
-1. **Veri ve çekirdek:** `mpt76.yaml`, graf, maliyet fonksiyonu, brute-force.
+1. **Veri ve çekirdek:** `hk417a1.yaml`, graf, maliyet fonksiyonu, brute-force.
    - Çıkış: `pytest` yeşil, CLI optimum sırayı ve maliyeti yazıyor.
 2. **Algoritmalar:** açgözlü, GA, ACO ortak arayüzle.
    - Çıkış: üçü de yalnızca geçerli sıra üretiyor; GA ve ACO optimuma %5 içinde.

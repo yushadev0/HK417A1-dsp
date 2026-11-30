@@ -29,7 +29,7 @@ from dsp.core.cost import CostResult, evaluate
 from dsp.core.model import DEFAULT_MODEL_PATH, ModelError, load_model
 from dsp.core.problem import CONSTRAINTS, MODES, Problem
 
-RESULT_FORMAT = "mpt76-dsp/result@1"
+RESULT_FORMAT = "hk417a1-dsp/result@1"
 BUDGETS = ("sunum", "varsayilan")
 SCENARIO_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "scenarios"
 _SCENARIO_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")

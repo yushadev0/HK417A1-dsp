@@ -1,5 +1,5 @@
 {
- "format": "mpt76-dsp/scenario@1",
+ "format": "hk417a1-dsp/scenario@1",
  "id": "kisitsiz",
  "title": "Kısıtsız deney",
  "description": "Öncelik grafı kapalı, ihlal cezası 20 sn, sunum bütçesi, seed 42",

@@ -153,7 +153,7 @@ function StageOverlays({
       {modelFileKnown && (!modelFileAvailable || missing.length > 0) && (
         <p className="absolute bottom-3 left-3 max-w-md rounded-control bg-raised px-3 py-2 text-caption text-secondary">
           {!modelFileAvailable
-            ? "3D model dosyası bulunamadı (public/models/mpt76.glb). Parçalar kutu olarak gösteriliyor."
+            ? "3D model dosyası bulunamadı (public/models/hk417a1.glb). Parçalar kutu olarak gösteriliyor."
             : `Modelde eksik parça: ${missing.join(", ")}. Yer tutucu kutuyla gösteriliyor.`}
         </p>
       )}

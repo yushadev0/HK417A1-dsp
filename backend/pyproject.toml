@@ -1,7 +1,7 @@
 [project]
-name = "mpt76-dsp"
+name = "hk417a1-dsp"
 version = "0.1.0"
-description = "MPT-76 sökme/takma sırası optimizasyonu (headless backend)"
+description = "HK417A1 sökme/takma sırası optimizasyonu (headless backend)"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
