@@ -1,0 +1,365 @@
+{
+ "name": "HK417A1",
+ "assumption": "Sökme sırası resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston mimarisinden türetilmiş bir varsayımdır. Süreler tahminidir. 3D modelde içte kalan küçük parçalar basitleştirilmiştir.",
+ "branches": {
+  "A": "Alt gövde",
+  "B": "Kapama",
+  "C": "Gaz"
+ },
+ "tools": [
+  "el",
+  "pim_itici",
+  "yok"
+ ],
+ "orientations": [
+  "yan",
+  "ters",
+  "dik"
+ ],
+ "penalties": {
+  "tool_change": 2.0,
+  "orientation_change": 3.0,
+  "branch_switch": 10.0
+ },
+ "parts": [
+  {
+   "id": "sarjor",
+   "name": "Şarjör",
+   "branch": null,
+   "after": [],
+   "disassembly_time": 3.0,
+   "assembly_time": 4.0,
+   "tool": "el",
+   "orientation": "yan",
+   "direction": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "distance": 0.25,
+   "body": false
+  },
+  {
+   "id": "arka_pim",
+   "name": "Arka sökme pimi",
+   "branch": null,
+   "after": [
+    "sarjor"
+   ],
+   "disassembly_time": 4.0,
+   "assembly_time": 5.0,
+   "tool": "pim_itici",
+   "orientation": "yan",
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "distance": 0.08,
+   "body": false
+  },
+  {
+   "id": "tampon",
+   "name": "Tampon",
+   "branch": "A",
+   "after": [
+    "arka_pim"
+   ],
+   "disassembly_time": 3.0,
+   "assembly_time": 5.0,
+   "tool": "el",
+   "orientation": "dik",
+   "direction": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "distance": 0.18,
+   "body": false
+  },
+  {
+   "id": "tampon_yayi",
+   "name": "Tampon yayı",
+   "branch": "A",
+   "after": [
+    "tampon"
+   ],
+   "disassembly_time": 2.0,
+   "assembly_time": 4.0,
+   "tool": "el",
+   "orientation": "dik",
+   "direction": [
+    -0.6,
+    -0.8,
+    0.0
+   ],
+   "distance": 0.22,
+   "body": false
+  },
+  {
+   "id": "kapak_tasiyici",
+   "name": "Kapak taşıyıcı",
+   "branch": "B",
+   "after": [
+    "arka_pim"
+   ],
+   "disassembly_time": 3.0,
+   "assembly_time": 4.0,
+   "tool": "el",
+   "orientation": "yan",
+   "direction": [
+    -0.8,
+    0.6,
+    0.0
+   ],
+   "distance": 0.32,
+   "body": false
+  },
+  {
+   "id": "kurma_kolu",
+   "name": "Kurma kolu",
+   "branch": "B",
+   "after": [
+    "kapak_tasiyici"
+   ],
+   "disassembly_time": 2.0,
+   "assembly_time": 3.0,
+   "tool": "el",
+   "orientation": "yan",
+   "direction": [
+    -0.6,
+    0.8,
+    0.0
+   ],
+   "distance": 0.3,
+   "body": false
+  },
+  {
+   "id": "igne_pimi",
+   "name": "İğne tutma pimi",
+   "branch": "B",
+   "after": [
+    "kapak_tasiyici"
+   ],
+   "disassembly_time": 3.0,
+   "assembly_time": 4.0,
+   "tool": "pim_itici",
+   "orientation": "ters",
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "distance": 0.05,
+   "body": false
+  },
+  {
+   "id": "igne",
+   "name": "Ateşleme iğnesi",
+   "branch": "B",
+   "after": [
+    "igne_pimi"
+   ],
+   "disassembly_time": 2.0,
+   "assembly_time": 3.0,
+   "tool": "el",
+   "orientation": "dik",
+   "direction": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "distance": 0.1,
+   "body": false
+  },
+  {
+   "id": "kam_pimi",
+   "name": "Kam pimi",
+   "branch": "B",
+   "after": [
+    "kapak_tasiyici"
+   ],
+   "disassembly_time": 2.0,
+   "assembly_time": 3.0,
+   "tool": "el",
+   "orientation": "ters",
+   "direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "distance": 0.06,
+   "body": false
+  },
+  {
+   "id": "kapak",
+   "name": "Kapak (bolt)",
+   "branch": "B",
+   "after": [
+    "kam_pimi"
+   ],
+   "disassembly_time": 3.0,
+   "assembly_time": 4.0,
+   "tool": "el",
+   "orientation": "yan",
+   "direction": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "distance": 0.08,
+   "body": false
+  },
+  {
+   "id": "on_pim",
+   "name": "Ön pim",
+   "branch": null,
+   "after": [
+    "arka_pim"
+   ],
+   "disassembly_time": 4.0,
+   "assembly_time": 5.0,
+   "tool": "pim_itici",
+   "orientation": "yan",
+   "direction": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "distance": 0.08,
+   "body": false
+  },
+  {
+   "id": "el_kundagi",
+   "name": "El kundağı",
+   "branch": "C",
+   "after": [
+    "on_pim"
+   ],
+   "disassembly_time": 6.0,
+   "assembly_time": 8.0,
+   "tool": "el",
+   "orientation": "ters",
+   "direction": [
+    0.6,
+    -0.8,
+    0.0
+   ],
+   "distance": 0.28,
+   "body": false
+  },
+  {
+   "id": "piston",
+   "name": "Piston ve piston yayı",
+   "branch": "C",
+   "after": [
+    "el_kundagi"
+   ],
+   "disassembly_time": 5.0,
+   "assembly_time": 7.0,
+   "tool": "el",
+   "orientation": "ters",
+   "direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "distance": 0.15,
+   "body": false
+  },
+  {
+   "id": "govde",
+   "name": "Gövde ve namlu",
+   "branch": null,
+   "after": [
+    "tampon_yayi",
+    "kurma_kolu",
+    "igne",
+    "kapak",
+    "piston"
+   ],
+   "disassembly_time": 5.0,
+   "assembly_time": 6.0,
+   "tool": "el",
+   "orientation": "yan",
+   "direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "distance": 0.4,
+   "body": true
+  }
+ ],
+ "edges": [
+  [
+   "sarjor",
+   "arka_pim"
+  ],
+  [
+   "arka_pim",
+   "tampon"
+  ],
+  [
+   "tampon",
+   "tampon_yayi"
+  ],
+  [
+   "arka_pim",
+   "kapak_tasiyici"
+  ],
+  [
+   "kapak_tasiyici",
+   "kurma_kolu"
+  ],
+  [
+   "kapak_tasiyici",
+   "igne_pimi"
+  ],
+  [
+   "igne_pimi",
+   "igne"
+  ],
+  [
+   "kapak_tasiyici",
+   "kam_pimi"
+  ],
+  [
+   "kam_pimi",
+   "kapak"
+  ],
+  [
+   "arka_pim",
+   "on_pim"
+  ],
+  [
+   "on_pim",
+   "el_kundagi"
+  ],
+  [
+   "el_kundagi",
+   "piston"
+  ],
+  [
+   "tampon_yayi",
+   "govde"
+  ],
+  [
+   "kurma_kolu",
+   "govde"
+  ],
+  [
+   "igne",
+   "govde"
+  ],
+  [
+   "kapak",
+   "govde"
+  ],
+  [
+   "piston",
+   "govde"
+  ]
+ ],
+ "valid_sequence_count": 138600
+}

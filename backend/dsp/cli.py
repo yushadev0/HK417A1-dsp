@@ -8,12 +8,15 @@
     uv run python -m dsp.cli run --algo ga --label ga_elitizmsiz --param elite_count=0
     uv run python -m dsp.cli compare --seed 42
     uv run python -m dsp.cli watch <run_id>        # API'de çalışan bir işi canlı izle
+    uv run python -m dsp.cli export                 # çevrimdışı model/algoritma kopyası
+    uv run python -m dsp.cli scenario varsayilan --title "Tüm algoritmalar"
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from collections.abc import Sequence
@@ -27,6 +30,8 @@ from dsp.core.model import DEFAULT_MODEL_PATH, ModelError, load_model
 from dsp.core.problem import CONSTRAINTS, MODES, Problem
 
 RESULT_FORMAT = "mpt76-dsp/result@1"
+SCENARIO_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "scenarios"
+_SCENARIO_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 # Karşılaştırmada koşturulan dizilim: (etiket, algoritma, parametreler). GA'nın iki sürümü
 # aynı seed ve aynı popülasyon/nesil sayısıyla çalışır; fark yalnızca elite_count.
@@ -51,6 +56,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _compare(args)
         if args.command == "watch":
             return _watch(args)
+        if args.command == "export":
+            return _export(args)
+        if args.command == "scenario":
+            return _scenario(args)
         return _run(args)
     except (AlgorithmError, ModelError, ValueError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
@@ -58,7 +67,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="dsp", description="MPT-76 sökme/takma optimizasyonu")
+    parser = argparse.ArgumentParser(prog="dsp", description="HK417A1 sökme/takma optimizasyonu")
     sub = parser.add_subparsers(dest="command", required=True)
 
     info = sub.add_parser("info", help="Modeli ve geçerli sıra sayısını gösterir")
@@ -88,6 +97,21 @@ def _parser() -> argparse.ArgumentParser:
     watch.add_argument(
         "--url", default="ws://127.0.0.1:8000", help="Backend adresi (varsayılan yerel 8000)"
     )
+
+    export = sub.add_parser(
+        "export", help="Çevrimdışı mod için /model ve /algorithms kopyalarını yazar"
+    )
+    export.add_argument("--model", type=Path, default=DEFAULT_MODEL_PATH, help="YAML model yolu")
+    export.add_argument("--out-dir", type=Path, default=SCENARIO_DIR)
+
+    scenario = sub.add_parser(
+        "scenario", help="Tüm algoritmaları koşturup hazır senaryo dosyası yazar"
+    )
+    scenario.add_argument("id", help="Senaryo kimliği (dosya adı), ör. varsayilan")
+    scenario.add_argument("--title", required=True, help="Arayüzde görünen başlık")
+    scenario.add_argument("--description", default="")
+    _add_problem_args(scenario)
+    scenario.add_argument("--out-dir", type=Path, default=SCENARIO_DIR)
     return parser
 
 
@@ -261,6 +285,81 @@ def _watch(args: argparse.Namespace) -> int:
         print(f"Hata: {url} adresine bağlanılamadı ({exc})", file=sys.stderr)
         return 2
     return exit_code
+
+
+def _export(args: argparse.Namespace) -> int:
+    from dsp.api.views import algorithms_out, model_out
+
+    model = load_model(args.model)
+    out_dir: Path = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    _write_json(out_dir / "model.json", model_out(model).model_dump(mode="json"))
+    _write_json(out_dir / "algorithms.json", [a.model_dump(mode="json") for a in algorithms_out()])
+    print(f"Yazıldı: {out_dir / 'model.json'}, {out_dir / 'algorithms.json'}")
+    return 0
+
+
+def _scenario(args: argparse.Namespace) -> int:
+    from dsp.api.jobs import Run, build_problem
+    from dsp.api.schemas import (
+        AlgorithmRun,
+        RunRequest,
+        Scenario,
+        ScenarioIndex,
+        ScenarioIndexEntry,
+    )
+
+    if not _SCENARIO_ID.match(args.id):
+        raise ValueError("Senaryo kimliği küçük harf, rakam, '-' ve '_' içermeli")
+    lineup = [
+        AlgorithmRun(name=algo, label=label, params=params)
+        for label, algo, params in COMPARE_LINEUP
+        if not (algo == "brute" and args.constraints == "none")
+    ]
+    request = RunRequest(
+        algorithms=lineup,
+        seed=args.seed,
+        mode=args.mode,
+        constraints=args.constraints,
+        violation_penalty=args.violation_penalty,
+        include_body=args.include_body,
+    )
+    run = Run(args.id, request, build_problem(load_model(args.model), request))
+    run.start()
+    run.join()
+    state = run.state()
+    if state.status != "done":
+        raise AlgorithmError(f"Senaryo tamamlanamadı: {state.error or state.status}")
+
+    out_dir: Path = args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    scenario = Scenario(id=args.id, title=args.title, description=args.description, state=state)
+    _write_json(out_dir / f"{args.id}.json", scenario.model_dump(mode="json"))
+
+    index_path = out_dir / "index.json"
+    index = (
+        ScenarioIndex.model_validate_json(index_path.read_text(encoding="utf-8"))
+        if index_path.exists()
+        else ScenarioIndex(scenarios=[])
+    )
+    entry = ScenarioIndexEntry(
+        id=args.id, title=args.title, description=args.description, file=f"{args.id}.json"
+    )
+    others = [e for e in index.scenarios if e.id != args.id]
+    position = next((i for i, e in enumerate(index.scenarios) if e.id == args.id), len(others))
+    others.insert(position, entry)
+    _write_json(index_path, ScenarioIndex(scenarios=others).model_dump(mode="json"))
+
+    for label in state.labels:
+        result = label.result
+        assert result is not None
+        print(f"  {label.label:<15} {_seconds(result.best_cost):>10}  ihlal {result.violations}")
+    print(f"Yazıldı: {out_dir / (args.id + '.json')}")
+    return 0
+
+
+def _write_json(path: Path, data: object) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def _percent(ratio: float) -> str:

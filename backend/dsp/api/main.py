@@ -17,7 +17,6 @@ from fastapi.openapi.utils import get_openapi
 from pydantic import TypeAdapter
 
 from dsp import __version__
-from dsp.algorithms import ALGORITHMS
 from dsp.api.jobs import JobManager, RunRequestError, TooManyRunsError, build_problem, step_costs
 from dsp.api.schemas import (
     AlgorithmInfo,
@@ -27,18 +26,17 @@ from dsp.api.schemas import (
     EvaluateResponse,
     Health,
     ModelOut,
-    ParamSchema,
-    PartOut,
-    Penalties,
     RunCreated,
     RunRequest,
     RunState,
+    Scenario,
+    ScenarioIndex,
     StreamMessage,
     dump,
 )
 from dsp.api.stream import MAX_MESSAGES_PER_SECOND, pump
+from dsp.api.views import algorithms_out, model_out
 from dsp.core.cost import evaluate
-from dsp.core.graph import PrecedenceGraph
 from dsp.core.model import DEFAULT_MODEL_PATH, load_model
 
 # Vite geliştirme ve önizleme sunucuları (yalnızca yerel).
@@ -47,10 +45,10 @@ DEV_ORIGINS = [
 ]
 
 DESCRIPTION = f"""
-MPT-76 sökme/takma sırası optimizasyonu.
+HK417A1 sökme/takma sırası optimizasyonu.
 
-**Varsayım:** MPT-76'nın resmi sökme sırası açık kaynakta yok; model AR tipi gövde ve kısa
-stroklu piston mimarisinden türetilmiştir.
+**Varsayım:** Sökme sırası resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu
+piston mimarisinden türetilmiştir.
 
 ### Canlı akış (WebSocket)
 
@@ -76,7 +74,7 @@ def create_app(model_path: Path | str = DEFAULT_MODEL_PATH) -> FastAPI:
         jobs.shutdown()
 
     app = FastAPI(
-        title="MPT-76 DSP",
+        title="HK417A1 sökme/takma optimizasyonu",
         version=__version__,
         description=DESCRIPTION,
         lifespan=lifespan,
@@ -97,62 +95,11 @@ def create_app(model_path: Path | str = DEFAULT_MODEL_PATH) -> FastAPI:
 
     @app.get("/model", response_model=ModelOut, tags=["model"])
     def get_model() -> ModelOut:
-        graph = PrecedenceGraph.from_model(model)
-        return ModelOut(
-            name=model.name,
-            assumption=model.assumption,
-            branches=dict(model.branches),
-            tools=list(model.tools),
-            orientations=list(model.orientations),
-            penalties=Penalties(
-                tool_change=model.penalties.tool_change,
-                orientation_change=model.penalties.orientation_change,
-                branch_switch=model.penalties.branch_switch,
-            ),
-            parts=[
-                PartOut(
-                    id=p.id,
-                    name=p.name,
-                    branch=p.branch,
-                    after=list(p.after),
-                    disassembly_time=p.disassembly_time,
-                    assembly_time=p.assembly_time,
-                    tool=p.tool,
-                    orientation=p.orientation,
-                    direction=p.direction,
-                    distance=p.distance,
-                    body=p.body,
-                )
-                for p in model.parts
-            ],
-            edges=[(before, p.id) for p in model.parts for before in p.after],
-            valid_sequence_count=graph.count_topological_orders(),
-        )
+        return model_out(model)
 
     @app.get("/algorithms", response_model=list[AlgorithmInfo], tags=["algoritmalar"])
     def get_algorithms() -> list[AlgorithmInfo]:
-        return [
-            AlgorithmInfo(
-                name=spec.name,
-                label=spec.label,
-                description=spec.description,
-                params=[
-                    ParamSchema(
-                        name=p.name,
-                        label=p.label,
-                        kind=p.kind,
-                        default=p.default,
-                        minimum=p.minimum,
-                        maximum=p.maximum,
-                        choices=list(p.choices) if p.choices is not None else None,
-                        advanced=p.advanced,
-                        description=p.description,
-                    )
-                    for p in spec.params
-                ],
-            )
-            for spec in ALGORITHMS.values()
-        ]
+        return algorithms_out()
 
     @app.post(
         "/runs",
@@ -247,6 +194,14 @@ def _openapi(app: FastAPI) -> dict[str, Any]:
     for name, definition in stream_schema.pop("$defs", {}).items():
         components.setdefault(name, definition)
     components["StreamMessage"] = stream_schema
+    # Çevrimdışı senaryo dosyalarının şemaları da (frontend kayıt oynatma modu için).
+    for model_type in (Scenario, ScenarioIndex):
+        extra = model_type.model_json_schema(
+            mode="serialization", ref_template="#/components/schemas/{model}"
+        )
+        for name, definition in extra.pop("$defs", {}).items():
+            components.setdefault(name, definition)
+        components[model_type.__name__] = extra
     app.openapi_schema = schema
     return schema
 

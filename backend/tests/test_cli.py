@@ -66,3 +66,34 @@ def test_run_ga_with_label(tmp_path):
     assert data["params"] == {"elite_count": 0, "generations": 20}
     assert len(data["history"]) == 21  # 0. nesil + 20 nesil
     assert {"current_cost", "best_cost"} <= set(data["history"][0])
+
+
+def test_export_writes_model_and_algorithms(tmp_path):
+    assert main(["export", "--out-dir", str(tmp_path)]) == 0
+    model = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
+    algorithms = json.loads((tmp_path / "algorithms.json").read_text(encoding="utf-8"))
+    assert model["name"] == "HK417A1"
+    assert "resmi" in model["assumption"]
+    assert {a["name"] for a in algorithms} == {"brute", "greedy", "ga", "aco"}
+
+
+def test_scenario_writes_run_state_and_index(tmp_path):
+    from dsp.api.schemas import Scenario, ScenarioIndex
+
+    args = ["scenario", "deney", "--title", "Kısıtsız deney", "--constraints", "none"]
+    assert main([*args, "--violation-penalty", "5", "--out-dir", str(tmp_path)]) == 0
+    scenario = Scenario.model_validate_json((tmp_path / "deney.json").read_text(encoding="utf-8"))
+    assert scenario.state.status == "done"
+    assert scenario.state.settings.constraints == "none"
+    labels = [lbl.label for lbl in scenario.state.labels]
+    assert "brute" not in labels  # kısıtsız modda brute-force atlanır
+    assert all(lbl.result and lbl.result.history for lbl in scenario.state.labels)
+
+    assert main(["scenario", "ikinci", "--title", "İkinci", "--out-dir", str(tmp_path)]) == 0
+    assert main([*args, "--out-dir", str(tmp_path)]) == 0  # yeniden yazma sırayı bozmaz
+    index = ScenarioIndex.model_validate_json((tmp_path / "index.json").read_text("utf-8"))
+    assert [e.id for e in index.scenarios] == ["deney", "ikinci"]
+
+
+def test_scenario_rejects_bad_id(tmp_path):
+    assert main(["scenario", "Kötü Ad", "--title", "x", "--out-dir", str(tmp_path)]) == 2

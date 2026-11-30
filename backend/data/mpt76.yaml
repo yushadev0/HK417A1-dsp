@@ -1,8 +1,9 @@
-# MPT-76 sahada sökme modeli — TEK doğruluk kaynağı.
+# HK417A1 sahada sökme modeli — TEK doğruluk kaynağı. (Proje MPT-76 için başladı; dosya ve
+# kimlik adları bu yüzden "mpt76". Kullanıcıya görünen ad meta.name'dir.)
 #
-# VARSAYIM: MPT-76'nın resmi sahada sökme sırası açık kaynakta yok. Bu model AR tipi gövde ve
-# kısa stroklu piston mimarisinden türetilmiştir; resmi sıra değildir. Süre ve ceza değerleri
-# tahminidir (mümkünse bir sökme videosundan kronometreyle ölçülerek güncellenecek).
+# VARSAYIM: Sıra resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston
+# mimarisinden türetilmiştir. Süre ve ceza değerleri tahminidir (mümkünse bir sökme videosundan
+# kronometreyle ölçülerek güncellenecek).
 #
 # Kurallar:
 #   - id: snake_case, ASCII. GLB'deki node adıyla birebir aynı.
@@ -17,12 +18,12 @@
 #   - body: true olan parça (govde) yalnızca deney modunda include_body açıkken sıraya girer.
 
 meta:
-  name: MPT-76
+  name: HK417A1
   version: 1
   assumption: >-
-    MPT-76'nın resmi sökme sırası açık kaynakta yok. Bu model AR tipi gövde ve kısa stroklu
-    piston mimarisinden türetilmiştir; resmi sıra değildir. Süreler tahminidir. 3D görsel,
-    aynı AR-10 ailesinden HK417A1 modelidir; iç parçalar basitleştirilerek eklenmiştir.
+    Sökme sırası resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston
+    mimarisinden türetilmiş bir varsayımdır. Süreler tahminidir. 3D modelde içte kalan küçük
+    parçalar basitleştirilmiştir.
 
 branches:
   A: Alt gövde

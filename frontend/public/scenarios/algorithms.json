@@ -1,0 +1,184 @@
+[
+ {
+  "name": "brute",
+  "label": "Brute-force",
+  "description": "Tüm geçerli sıraları dener; kesin optimum. Diğerleri buna göre ölçülür.",
+  "params": [
+   {
+    "name": "max_sequences",
+    "label": "En fazla sıra",
+    "kind": "int",
+    "default": 1000000,
+    "minimum": 1.0,
+    "maximum": 50000000.0,
+    "choices": null,
+    "advanced": true,
+    "description": "Geçerli sıra sayısı bunu aşarsa çalışma reddedilir."
+   },
+   {
+    "name": "report_every",
+    "label": "Raporlama aralığı",
+    "kind": "int",
+    "default": 5000,
+    "minimum": 1.0,
+    "maximum": null,
+    "choices": null,
+    "advanced": true,
+    "description": "Kaç sırada bir ilerleme bildirilir (iyileşmeler her zaman bildirilir)."
+   }
+  ]
+ },
+ {
+  "name": "greedy",
+  "label": "Açgözlü",
+  "description": "Her adımda en ucuz yapılabilir işlemi seçer; taban çizgi.",
+  "params": [
+   {
+    "name": "start",
+    "label": "Başlangıç kuralı",
+    "kind": "str",
+    "default": "otomatik",
+    "minimum": null,
+    "maximum": null,
+    "choices": null,
+    "advanced": false,
+    "description": "'otomatik': ilk adım da en ucuz işlemdir. Bir parça kimliği verilirse sıra o parçayla başlar (kısıtlı modda yalnızca başta yapılabilecek bir parça olabilir)."
+   }
+  ]
+ },
+ {
+  "name": "ga",
+  "label": "Genetik algoritma",
+  "description": "Popülasyon tabanlı arama. elite_count = 0 elitizmsiz, > 0 elitizmli sürümdür; adil karşılaştırma için ikisini aynı seed ile çalıştırın.",
+  "params": [
+   {
+    "name": "population",
+    "label": "Popülasyon",
+    "kind": "int",
+    "default": 60,
+    "minimum": 4.0,
+    "maximum": 1000.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "generations",
+    "label": "Nesil sayısı",
+    "kind": "int",
+    "default": 200,
+    "minimum": 1.0,
+    "maximum": 10000.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "elite_count",
+    "label": "Elit birey sayısı",
+    "kind": "int",
+    "default": 3,
+    "minimum": 0.0,
+    "maximum": 10.0,
+    "choices": null,
+    "advanced": false,
+    "description": "Her nesilde değişmeden aktarılan en iyi birey sayısı. 0 = elitizmsiz."
+   },
+   {
+    "name": "crossover_rate",
+    "label": "Çaprazlama oranı",
+    "kind": "float",
+    "default": 0.9,
+    "minimum": 0.0,
+    "maximum": 1.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "mutation_rate",
+    "label": "Mutasyon oranı",
+    "kind": "float",
+    "default": 0.2,
+    "minimum": 0.0,
+    "maximum": 1.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "tournament_size",
+    "label": "Turnuva boyutu",
+    "kind": "int",
+    "default": 3,
+    "minimum": 2.0,
+    "maximum": 10.0,
+    "choices": null,
+    "advanced": true,
+    "description": "Ebeveyn seçiminde karşılaştırılan rastgele birey sayısı."
+   }
+  ]
+ },
+ {
+  "name": "aco",
+  "label": "Karınca kolonisi",
+  "description": "Feromon tabanlı yapıcı arama; karıncalar sırayı adım adım kurar.",
+  "params": [
+   {
+    "name": "ants",
+    "label": "Karınca sayısı",
+    "kind": "int",
+    "default": 30,
+    "minimum": 1.0,
+    "maximum": 500.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "iterations",
+    "label": "İterasyon sayısı",
+    "kind": "int",
+    "default": 150,
+    "minimum": 1.0,
+    "maximum": 10000.0,
+    "choices": null,
+    "advanced": false,
+    "description": ""
+   },
+   {
+    "name": "alpha",
+    "label": "Feromon ağırlığı (α)",
+    "kind": "float",
+    "default": 1.0,
+    "minimum": 0.0,
+    "maximum": 5.0,
+    "choices": null,
+    "advanced": false,
+    "description": "Seçimde feromonun etkisi."
+   },
+   {
+    "name": "beta",
+    "label": "Sezgisel ağırlık (β)",
+    "kind": "float",
+    "default": 2.0,
+    "minimum": 0.0,
+    "maximum": 10.0,
+    "choices": null,
+    "advanced": false,
+    "description": "Seçimde adım maliyetinin (ucuz adımı tercih) etkisi."
+   },
+   {
+    "name": "evaporation",
+    "label": "Buharlaşma oranı (ρ)",
+    "kind": "float",
+    "default": 0.1,
+    "minimum": 0.01,
+    "maximum": 1.0,
+    "choices": null,
+    "advanced": false,
+    "description": "Her iterasyonda feromonun buharlaşan oranı."
+   }
+  ]
+ }
+]

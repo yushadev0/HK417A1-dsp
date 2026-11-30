@@ -225,6 +225,32 @@ class RunState(_Model):
     error: str | None = None
 
 
+# --- çevrimdışı senaryolar (kayıt oynatma) ------------------------------------------------
+
+
+class Scenario(_Model):
+    """`frontend/public/scenarios/<id>.json`: önceden koşturulmuş bir çalışma."""
+
+    format: Literal["mpt76-dsp/scenario@1"] = "mpt76-dsp/scenario@1"
+    id: str
+    title: str
+    description: str = ""
+    state: RunState
+
+
+class ScenarioIndexEntry(_Model):
+    id: str
+    title: str
+    description: str = ""
+    file: str
+
+
+class ScenarioIndex(_Model):
+    """`frontend/public/scenarios/index.json`."""
+
+    scenarios: list[ScenarioIndexEntry]
+
+
 # --- akış mesajları (WebSocket) ------------------------------------------------------------
 
 
