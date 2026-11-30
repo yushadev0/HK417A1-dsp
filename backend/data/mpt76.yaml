@@ -1,0 +1,179 @@
+# MPT-76 sahada sökme modeli — TEK doğruluk kaynağı.
+#
+# VARSAYIM: MPT-76'nın resmi sahada sökme sırası açık kaynakta yok. Bu model AR tipi gövde ve
+# kısa stroklu piston mimarisinden türetilmiştir; resmi sıra değildir. Süre ve ceza değerleri
+# tahminidir (mümkünse bir sökme videosundan kronometreyle ölçülerek güncellenecek).
+#
+# Kurallar:
+#   - id: snake_case, ASCII. GLB'deki node adıyla birebir aynı.
+#   - after: bu parçadan ÖNCE sökülmesi gereken parçalar (sökme grafı).
+#     Takma grafı ayrı yazılmaz; bu kenarlar ters çevrilerek üretilir.
+#   - time: saniye. tool / orientation: aşağıdaki listelerden biri.
+#   - direction: sökme yönü, birim vektör. distance: metre.
+#     Eksenler: +X namlu yönü (ileri), +Y yukarı, +Z silahın sağ tarafı.
+#   - body: true olan parça (govde) yalnızca deney modunda include_body açıkken sıraya girer.
+
+meta:
+  name: MPT-76
+  version: 1
+  assumption: >-
+    MPT-76'nın resmi sökme sırası açık kaynakta yok. Bu model AR tipi gövde ve kısa stroklu
+    piston mimarisinden türetilmiştir; resmi sıra değildir. Süreler tahminidir.
+
+branches:
+  A: Alt gövde
+  B: Kapama
+  C: Gaz
+
+tools: [el, pim_itici, yok]
+orientations: [yan, ters, dik]
+
+# Ardışık iki adım arasında değişim olursa eklenen ceza süreleri (saniye).
+penalties:
+  tool_change: 2.0         # alet bırakıp başka alet almak
+  orientation_change: 3.0  # silahın tutuş yönünü değiştirmek
+  branch_switch: 1.5       # bir daldan (A/B/C) diğerine atlamak
+
+parts:
+  - id: sarjor
+    name: Şarjör
+    branch: null
+    after: []
+    time: {disassembly: 3.0, assembly: 4.0}
+    tool: el
+    orientation: yan
+    direction: [0, -1, 0]
+    distance: 0.25
+
+  - id: arka_pim
+    name: Arka sökme pimi
+    branch: null
+    after: [sarjor]
+    time: {disassembly: 4.0, assembly: 5.0}
+    tool: pim_itici
+    orientation: yan
+    direction: [0, 0, 1]
+    distance: 0.04
+
+  - id: tampon
+    name: Tampon
+    branch: A
+    after: [arka_pim]
+    time: {disassembly: 3.0, assembly: 5.0}
+    tool: el
+    orientation: dik
+    direction: [-1, 0, 0]
+    distance: 0.15
+
+  - id: tampon_yayi
+    name: Tampon yayı
+    branch: A
+    after: [tampon]
+    time: {disassembly: 2.0, assembly: 4.0}
+    tool: el
+    orientation: dik
+    direction: [-1, 0, 0]
+    distance: 0.25
+
+  - id: kapak_tasiyici
+    name: Kapak taşıyıcı
+    branch: B
+    after: [arka_pim]
+    time: {disassembly: 3.0, assembly: 4.0}
+    tool: el
+    orientation: yan
+    direction: [-1, 0, 0]
+    distance: 0.30
+
+  - id: kurma_kolu
+    name: Kurma kolu
+    branch: B
+    after: [kapak_tasiyici]
+    time: {disassembly: 2.0, assembly: 3.0}
+    tool: el
+    orientation: yan
+    direction: [-1, 0, 0]
+    distance: 0.25
+
+  - id: igne_pimi
+    name: İğne tutma pimi
+    branch: B
+    after: [kapak_tasiyici]
+    time: {disassembly: 3.0, assembly: 4.0}
+    tool: pim_itici
+    orientation: ters
+    direction: [0, 0, 1]
+    distance: 0.03
+
+  - id: igne
+    name: Ateşleme iğnesi
+    branch: B
+    after: [igne_pimi]
+    time: {disassembly: 2.0, assembly: 3.0}
+    tool: el
+    orientation: dik
+    direction: [-1, 0, 0]
+    distance: 0.08
+
+  - id: kam_pimi
+    name: Kam pimi
+    branch: B
+    after: [kapak_tasiyici]
+    time: {disassembly: 2.0, assembly: 3.0}
+    tool: el
+    orientation: ters
+    direction: [0, 1, 0]
+    distance: 0.04
+
+  - id: kapak
+    name: Kapak (bolt)
+    branch: B
+    after: [kam_pimi]
+    time: {disassembly: 3.0, assembly: 4.0}
+    tool: el
+    orientation: yan
+    direction: [1, 0, 0]
+    distance: 0.06
+
+  - id: on_pim
+    name: Ön pim
+    branch: null
+    after: [arka_pim]
+    time: {disassembly: 4.0, assembly: 5.0}
+    tool: pim_itici
+    orientation: yan
+    direction: [0, 0, 1]
+    distance: 0.04
+
+  - id: el_kundagi
+    name: El kundağı
+    branch: C
+    after: [on_pim]
+    time: {disassembly: 6.0, assembly: 8.0}
+    tool: el
+    orientation: ters
+    direction: [1, 0, 0]
+    distance: 0.30
+
+  - id: piston
+    name: Piston ve piston yayı
+    branch: C
+    after: [el_kundagi]
+    time: {disassembly: 5.0, assembly: 7.0}
+    tool: el
+    orientation: ters
+    direction: [-1, 0, 0]
+    distance: 0.12
+
+  # Gövde ve namlu: normalde sabit node. Yalnızca deney modunda (include_body) sökülebilir.
+  # Öncelik: tüm uç parçalar ondan önce çıkmalı.
+  - id: govde
+    name: Gövde ve namlu
+    branch: null
+    body: true
+    after: [tampon_yayi, kurma_kolu, igne, kapak, piston]
+    time: {disassembly: 5.0, assembly: 6.0}
+    tool: el
+    orientation: yan
+    direction: [0, 1, 0]
+    distance: 0.40
