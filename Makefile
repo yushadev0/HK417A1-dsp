@@ -4,7 +4,7 @@
 # Vite iskeleti 5. aşamada kurulunca frontend hedefleri devreye girer.
 HAS_FRONTEND := $(wildcard frontend/vite.config.ts)
 
-.PHONY: dev test lint backend-dev frontend-dev backend-test frontend-test
+.PHONY: dev test lint backend-dev frontend-dev backend-test frontend-test backend-lint frontend-lint
 
 # Backend ve frontend birlikte (frontend 5. aşamada eklenecek).
 dev:
@@ -18,7 +18,9 @@ test: backend-test frontend-test
 backend-test:
 	cd backend && uv run pytest
 
-lint:
+lint: backend-lint frontend-lint
+
+backend-lint:
 	cd backend && uv run ruff check . && uv run ruff format --check .
 
 ifneq ($(HAS_FRONTEND),)
@@ -27,7 +29,10 @@ frontend-dev:
 
 frontend-test:
 	cd frontend && pnpm test
+
+frontend-lint:
+	cd frontend && pnpm lint && pnpm typecheck
 else
-frontend-dev frontend-test:
+frontend-dev frontend-test frontend-lint:
 	@echo frontend henuz kurulmadi, atlaniyor
 endif

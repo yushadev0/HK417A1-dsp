@@ -1,12 +1,13 @@
-# MPT-76 Sökme/Takma Sırası Optimizasyonu
+# HK417A1 Sökme/Takma Sırası Optimizasyonu
 
-MPT-76'nın sahada sökme ve takma sırasını bir öncelik grafı üzerinde optimize eden ve sonucu
-3D model üzerinde gösteren ders projesi.
+HK417A1'in sahada sökme ve takma sırasını bir öncelik grafı üzerinde optimize eden ve sonucu
+3D model üzerinde gösteren ders projesi. (Proje MPT-76 için başladı; repo, dosya ve kimlik
+adlarındaki "mpt76" bu yüzdendir. Arayüzde görünen ad YAML'daki `meta.name`'dir.)
 
-> **Varsayım notu:** MPT-76'nın resmi sahada sökme sırası açık kaynakta yok. Bu projedeki
-> parça ve öncelik modeli, AR tipi gövde ve kısa stroklu piston mimarisinden **türetilmiştir**;
-> resmi bir sıra değildir. Süre ve ceza değerleri tahminidir. 3D görsel, aynı AR-10 ailesinden
-> **HK417A1** modelidir; içte kalan küçük parçalar basitleştirilerek eklenmiştir.
+> **Varsayım notu:** Sökme sırası resmi bir kılavuzdan alınmamıştır. Parça ve öncelik modeli,
+> AR-10 tipi gövde ve kısa stroklu piston mimarisinden **türetilmiştir**; resmi bir sıra
+> değildir. Süre ve ceza değerleri tahminidir. 3D modelde içte kalan küçük parçalar
+> basitleştirilerek eklenmiştir.
 
 Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 
@@ -18,13 +19,18 @@ Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 | 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | ✅ |
 | 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | ✅ |
 | 4. 3D model | GLB, node adları = YAML kimlikleri | ✅ (yerelde) |
-| 5. Frontend | sahne, paneller, zaman çizelgesi, yakınsama grafiği | — |
+| 5. Frontend | sahne, paneller, zaman çizelgesi, yakınsama grafiği | ✅ |
 | 6. Sunum cilası | sunum modu, hazır senaryolar, çevrimdışı prova | — |
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: [uv](https://docs.astral.sh/uv/) (Python 3.11+), Node.js ve pnpm (TS tipleri için).
-Frontend arayüzü 5. aşamada eklenecek.
+Gereksinimler: [uv](https://docs.astral.sh/uv/) (Python 3.11+), Node.js 20+ ve pnpm.
+
+```bash
+make dev      # backend (8000) + frontend (5173) birlikte → http://localhost:5173
+make test     # backend + frontend testleri
+make lint     # Ruff, ESLint, Prettier, tsc
+```
 
 ```bash
 cd backend
@@ -42,12 +48,27 @@ uv run uvicorn dsp.api.main:app --reload --port 8000   # API; Swagger: http://lo
 uv run python -m dsp.cli watch <run_id>               # çalışan bir işi terminalden canlı izle
 ```
 
-API tiplerini yeniden üretmek için (backend açıkken):
+Frontend:
 
 ```bash
 cd frontend
-pnpm install
-pnpm gen:api     # → src/api/schema.d.ts
+pnpm install     # Draco çözücüsü public/draco'ya kopyalanır (çevrimdışı)
+pnpm dev         # http://localhost:5173
+pnpm test        # Vitest
+pnpm lint        # ESLint + Prettier
+pnpm build       # dist/ (sunucuya kopyalanacak paket; GLB dahil)
+pnpm gen:api     # OpenAPI'den src/api/schema.d.ts (backend açık olmalı)
+```
+
+Backend adresi varsayılan olarak `http://127.0.0.1:8000`; farklıysa `VITE_API_URL` ile verilir.
+
+Çevrimdışı kopyalar ve hazır senaryolar (kayıt oynatma modu için):
+
+```bash
+cd backend
+uv run python -m dsp.cli export
+uv run python -m dsp.cli scenario varsayilan --title "Tüm algoritmalar"
+uv run python -m dsp.cli scenario kisitsiz --title "Kısıtsız deney" --constraints none --violation-penalty 5
 ```
 
 Kök dizinden `make test`, `make lint` ve `make dev` de kullanılabilir. Makefile kabuktan
@@ -79,7 +100,13 @@ backend/
   dsp/api/jobs.py        çalışma yönetimi (arka plan iş parçacığı, durdurma)
   dsp/api/stream.py      WebSocket akışı, hız sınırı
   dsp/cli.py             komut satırı
-frontend/                React + R3F arayüzü (5. aşama)
+frontend/src/
+  api/                   üretilmiş tipler (schema.d.ts), REST istemcisi, TanStack Query, WebSocket
+  store/                 Zustand: çalışma, oynatma, yapılandırma, uygulama durumu
+  scene/                 R3F sahnesi; GLB → parça eşlemesi (yalnızca node adıyla)
+  panels/                parametre, analiz (yakınsama, karşılaştırma, öncelik grafı), zaman çizelgesi
+  lib/                   saf sunum mantığı (oynatma planı, istek kurma, yerleşim) + testleri
+  ui/                    tasarım token'ları (tokens.ts), kontroller, biçimlendirme
 ```
 
 Hesaplamanın tamamı backend'de, gösterim tamamen frontend'dedir; ikisi yalnızca HTTP ve
@@ -181,3 +208,21 @@ eksik parçaları yer tutucu kutularla gösterir.
   gövdeleri) basit, düşük poligonlu şekillerle eklenmiştir.
 - Sökme yönleri ve mesafeleri YAML'dadır; patlatılmış görünümde parçalar birbirini örtmeyecek
   şekilde ayarlanmıştır.
+
+## Arayüz
+
+Ortada 3D model, solda parametreler, sağda canlı analiz, altta zaman çizelgesi. Frontend
+algoritma ya da maliyet hesabı yapmaz; her şey backend'den gelir.
+
+- **Canlı mod:** "Çalıştır" seçili algoritmaları başlatır; yakınsama eğrileri WebSocket'ten akar.
+  Bitince en iyi sıra seçilir ve 3D modelde adım adım sökülüp takılır. Karşılaştırma tablosunda
+  bir satır seçmek o sırayı oynatır.
+- **Kayıt oynatma:** backend'e ulaşılamazsa uygulama `public/scenarios/` içindeki hazır
+  sonuçlarla çalışır ve bunu üst çubukta belirtir.
+- **Model yoksa:** `mpt76.glb` bulunamazsa parçalar yer tutucu kutularla gösterilir; eksik
+  parçalar ekranda ve konsolda bildirilir.
+- **Kısıtsız deney modu:** kuralı çiğneyen adımlar zaman çizelgesinde kırmızı ve uyarı
+  ikonuyla işaretlenir; 3D'de parça yarı saydam kırmızı bir "hayalet" olarak geçer.
+- **Klavye:** boşluk = oynat/duraklat, ←/→ = adım, 1–4 = hız (0,5×–4×), P = sunum modu
+  (paneller gizlenir, tam ekran, yazılar büyür).
+- Çevrimdışı çalışır: CDN, uzak font veya uzak model yok (çalışırken dışarıya istek gitmez).
