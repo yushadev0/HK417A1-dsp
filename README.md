@@ -15,14 +15,15 @@ Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 | --- | --- | --- |
 | 1. Veri ve çekirdek | `mpt76.yaml`, graf, maliyet fonksiyonu, brute-force, CLI | ✅ |
 | 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | ✅ |
-| 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | — |
+| 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | ✅ |
 | 4. 3D model | GLB, node adları = YAML kimlikleri | — |
 | 5. Frontend | sahne, paneller, zaman çizelgesi, yakınsama grafiği | — |
 | 6. Sunum cilası | sunum modu, hazır senaryolar, çevrimdışı prova | — |
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: [uv](https://docs.astral.sh/uv/) (Python 3.11+). Frontend 5. aşamada eklenecek.
+Gereksinimler: [uv](https://docs.astral.sh/uv/) (Python 3.11+), Node.js ve pnpm (TS tipleri için).
+Frontend arayüzü 5. aşamada eklenecek.
 
 ```bash
 cd backend
@@ -35,6 +36,17 @@ uv run python -m dsp.cli run --algo brute  # kesin optimum, adım adım döküm
 uv run python -m dsp.cli run --algo brute --mode disassembly --out ../sonuc.json
 uv run python -m dsp.cli run --algo ga --label ga_elitizmsiz --param elite_count=0
 uv run python -m dsp.cli compare --seed 42 # tüm algoritmalar, optimuma göre fark (%)
+
+uv run uvicorn dsp.api.main:app --reload --port 8000   # API; Swagger: http://localhost:8000/docs
+uv run python -m dsp.cli watch <run_id>               # çalışan bir işi terminalden canlı izle
+```
+
+API tiplerini yeniden üretmek için (backend açıkken):
+
+```bash
+cd frontend
+pnpm install
+pnpm gen:api     # → src/api/schema.d.ts
 ```
 
 Kök dizinden `make test`, `make lint` ve `make dev` de kullanılabilir. Makefile kabuktan
@@ -61,6 +73,10 @@ backend/
     base.py              Progress, parametre şeması (ParamSpec), seed'li rastgelelik
     operators.py         öncelik korumalı ve standart permütasyon operatörleri
     brute.py greedy.py ga.py aco.py
+  dsp/api/main.py        FastAPI uygulaması (create_app)
+  dsp/api/schemas.py     Pydantic şemaları; frontend tipleri bunlardan üretilir
+  dsp/api/jobs.py        çalışma yönetimi (arka plan iş parçacığı, durdurma)
+  dsp/api/stream.py      WebSocket akışı, hız sınırı
   dsp/cli.py             komut satırı
 frontend/                React + R3F arayüzü (5. aşama)
 ```
@@ -123,3 +139,27 @@ Seed 42 ile `compare` çıktısı (kısıtlı mod, sökme + takma):
 
 15 farklı seed'de elitizmli GA ve ACO her seferinde optimumu bulur; elitizmsiz GA 12'sinde
 bulur, kalanlarda %3,3 farkla kalır.
+
+## API
+
+| Yöntem | Yol | İşlev |
+| --- | --- | --- |
+| GET | `/health` | Backend ayakta mı |
+| GET | `/model` | Parçalar, öncelik kenarları, maliyet parametreleri, geçerli sıra sayısı |
+| GET | `/algorithms` | Algoritmalar ve parametre şemaları (varsayılan, min, max, Türkçe etiket) |
+| POST | `/runs` | Bir veya birden çok algoritmayı başlatır, `run_id` döner (202) |
+| GET | `/runs/{run_id}` | Son durum; bitenler için tam sonuç ve yakınsama geçmişi |
+| DELETE | `/runs/{run_id}` | Çalışmayı durdurur |
+| WS | `/runs/{run_id}/stream` | Canlı akış: `progress`, `done`, `error` |
+| POST | `/evaluate` | Elle verilen bir sıranın geçerliliği ve maliyet dökümü |
+
+- Hatalı istekler (bilinmeyen algoritma, aralık dışı parametre, tekrarlanan etiket, kısıtsız
+  modda brute-force…) **422** ve Türkçe bir `detail` mesajıyla reddedilir; aynı anda en fazla
+  4 çalışma olabilir (**429**).
+- Bir çalışmadaki algoritmalar dönüşümlü ilerletilir: arayüzde aynı anda yarışırlar, ama her
+  birinin süresi (`elapsed_s`) yalnızca kendi hesaplamasını ölçer.
+- **Akış:** bağlantı başına saniyede en fazla 20 mesaj. Bir etiketin gönderilmemiş ilerlemeleri
+  birleştirilir (yalnızca en sonuncusu gider). Algoritmalar 1 saniyenin altında bittiği için
+  canlı eğri seyrektir; her etiketin `done` mesajı tam yakınsama geçmişini (`history`) taşır.
+  Durdurma, `code: "cancelled"` alanlı bir `error` mesajıyla bildirilir. Her şey gönderilince
+  bağlantı kapanır; bitmiş bir çalışmaya sonradan bağlanan da `done` mesajlarını alır.

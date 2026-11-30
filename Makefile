@@ -1,7 +1,8 @@
 # Kabuktan bağımsız: Windows'ta cmd/PowerShell, Linux/macOS'ta sh ile aynı şekilde çalışır.
 # Koşullar kabukta değil, make'in kendisinde (wildcard) değerlendirilir.
 
-HAS_FRONTEND := $(wildcard frontend/package.json)
+# Vite iskeleti 5. aşamada kurulunca frontend hedefleri devreye girer.
+HAS_FRONTEND := $(wildcard frontend/vite.config.ts)
 
 .PHONY: dev test lint backend-dev frontend-dev backend-test frontend-test
 
