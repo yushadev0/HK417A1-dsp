@@ -62,14 +62,26 @@ class CostResult:
         return self.violations == 0
 
 
-def evaluate(problem: Problem, sequence: Sequence[str], *, breakdown: bool = True) -> CostResult:
+def evaluate(
+    problem: Problem,
+    sequence: Sequence[str],
+    *,
+    breakdown: bool = True,
+    partial: bool = False,
+) -> CostResult:
     """Bir sökme sırasının toplam maliyetini ve ihlal sayısını hesaplar.
 
     `sequence`, problemdeki tüm parçaların bir permütasyonu olmalıdır; değilse `ValueError`.
     `breakdown=False` ise adım dökümü üretilmez (yalnızca hız için; toplam aynıdır).
+
+    `partial=True`: `sequence` yarım bir sökme sırası (önek) olabilir. Yalnızca sökme fazı,
+    öneğin kendisi üzerinden değerlendirilir (takma fazı sıra tamamlanmadan bilinemez).
+    Sırayı adım adım kuran algoritmalar (açgözlü, ACO) bir sonraki adımın maliyetini
+    böyle ölçer; tam sıranın gerçek maliyeti her zaman `partial=False` ile alınır.
     """
     order = tuple(sequence)
-    problem.graph.check_permutation(order)
+    problem.graph.check_permutation(order, partial=partial)
+    phases = ("disassembly",) if partial else problem.phases
 
     penalties = problem.model.penalties
     by_id = {p.id: p for p in problem.parts}
@@ -77,10 +89,10 @@ def evaluate(problem: Problem, sequence: Sequence[str], *, breakdown: bool = Tru
     total = 0.0
     violations = 0
 
-    for phase in problem.phases:
+    for phase in phases:
         if phase == "disassembly":
             phase_order = order
-            flags = problem.graph.violated_steps(phase_order)
+            flags = problem.graph.violated_steps(phase_order, partial=partial)
         else:
             phase_order = order[::-1]
             flags = problem.assembly_graph.violated_steps(phase_order)

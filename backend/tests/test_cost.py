@@ -192,3 +192,26 @@ def test_overrides_change_cost(model):
 def test_problem_build_rejects_bad_settings(model, kwargs):
     with pytest.raises(ValueError):
         Problem.build(model, **kwargs)
+
+
+def test_partial_prefix_matches_full_disassembly_prefix(model):
+    problem = Problem.build(model)
+    order = next(problem.graph.iter_topological_orders())
+    full = evaluate(problem, order)
+    for k in (1, 4, 9, len(order)):
+        prefix = evaluate(problem, order[:k], partial=True)
+        assert prefix.steps == full.steps[:k]
+        assert prefix.total == pytest.approx(sum(s.total for s in full.steps[:k]))
+
+
+def test_partial_counts_prefix_violations():
+    p = toy_problem(constraints="none", violation_penalty=50.0)
+    result = evaluate(p, ["b"], partial=True)
+    assert result.violations == 1
+    assert result.total == pytest.approx(3.0 + 50.0)
+
+
+@pytest.mark.parametrize("bad", [["a", "a"], ["x"]])
+def test_partial_rejects_duplicates_and_unknown(bad):
+    with pytest.raises(ValueError):
+        evaluate(toy_problem(), bad, partial=True)

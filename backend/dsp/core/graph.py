@@ -83,19 +83,40 @@ class PrecedenceGraph:
 
     # --- sıra yardımcıları ---------------------------------------------------------------
 
-    def check_permutation(self, sequence: Sequence[str]) -> None:
-        """Sıra, grafın düğümlerinin tam bir permütasyonu değilse `ValueError` fırlatır."""
-        if len(sequence) != len(self._nodes) or set(sequence) != set(self._nodes):
-            missing = sorted(set(self._nodes) - set(sequence))
-            extra = sorted(set(sequence) - set(self._nodes))
-            raise ValueError(
-                "Sıra tüm parçaları tam olarak bir kez içermeli"
-                f" (eksik: {missing}, fazla: {extra}, uzunluk: {len(sequence)})"
-            )
+    def check_permutation(self, sequence: Sequence[str], *, partial: bool = False) -> None:
+        """Sıra, grafın düğümlerinin tam bir permütasyonu değilse `ValueError` fırlatır.
 
-    def violated_steps(self, sequence: Sequence[str]) -> tuple[bool, ...]:
+        `partial=True` ise sıranın bir önek olmasına izin verilir: her düğüm en fazla bir kez
+        ve yalnızca bilinen düğümler.
+        """
+        seen = set(sequence)
+        unknown = sorted(seen - set(self._nodes))
+        if unknown or len(seen) != len(sequence):
+            raise ValueError(
+                f"Sıra bilinmeyen veya tekrarlanan parça içeriyor (bilinmeyen: {unknown})"
+            )
+        if not partial and len(sequence) != len(self._nodes):
+            missing = sorted(set(self._nodes) - seen)
+            raise ValueError(f"Sıra tüm parçaları tam olarak bir kez içermeli (eksik: {missing})")
+
+    def successors(self, node: str) -> tuple[str, ...]:
+        """`node`dan sonra gelmesi gereken düğümler (doğrudan)."""
+        return tuple(n for n in self._nodes if self._digraph.has_edge(node, n))
+
+    def available(self, done: Iterable[str]) -> tuple[str, ...]:
+        """`done` sökülmüşken kural çiğnemeden yapılabilecek adımlar (düğüm sırasıyla)."""
+        mask = 0
+        for node in done:
+            mask |= 1 << self._index[node]
+        return tuple(
+            node
+            for i, node in enumerate(self._nodes)
+            if not mask & (1 << i) and mask & self._pred_masks[i] == self._pred_masks[i]
+        )
+
+    def violated_steps(self, sequence: Sequence[str], *, partial: bool = False) -> tuple[bool, ...]:
         """Her adım için: önündeki parçalardan biri henüz sökülmeden mi yapıldı?"""
-        self.check_permutation(sequence)
+        self.check_permutation(sequence, partial=partial)
         done = 0
         flags: list[bool] = []
         for node in sequence:

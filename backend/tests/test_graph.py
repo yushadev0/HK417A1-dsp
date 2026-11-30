@@ -92,6 +92,6 @@ def test_magazine_must_come_first(graph):
 @pytest.mark.parametrize("bad", [["a", "b"], ["a", "b", "b"], ["a", "b", "x"], []])
 def test_non_permutation_rejected(bad):
     g = PrecedenceGraph(["a", "b", "c"], [])
-    with pytest.raises(ValueError, match="tam olarak bir kez"):
+    with pytest.raises(ValueError, match="parça"):
         g.count_violations(bad)
     assert not g.is_valid(bad)
