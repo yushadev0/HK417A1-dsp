@@ -7,6 +7,7 @@
     uv run python -m dsp.cli run --algo brute --mode disassembly --out ../sonuc.json
     uv run python -m dsp.cli run --algo ga --label ga_elitizmsiz --param elite_count=0
     uv run python -m dsp.cli compare --seed 42
+    uv run python -m dsp.cli watch <run_id>        # API'de çalışan bir işi canlı izle
 """
 
 from __future__ import annotations
@@ -48,6 +49,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _info(args)
         if args.command == "compare":
             return _compare(args)
+        if args.command == "watch":
+            return _watch(args)
         return _run(args)
     except (AlgorithmError, ModelError, ValueError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
@@ -79,6 +82,12 @@ def _parser() -> argparse.ArgumentParser:
         "compare", help="Tüm algoritmaları aynı seed ile koşturup optimuma göre karşılaştırır"
     )
     _add_problem_args(compare)
+
+    watch = sub.add_parser("watch", help="API'de çalışan bir işin akışını canlı izler")
+    watch.add_argument("run_id", help="POST /runs yanıtındaki run_id")
+    watch.add_argument(
+        "--url", default="ws://127.0.0.1:8000", help="Backend adresi (varsayılan yerel 8000)"
+    )
     return parser
 
 
@@ -217,6 +226,41 @@ def _compare(args: argparse.Namespace) -> int:
             f"{_seconds(elapsed, 2):>9}"
         )
     return 0
+
+
+def _watch(args: argparse.Namespace) -> int:
+    from websockets.exceptions import WebSocketException
+    from websockets.sync.client import connect
+
+    url = f"{args.url.rstrip('/')}/runs/{args.run_id}/stream"
+    exit_code = 0
+    try:
+        with connect(url) as ws:
+            for raw in ws:
+                message = json.loads(raw)
+                kind = message["type"]
+                if kind == "progress":
+                    print(
+                        f"[{message['label']}] iterasyon {_thousands(message['iteration'])}: "
+                        f"en iyi {_seconds(message['best_cost'])}, "
+                        f"bu iterasyon {_seconds(message['current_cost'])}, "
+                        f"ihlal {message['violations']}"
+                    )
+                elif kind == "done":
+                    result = message["result"]
+                    print(
+                        f"[{message['label']}] BİTTİ: {_seconds(result['best_cost'])}, ihlal "
+                        f"{result['violations']}, {_thousands(result['iterations'])} iterasyon, "
+                        f"{_seconds(result['elapsed_s'], 2)} hesaplama"
+                    )
+                else:
+                    label = f"[{message['label']}] " if message.get("label") else ""
+                    print(f"{label}HATA ({message['code']}): {message['message']}")
+                    exit_code = 1
+    except (OSError, WebSocketException) as exc:
+        print(f"Hata: {url} adresine bağlanılamadı ({exc})", file=sys.stderr)
+        return 2
+    return exit_code
 
 
 def _percent(ratio: float) -> str:

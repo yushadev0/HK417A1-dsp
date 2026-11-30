@@ -4,13 +4,17 @@ version = "0.1.0"
 description = "MPT-76 sökme/takma sırası optimizasyonu (headless backend)"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.115",
     "networkx>=3.2",
     "numpy>=1.26",
     "pyyaml>=6.0",
+    "uvicorn[standard]>=0.30",
+    "websockets>=12",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.27",
     "pytest>=8.0",
     "ruff>=0.6",
 ]
@@ -25,6 +29,10 @@ packages = ["dsp"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    # starlette.testclient, httpx yerine httpx2 öneriyor; yalnızca test istemcisi uyarısı.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
 
 [tool.ruff]
 line-length = 100

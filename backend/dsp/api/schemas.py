@@ -1,0 +1,261 @@
+"""API şemaları (Pydantic v2). Frontend tipleri bunlardan üretilir (`pnpm gen:api`).
+
+Elle TS tipi yazılmaz: bir alan değişirse burada değişir ve tipler yeniden üretilir.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+ModeT = Literal["disassembly", "assembly", "disassembly+assembly"]
+ConstraintsT = Literal["precedence", "none"]
+PhaseT = Literal["disassembly", "assembly"]
+ParamValue = int | float | str
+RunStatusT = Literal["running", "done", "cancelled", "error"]
+LabelStatusT = Literal["pending", "running", "done", "cancelled", "error"]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# --- genel --------------------------------------------------------------------------------
+
+
+class Health(_Model):
+    status: Literal["ok"] = "ok"
+    version: str
+
+
+class ErrorDetail(_Model):
+    detail: str
+
+
+# --- model ---------------------------------------------------------------------------------
+
+
+class Penalties(_Model):
+    tool_change: float
+    orientation_change: float
+    branch_switch: float
+
+
+class PartOut(_Model):
+    id: str
+    name: str
+    branch: str | None
+    after: list[str]
+    disassembly_time: float
+    assembly_time: float
+    tool: str
+    orientation: str
+    direction: tuple[float, float, float]
+    distance: float
+    body: bool
+
+
+class ModelOut(_Model):
+    name: str
+    assumption: str
+    branches: dict[str, str]
+    tools: list[str]
+    orientations: list[str]
+    penalties: Penalties
+    parts: list[PartOut]
+    edges: list[tuple[str, str]] = Field(
+        description="Sökme grafı kenarları: (önce, sonra). Takma grafı bunların tersidir."
+    )
+    valid_sequence_count: int = Field(description="Kısıtlı modda geçerli sökme sırası sayısı")
+
+
+# --- algoritmalar --------------------------------------------------------------------------
+
+
+class ParamSchema(_Model):
+    name: str
+    label: str
+    kind: Literal["int", "float", "str"]
+    default: ParamValue
+    minimum: float | None = None
+    maximum: float | None = None
+    choices: list[str] | None = None
+    advanced: bool = False
+    description: str = ""
+
+
+class AlgorithmInfo(_Model):
+    name: str
+    label: str
+    description: str
+    params: list[ParamSchema]
+
+
+# --- problem ayarları ----------------------------------------------------------------------
+
+
+class CostOverrides(_Model):
+    penalties: dict[str, float] = Field(default_factory=dict)
+    parts: dict[str, dict[str, float]] = Field(
+        default_factory=dict, description="parça kimliği → {disassembly, assembly} süreleri"
+    )
+
+
+class ProblemSettings(_Model):
+    mode: ModeT = "disassembly+assembly"
+    constraints: ConstraintsT = "precedence"
+    violation_penalty: Annotated[float, Field(ge=0, allow_inf_nan=False)] = 0.0
+    include_body: bool = False
+    cost_overrides: CostOverrides = Field(default_factory=CostOverrides)
+
+
+# --- değerlendirme -------------------------------------------------------------------------
+
+
+class StepCostOut(_Model):
+    phase: PhaseT
+    part: str
+    base_time: float
+    tool_penalty: float
+    orientation_penalty: float
+    branch_penalty: float
+    violation_penalty: float
+    violated: bool
+    total: float
+
+
+class EvaluateRequest(ProblemSettings):
+    sequence: list[str] = Field(description="Sökme sırası (parça kimlikleri)")
+
+
+class EvaluateResponse(_Model):
+    total: float
+    violations: int
+    valid: bool
+    steps: list[StepCostOut]
+
+
+# --- çalışmalar ----------------------------------------------------------------------------
+
+
+class AlgorithmRun(_Model):
+    name: str = Field(description="Algoritma: brute, greedy, ga, aco")
+    label: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=64,
+        description="Akışta bu koşuyu ayıran etiket (ör. ga_elitizmli). Boşsa algoritma adı.",
+    )
+    params: dict[str, ParamValue] = Field(default_factory=dict)
+
+
+class RunRequest(ProblemSettings):
+    algorithms: list[AlgorithmRun] = Field(min_length=1, max_length=8)
+    seed: Annotated[int, Field(ge=0, le=2**32 - 1)] = 42
+
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "algorithms": [
+                        {"name": "brute", "label": "brute"},
+                        {"name": "greedy", "label": "greedy"},
+                        {"name": "ga", "label": "ga_elitizmsiz", "params": {"elite_count": 0}},
+                        {"name": "ga", "label": "ga_elitizmli", "params": {"elite_count": 3}},
+                        {"name": "aco", "label": "aco"},
+                    ],
+                    "mode": "disassembly+assembly",
+                    "constraints": "precedence",
+                    "violation_penalty": 0,
+                    "include_body": False,
+                    "cost_overrides": {},
+                    "seed": 42,
+                }
+            ]
+        },
+    )
+
+
+class RunCreated(_Model):
+    run_id: str
+    labels: list[str]
+    stream_url: str
+
+
+class HistoryPoint(_Model):
+    iteration: int
+    best_cost: float
+    current_cost: float
+    violations: int
+
+
+class AlgorithmResult(_Model):
+    best_sequence: list[str]
+    best_cost: float
+    violations: int
+    iterations: int
+    elapsed_s: float
+    breakdown: list[StepCostOut]
+    history: list[HistoryPoint]
+
+
+class LabelState(_Model):
+    label: str
+    algorithm: str
+    params: dict[str, ParamValue]
+    status: LabelStatusT
+    iteration: int | None = None
+    best_cost: float | None = None
+    current_cost: float | None = None
+    violations: int | None = None
+    best_sequence: list[str] | None = None
+    elapsed_s: float = 0.0
+    result: AlgorithmResult | None = None
+    error: str | None = None
+
+
+class RunState(_Model):
+    run_id: str
+    status: RunStatusT
+    seed: int
+    settings: ProblemSettings
+    labels: list[LabelState]
+    error: str | None = None
+
+
+# --- akış mesajları (WebSocket) ------------------------------------------------------------
+
+
+class ProgressMessage(_Model):
+    type: Literal["progress"] = "progress"
+    label: str
+    algorithm: str
+    iteration: int
+    best_cost: float
+    current_cost: float
+    violations: int
+    best_sequence: list[str]
+    elapsed_s: float
+
+
+class DoneMessage(_Model):
+    type: Literal["done"] = "done"
+    label: str
+    algorithm: str
+    result: AlgorithmResult
+
+
+class ErrorMessage(_Model):
+    type: Literal["error"] = "error"
+    label: str | None = Field(default=None, description="Boşsa tüm çalışmayla ilgilidir")
+    code: Literal["invalid", "not_found", "cancelled", "failed"] = "failed"
+    message: str
+
+
+StreamMessage = Annotated[ProgressMessage | DoneMessage | ErrorMessage, Field(discriminator="type")]
+
+
+def dump(message: BaseModel) -> dict[str, Any]:
+    return message.model_dump(mode="json")
