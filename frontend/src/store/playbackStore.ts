@@ -4,18 +4,20 @@
  */
 import { create } from "zustand";
 
-import type { PenaltyTag } from "../lib/playback";
+import { navigateTarget, type PenaltyTag } from "../lib/playback";
 import type { Speed } from "../lib/shortcuts";
 
 interface PlaybackState {
   selectedLabel: string | null;
   playing: boolean;
   speed: Speed;
-  /** Zaman çizelgesinin bildirdiği o anki adım (-1: başlamadı). */
+  /** O anki adım (-1: başlamadı). Atlamada hemen, oynarken zaman çizelgesinden güncellenir. */
   stepIndex: number;
   /** Ceza beklemesindeyse gösterilecek etiketler. */
   penalties: PenaltyTag[];
   finished: boolean;
+  /** Adımın başından ilerlenmiş mi? (← önce adımın başına döner) */
+  midStep: boolean;
   /** Adıma atlama isteği; `nonce` aynı adıma tekrar atlamayı mümkün kılar. */
   seek: { index: number; nonce: number } | null;
 
@@ -23,8 +25,11 @@ interface PlaybackState {
   setPlaying: (playing: boolean) => void;
   togglePlaying: () => void;
   setSpeed: (speed: Speed) => void;
+  /** Belirli bir adımın başına atla (oynatma durur). */
   seekTo: (index: number) => void;
-  report: (stepIndex: number, penalties: PenaltyTag[], finished: boolean) => void;
+  /** ←/→. Adım bilgisi hemen güncellenir: art arda basışlar bayat değeri okumaz. */
+  step: (delta: -1 | 1, count: number) => void;
+  report: (stepIndex: number, penalties: PenaltyTag[], finished: boolean, midStep: boolean) => void;
 }
 
 export const usePlaybackStore = create<PlaybackState>((set) => ({
@@ -34,6 +39,7 @@ export const usePlaybackStore = create<PlaybackState>((set) => ({
   stepIndex: -1,
   penalties: [],
   finished: false,
+  midStep: false,
   seek: null,
 
   select: (selectedLabel) =>
@@ -43,19 +49,42 @@ export const usePlaybackStore = create<PlaybackState>((set) => ({
       stepIndex: -1,
       penalties: [],
       finished: false,
+      midStep: false,
       seek: null,
     }),
   setPlaying: (playing) => set({ playing }),
   togglePlaying: () => set((s) => ({ playing: !s.playing })),
   setSpeed: (speed) => set({ speed }),
-  seekTo: (index) => set((s) => ({ seek: { index, nonce: (s.seek?.nonce ?? 0) + 1 } })),
-  report: (stepIndex, penalties, finished) =>
+  seekTo: (index) =>
+    set((s) => ({
+      playing: false,
+      seek: { index, nonce: (s.seek?.nonce ?? 0) + 1 },
+      stepIndex: index,
+      penalties: [],
+      finished: false,
+      midStep: false,
+    })),
+  step: (delta, count) =>
+    set((s) => {
+      const index = navigateTarget(s.stepIndex, delta, count, s);
+      if (index < 0) return s;
+      return {
+        playing: false,
+        seek: { index, nonce: (s.seek?.nonce ?? 0) + 1 },
+        stepIndex: index,
+        penalties: [],
+        finished: false,
+        midStep: false,
+      };
+    }),
+  report: (stepIndex, penalties, finished, midStep) =>
     set((s) =>
       s.stepIndex === stepIndex &&
       s.finished === finished &&
+      s.midStep === midStep &&
       s.penalties.length === penalties.length &&
       s.penalties.every((p, i) => p.kind === penalties[i]?.kind)
         ? s
-        : { stepIndex, penalties, finished },
+        : { stepIndex, penalties, finished, midStep },
     ),
 }));

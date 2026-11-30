@@ -4,9 +4,11 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
 import "./index.css";
+import { useAppStore } from "./store/appStore";
 import { applyTokens } from "./ui/tokens";
 
-applyTokens(false);
+// Tema tercihi (varsayılan açık) ilk çizimden önce uygulanır: renk sıçraması olmaz.
+applyTokens(useAppStore.getState().theme, false);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },

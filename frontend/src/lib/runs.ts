@@ -11,7 +11,7 @@ import type {
   ParamValue,
   RunRequest,
 } from "../api/types";
-import { algorithmColor, fallbackAlgorithmColor } from "../ui/tokens";
+import type { AlgorithmColorKey, Palette } from "../ui/tokens";
 
 /** Arayüzdeki sabit koşu listesi. GA'nın iki sürümü aynı parametrelerle koşar. */
 export const RUN_PRESETS = [
@@ -128,10 +128,14 @@ export function labelStyle(
   algorithm: string,
   params: Record<string, ParamValue>,
   algorithms: AlgorithmInfo[] | undefined,
+  colors: Pick<Palette, "algorithms" | "textSecondary">,
 ): LabelStyle {
   const info = algorithms?.find((a) => a.name === algorithm);
   const base = info?.label ?? algorithm;
-  const color = algorithmColor[algorithm] ?? fallbackAlgorithmColor;
+  const color =
+    algorithm in colors.algorithms
+      ? colors.algorithms[algorithm as AlgorithmColorKey]
+      : colors.textSecondary;
   if (algorithm === "ga") {
     const elitist = Number(params["elite_count"] ?? 0) > 0;
     return { name: `GA · ${elitist ? "elitizmli" : "elitizmsiz"}`, color, dashed: !elitist };

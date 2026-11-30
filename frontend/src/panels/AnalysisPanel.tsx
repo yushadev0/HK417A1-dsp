@@ -21,7 +21,8 @@ import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore, type LabelRun } from "../store/runStore";
 import { count, percent, seconds } from "../ui/format";
 import { Icon, Segmented, SectionTitle } from "../ui/controls";
-import { color } from "../ui/tokens";
+import type { Palette } from "../ui/tokens";
+import { usePalette } from "../ui/usePalette";
 
 const REFERENCE_ONLY = new Set(["brute", "greedy"]);
 
@@ -63,8 +64,8 @@ export function AnalysisPanel({
   );
 }
 
-function styleOf(run: LabelRun, algorithms: AlgorithmInfo[]): LabelStyle {
-  return labelStyle(run.algorithm, run.params, algorithms);
+function styleOf(run: LabelRun, algorithms: AlgorithmInfo[], palette: Palette): LabelStyle {
+  return labelStyle(run.algorithm, run.params, algorithms, palette);
 }
 
 function optimumOf(labels: Record<string, LabelRun>): number | null {
@@ -83,6 +84,7 @@ function ConvergenceChart({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
+  const palette = usePalette();
   const [metric, setMetric] = useState<CurveMetric>("best_cost");
   const optimum = optimumOf(labels);
   const greedy =
@@ -93,7 +95,7 @@ function ConvergenceChart({
     .filter((run): run is LabelRun => run !== undefined && !REFERENCE_ONLY.has(run.algorithm))
     .map((run) => ({
       run,
-      style: styleOf(run, algorithms),
+      style: styleOf(run, algorithms, palette),
       curve: toCurve(run.points, run.expected, metric),
     }));
 
@@ -133,15 +135,15 @@ function ConvergenceChart({
       <figure aria-label={`Yakınsama grafiği. ${summary}`} className="m-0 h-56">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
-            <CartesianGrid stroke={color.separator} strokeDasharray="2 4" vertical={false} />
+            <CartesianGrid stroke={palette.separator} strokeDasharray="2 4" vertical={false} />
             <XAxis
               type="number"
               dataKey="progress"
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
               tickFormatter={(v: number) => `%${v}`}
-              stroke={color.textTertiary}
-              tick={{ fill: color.textTertiary, fontSize: 12 }}
+              stroke={palette.textTertiary}
+              tick={{ fill: palette.textTertiary, fontSize: 12 }}
               tickLine={false}
               allowDuplicatedCategory={false}
             />
@@ -149,15 +151,15 @@ function ConvergenceChart({
               type="number"
               domain={domain}
               width={44}
-              stroke={color.textTertiary}
-              tick={{ fill: color.textTertiary, fontSize: 12 }}
+              stroke={palette.textTertiary}
+              tick={{ fill: palette.textTertiary, fontSize: 12 }}
               tickLine={false}
               tickFormatter={(v: number) => `${Math.round(v)}`}
             />
             {optimum !== null && (
               <ReferenceLine
                 y={optimum}
-                stroke={color.textSecondary}
+                stroke={palette.textSecondary}
                 strokeDasharray="6 4"
                 ifOverflow="extendDomain"
               />
@@ -165,7 +167,7 @@ function ConvergenceChart({
             {greedy !== null && (
               <ReferenceLine
                 y={greedy}
-                stroke={labelStyle("greedy", {}, algorithms).color}
+                stroke={palette.algorithms.greedy}
                 strokeDasharray="1 4"
                 strokeWidth={2}
               />
@@ -189,14 +191,14 @@ function ConvergenceChart({
       <ul className="flex flex-col gap-1">
         {optimum !== null && (
           <LegendRow
-            sample={{ color: color.textSecondary, dash: "6 4" }}
+            sample={{ color: palette.textSecondary, dash: "6 4" }}
             name="Optimum (brute-force)"
             value={seconds(optimum)}
           />
         )}
         {greedy !== null && (
           <LegendRow
-            sample={{ color: labelStyle("greedy", {}, algorithms).color, dash: "1 4", width: 2 }}
+            sample={{ color: palette.algorithms.greedy, dash: "1 4", width: 2 }}
             name="Açgözlü (taban çizgi)"
             value={seconds(greedy)}
           />
@@ -253,6 +255,7 @@ function ComparisonTable({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
+  const palette = usePalette();
   const selected = usePlaybackStore((s) => s.selectedLabel);
   const select = usePlaybackStore((s) => s.select);
   const optimum = optimumOf(labels);
@@ -275,7 +278,7 @@ function ComparisonTable({
           {order.map((label) => {
             const run = labels[label];
             if (!run) return null;
-            const style = styleOf(run, algorithms);
+            const style = styleOf(run, algorithms, palette);
             const cost = run.result?.best_cost ?? run.bestCost;
             const gap = optimum !== null && cost !== null ? cost / optimum - 1 : null;
             const isSelected = selected === label;
@@ -391,6 +394,7 @@ function PrecedenceGraph({
   plan: Plan | null;
   partNames: Record<string, string>;
 }) {
+  const palette = usePalette();
   const includeBody = useRunStore((s) => s.settings?.include_body ?? false);
   const stepIndex = usePlaybackStore((s) => s.stepIndex);
   const finished = usePlaybackStore((s) => s.finished);
@@ -439,7 +443,7 @@ function PrecedenceGraph({
     id: `${a}-${b}`,
     source: a,
     target: b,
-    style: { stroke: color.separator, strokeWidth: 1.5 },
+    style: { stroke: palette.separator, strokeWidth: 1.5 },
   }));
 
   return (

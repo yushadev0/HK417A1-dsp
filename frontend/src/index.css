@@ -13,6 +13,8 @@
   --color-on-accent: var(--t-on-accent);
   --color-danger: var(--t-danger);
   --color-stage: var(--t-stage);
+  --color-knob: var(--t-knob);
+  --color-switch-off: var(--t-switch-off);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
 

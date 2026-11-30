@@ -115,7 +115,7 @@ Temel ilke: **Model sahnenin yıldızıdır, arayüz ona hizmet eder.** İzleyic
   - Tek vurgu rengi (aktif parça, birincil buton, seçili algoritma).
   - **Kırmızı yalnızca ihlal ve hata içindir.** Başka hiçbir şey kırmızı olmaz.
   - Her algoritmanın grafikte sabit bir rengi vardır; elitizmli/elitizmsiz GA aynı renk ailesinde, biri düz biri kesikli çizgi.
-- Varsayılan koyu tema (projektörde okunaklı). Metin kontrastı en az WCAG AA.
+- Varsayılan açık tema (siyah model koyu zeminde kayboluyordu); koyu tema üst çubuktan seçilebilir ve tarayıcıda hatırlanır. Metin kontrastı her iki temada en az WCAG AA. Renkler `tokens.ts`'teki iki paletten gelir; CSS dışı kullanımda (3D, grafikler) `usePalette()`.
 
 **Hareket**
 - Animasyon yalnızca bilgi taşır: parça hareketi, aktif adım vurgusu, panel açılıp kapanması.

@@ -17,10 +17,11 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNo
 
 import { DRACO_URL, MODEL_URL } from "../api/client";
 import type { PartOut } from "../api/types";
-import { activePenalties, partFactors, stepAt, type Plan } from "../lib/playback";
+import { activePenalties, partFactors, SEEK_EPSILON, stepAt, type Plan } from "../lib/playback";
 import { useAppStore } from "../store/appStore";
 import { usePlaybackStore } from "../store/playbackStore";
-import { color } from "../ui/tokens";
+import { motion } from "../ui/tokens";
+import { usePalette } from "../ui/usePalette";
 import { applyFactors, applyHighlights, buildRig, partOf, type Highlight, type Rig } from "./rig";
 
 interface StageProps {
@@ -33,8 +34,9 @@ interface StageProps {
 
 export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: StageProps) {
   const shadows = useAppStore((s) => s.shadows);
+  const palette = usePalette();
   const [rig, setRig] = useState<Rig | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const hover = useStableHover();
 
   const handleRig = (r: Rig) => {
     setRig(r);
@@ -42,7 +44,7 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
   };
 
   usePlaybackDriver(rig, plan);
-  useHighlightSync(rig, plan);
+  useHighlightSync(rig, plan, palette.highlight, palette.danger);
 
   // Bütün sahne bileşenleri aynı parça listesiyle; liste değişirse (include_body) yeniden kurulur.
   const partsKey = parts.map((p) => p.id).join(",");
@@ -54,7 +56,7 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
       gl={{ antialias: true }}
       aria-label="HK417A1 3D modeli"
     >
-      <color attach="background" args={[color.stage]} />
+      <color attach="background" args={[palette.stage]} />
       <ambientLight intensity={0.25} />
       <directionalLight position={[1.5, 2, 2]} intensity={1.4} />
       <directionalLight position={[-2, 1, -1.5]} intensity={0.5} />
@@ -68,12 +70,20 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
         {modelFileAvailable ? (
           <ModelBoundary
             key={partsKey}
-            fallback={<WeaponRig scene={null} parts={parts} onRig={handleRig} />}
+            fallback={
+              <WeaponRig scene={null} parts={parts} tint={palette.placeholder} onRig={handleRig} />
+            }
           >
-            <GlbWeapon parts={parts} onRig={handleRig} />
+            <GlbWeapon parts={parts} tint={palette.placeholder} onRig={handleRig} />
           </ModelBoundary>
         ) : (
-          <WeaponRig key={partsKey} scene={null} parts={parts} onRig={handleRig} />
+          <WeaponRig
+            key={partsKey}
+            scene={null}
+            parts={parts}
+            tint={palette.placeholder}
+            onRig={handleRig}
+          />
         )}
       </Suspense>
 
@@ -81,15 +91,17 @@ export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: Sta
         <group
           onPointerMove={(e) => {
             e.stopPropagation();
-            setHovered(partOf(rig, e.object)?.id ?? null);
+            hover.point(partOf(rig, e.object)?.id ?? null);
           }}
-          onPointerOut={() => setHovered(null)}
+          onPointerLeave={() => hover.point(null)}
         >
           <primitive object={rig.root} />
         </group>
       )}
 
-      {rig && hovered && <HoverLabel rig={rig} id={hovered} name={partNames[hovered] ?? hovered} />}
+      {rig && hover.shown && (
+        <HoverLabel rig={rig} id={hover.shown} name={partNames[hover.shown] ?? hover.shown} />
+      )}
 
       {shadows && (
         <ContactShadows
@@ -141,27 +153,71 @@ function CameraFit() {
   return null;
 }
 
-function GlbWeapon({ parts, onRig }: { parts: PartOut[]; onRig: (rig: Rig) => void }) {
+function GlbWeapon({
+  parts,
+  tint,
+  onRig,
+}: {
+  parts: PartOut[];
+  tint: string;
+  onRig: (rig: Rig) => void;
+}) {
   const { scene } = useGLTF(MODEL_URL, DRACO_URL);
-  return <WeaponRig scene={scene} parts={parts} onRig={onRig} />;
+  return <WeaponRig scene={scene} parts={parts} tint={tint} onRig={onRig} />;
 }
 
 function WeaponRig({
   scene,
   parts,
+  tint,
   onRig,
 }: {
   scene: THREE.Object3D | null;
   parts: PartOut[];
+  tint: string;
   onRig: (rig: Rig) => void;
 }) {
   const built = useRef(false);
   useEffect(() => {
     if (built.current) return;
     built.current = true;
-    onRig(buildRig(scene, parts));
-  }, [scene, parts, onRig]);
+    onRig(buildRig(scene, parts, tint));
+  }, [scene, parts, tint, onRig]);
   return null;
+}
+
+/**
+ * Parça etiketi titremesin diye üzerine gelme kısa bir gecikmeyle uygulanır: fare aynı parçanın
+ * alt yüzeyleri arasında gezinirken ya da modelin üstünden hızla geçerken etiket yanıp sönmez.
+ */
+function useStableHover(): { shown: string | null; point: (id: string | null) => void } {
+  const [shown, setShown] = useState<string | null>(null);
+  const shownRef = useRef<string | null>(null);
+  const pending = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const point = (id: string | null) => {
+    if (id === pending.current) return;
+    pending.current = id;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (id === shownRef.current) return; // aynı parçaya geri dönüldü: etiket zaten açık
+    timer.current = setTimeout(
+      () => {
+        shownRef.current = id;
+        setShown(id);
+      },
+      id === null ? motion.hoverOutMs : motion.hoverInMs,
+    );
+  };
+  return { shown, point };
 }
 
 /** GLB yüklenemezse uygulama çökmez; kutularla devam eder. */
@@ -209,16 +265,16 @@ function usePlaybackDriver(rig: Rig | null, plan: Plan | null): void {
     if (!rig) return;
     if (!plan || plan.steps.length === 0) {
       applyFactors(rig, new Map());
-      usePlaybackStore.getState().report(-1, [], false);
+      usePlaybackStore.getState().report(-1, [], false, false);
       return;
     }
     const proxy = { t: 0 };
     const render = () => {
       applyFactors(rig, partFactors(plan, proxy.t));
       const finished = proxy.t >= plan.duration - 1e-6;
-      usePlaybackStore
-        .getState()
-        .report(stepAt(plan, proxy.t), activePenalties(plan, proxy.t), finished);
+      const index = stepAt(plan, proxy.t);
+      const midStep = proxy.t - (plan.steps[index]?.penaltyStart ?? 0) > MID_STEP_S;
+      usePlaybackStore.getState().report(index, activePenalties(plan, proxy.t), finished, midStep);
     };
     const tween = gsap.to(proxy, {
       t: plan.duration,
@@ -258,12 +314,21 @@ function usePlaybackDriver(rig: Rig | null, plan: Plan | null): void {
     if (!tween || !plan || !seek) return;
     const step = plan.steps[seek.index];
     if (!step) return;
-    tween.seek(step.penaltyStart, false);
+    // Adım sınırına tam oturmak için küçük bir pay: yuvarlama önceki adıma düşürmesin.
+    tween.seek(step.penaltyStart + SEEK_EPSILON, false);
   }, [seek, plan]);
 }
 
+/** Adımın başından bu kadar (sn) sonrası "adımın ortası" sayılır: ← önce adımın başına döner. */
+const MID_STEP_S = 0.15;
+
 /** Aktif adımın parçası kehribar; kuralı çiğneyen adımda yarı saydam kırmızı "hayalet". */
-function useHighlightSync(rig: Rig | null, plan: Plan | null): void {
+function useHighlightSync(
+  rig: Rig | null,
+  plan: Plan | null,
+  highlight: string,
+  danger: string,
+): void {
   const stepIndex = usePlaybackStore((s) => s.stepIndex);
   const finished = usePlaybackStore((s) => s.finished);
   const highlights = useMemo(() => {
@@ -274,8 +339,8 @@ function useHighlightSync(rig: Rig | null, plan: Plan | null): void {
   }, [plan, stepIndex, finished]);
 
   useEffect(() => {
-    if (rig) applyHighlights(rig, highlights);
-  }, [rig, highlights]);
+    if (rig) applyHighlights(rig, highlights, { highlight, danger });
+  }, [rig, highlights, highlight, danger]);
 }
 
 useGLTF.setDecoderPath(DRACO_URL);

@@ -9,6 +9,7 @@ import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore } from "../store/runStore";
 import { Button, Icon, Segmented } from "../ui/controls";
 import { seconds } from "../ui/format";
+import { usePalette } from "../ui/usePalette";
 import { useReducedMotion } from "../ui/useReducedMotion";
 
 const PHASE_TEXT = { disassembly: "Sökme", assembly: "Takma" } as const;
@@ -23,19 +24,19 @@ export function Timeline({
   algorithms: AlgorithmInfo[];
 }) {
   const presentation = useAppStore((s) => s.presentation);
+  const palette = usePalette();
   const order = useRunStore((s) => s.order);
   const labels = useRunStore((s) => s.labels);
   const { selectedLabel, playing, speed, stepIndex, finished } = usePlaybackStore();
-  const { select, togglePlaying, setPlaying, setSpeed, seekTo } = usePlaybackStore.getState();
+  const { select, togglePlaying, setSpeed, seekTo } = usePlaybackStore.getState();
 
   const playable = order.filter((l) => labels[l]?.result);
   const steps = plan?.steps ?? [];
   const current = steps[stepIndex];
   const violations = steps.filter((s) => s.violated).length;
-  const go = (index: number) => {
-    setPlaying(false);
-    seekTo(Math.min(Math.max(index, 0), steps.length - 1));
-  };
+  const midStep = usePlaybackStore((s) => s.midStep);
+  const go = (index: number) => seekTo(Math.min(Math.max(index, 0), steps.length - 1));
+  const step = (delta: -1 | 1) => usePlaybackStore.getState().step(delta, steps.length);
 
   if (!plan) {
     return (
@@ -59,7 +60,9 @@ export function Timeline({
           >
             {playable.map((l) => {
               const run = labels[l];
-              const name = run ? labelStyle(run.algorithm, run.params, algorithms).name : l;
+              const name = run
+                ? labelStyle(run.algorithm, run.params, algorithms, palette).name
+                : l;
               const cost = run?.result?.best_cost;
               return (
                 <option key={l} value={l}>
@@ -76,8 +79,8 @@ export function Timeline({
             kind="plain"
             ariaLabel="Önceki adım (←)"
             title="Önceki adım (←)"
-            onClick={() => go(stepIndex - 1)}
-            disabled={stepIndex <= 0}
+            onClick={() => step(-1)}
+            disabled={stepIndex <= 0 && !midStep && !finished}
           >
             <Icon name="prev" />
           </Button>
@@ -95,7 +98,7 @@ export function Timeline({
             kind="plain"
             ariaLabel="Sonraki adım (→)"
             title="Sonraki adım (→)"
-            onClick={() => go(stepIndex + 1)}
+            onClick={() => step(1)}
             disabled={stepIndex >= steps.length - 1}
           >
             <Icon name="next" />

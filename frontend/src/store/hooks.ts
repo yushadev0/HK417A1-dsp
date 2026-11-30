@@ -82,9 +82,7 @@ export function useShortcuts(stepCount: number): void {
         case "step": {
           if (stepCount === 0) return;
           event.preventDefault();
-          const next = Math.min(Math.max(playback.stepIndex + action.delta, 0), stepCount - 1);
-          playback.setPlaying(false);
-          playback.seekTo(next);
+          playback.step(action.delta, stepCount);
           break;
         }
         case "speed":
@@ -95,8 +93,17 @@ export function useShortcuts(stepCount: number): void {
           break;
       }
     };
+    // Fareyle bir düğmeye tıklandıktan sonra odak orada kalır; boşluk hem kısayolu hem düğmeyi
+    // tetiklemesin (ikisi birbirini iptal ediyordu). Düğmenin yerel etkinleştirmesi keyup'tadır.
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === " " && stepCount > 0 && shortcutFor(event)) event.preventDefault();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+    };
   }, [stepCount]);
 }
 

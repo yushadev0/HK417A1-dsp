@@ -4,7 +4,7 @@
  */
 import { useId, useState, type ReactNode } from "react";
 
-import { paramValue } from "./format";
+import { paramValue, parseNumberInput } from "./format";
 
 type ButtonKind = "primary" | "secondary" | "plain";
 
@@ -74,10 +74,10 @@ export function Switch({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent" : "bg-separator"}`}
+        className={`relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent" : "bg-switch-off"}`}
       >
         <span
-          className={`absolute top-1 left-1 h-4 w-4 rounded-full bg-primary transition-transform duration-200 ${checked ? "translate-x-4" : ""}`}
+          className={`absolute top-1 left-1 h-4 w-4 rounded-full bg-knob transition-transform duration-200 ${checked ? "translate-x-4" : ""}`}
         />
       </button>
     </div>
@@ -154,10 +154,16 @@ export function Slider({
           <span className="text-body text-primary">{label}</span>
           {technical && <span className="ml-2 text-caption text-tertiary">{technical}</span>}
         </label>
-        <output htmlFor={id} className="tabular text-body text-secondary">
-          {paramValue(value, kind)}
-          {unit ? ` ${unit}` : ""}
-        </output>
+        <EditableValue
+          value={value}
+          kind={kind}
+          min={min}
+          max={max}
+          unit={unit}
+          label={label}
+          disabled={disabled}
+          onChange={onChange}
+        />
       </div>
       <input
         id={id}
@@ -174,6 +180,78 @@ export function Slider({
         className="h-6 w-full"
       />
     </div>
+  );
+}
+
+/**
+ * Kaydırıcının değeri: çift tıklayınca (veya odaktayken Enter) elle girilebilir.
+ * Enter/odaktan çıkış kaydeder, Escape vazgeçer; sınır dışı değer en yakın sınıra çekilir.
+ */
+function EditableValue({
+  value,
+  kind,
+  min,
+  max,
+  unit,
+  label,
+  disabled,
+  onChange,
+}: {
+  value: number;
+  kind: "int" | "float";
+  min: number;
+  max: number;
+  unit?: string;
+  label: string;
+  disabled?: boolean;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = `${paramValue(value, kind)}${unit ? ` ${unit}` : ""}`;
+
+  const commit = () => {
+    if (draft === null) return;
+    const parsed = parseNumberInput(draft, kind, min, max);
+    if (parsed !== null) onChange(parsed);
+    setDraft(null);
+  };
+
+  if (draft !== null) {
+    return (
+      <input
+        autoFocus
+        type="text"
+        inputMode="decimal"
+        aria-label={`${label} (${paramValue(min, kind)}–${paramValue(max, kind)})`}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit();
+          if (e.key === "Escape") setDraft(null);
+        }}
+        className="tabular h-7 w-20 rounded-control bg-bg px-2 text-right text-body text-primary outline-2 outline-accent"
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onDoubleClick={() => setDraft(paramValue(value, kind))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          setDraft(paramValue(value, kind));
+        }
+      }}
+      title="Elle girmek için çift tıklayın"
+      aria-label={`${label}: ${shown}. Elle girmek için Enter`}
+      className="tabular -mr-1 h-7 cursor-text rounded-control px-1 text-body text-secondary hover:bg-raised hover:text-primary"
+    >
+      {shown}
+    </button>
   );
 }
 

@@ -11,6 +11,7 @@ import {
   type RunConfig,
 } from "../lib/runs";
 import { useConfigStore } from "../store/configStore";
+import { usePalette } from "../ui/usePalette";
 import { useRunStore } from "../store/runStore";
 import {
   Button,
@@ -36,6 +37,7 @@ export function ParamsPanel({
   algorithms: AlgorithmInfo[];
   model: ModelOut;
 }) {
+  const palette = usePalette();
   const config = useConfigStore((s) => s.config);
   const update = useConfigStore((s) => s.update);
   const setEnabled = useConfigStore((s) => s.setEnabled);
@@ -92,6 +94,7 @@ export function ParamsPanel({
             preset.algorithm,
             "fixed" in preset ? preset.fixed : { elite_count: config.eliteCount },
             algorithms,
+            palette,
           );
           const available = isPresetAvailable(preset.label, config.constraints);
           return (

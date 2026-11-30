@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { AlgorithmInfo, StepCost } from "../api/types";
-import { seconds, percent, count } from "../ui/format";
+import { count, parseNumberInput, percent, seconds } from "../ui/format";
+import { palettes } from "../ui/tokens";
 import { layeredLayout } from "./graphLayout";
 import {
   activePenalties,
   buildPlan,
+  navigateTarget,
+  SEEK_EPSILON,
   partFactors,
   removalOffset,
   removedBefore,
@@ -74,6 +77,21 @@ describe("format", () => {
   });
 });
 
+describe("parseNumberInput", () => {
+  it("Türkçe ve noktalı yazım, sınırlar, tam sayı", () => {
+    expect(parseNumberInput("0,25", "float", 0, 1)).toBe(0.25);
+    expect(parseNumberInput("0.25", "float", 0, 1)).toBe(0.25);
+    expect(parseNumberInput(" 60 ", "int", 4, 1000)).toBe(60);
+    expect(parseNumberInput("1.000", "int", 4, 5000)).toBe(1000);
+    expect(parseNumberInput("12,6", "int", 0, 50)).toBe(13);
+    expect(parseNumberInput("7 sn", "int", 0, 50)).toBe(7);
+    expect(parseNumberInput("9999", "int", 4, 1000)).toBe(1000);
+    expect(parseNumberInput("-3", "float", 0, 1)).toBe(0);
+    expect(parseNumberInput("abc", "int", 0, 10)).toBeNull();
+    expect(parseNumberInput("", "int", 0, 10)).toBeNull();
+  });
+});
+
 describe("playback", () => {
   const breakdown = [
     step({ part: "a", base_time: 4 }),
@@ -118,6 +136,24 @@ describe("playback", () => {
     expect(partFactors(assemblyOnly, 0).get("c")).toBe(1);
   });
 
+  it("adım sınırı: yuvarlanmış zaman önceki adıma düşmez", () => {
+    expect(stepAt(plan, 2 - 1e-9)).toBe(1);
+    expect(stepAt(plan, 2 + SEEK_EPSILON)).toBe(1);
+    expect(stepAt(plan, 1.9)).toBe(0);
+  });
+
+  it("←/→ hedefi: adımın ortasında geri önce adımın başına", () => {
+    const at = { midStep: false, finished: false };
+    expect(navigateTarget(-1, 1, 3, at)).toBe(0);
+    expect(navigateTarget(0, 1, 3, at)).toBe(1);
+    expect(navigateTarget(2, 1, 3, at)).toBe(2);
+    expect(navigateTarget(1, -1, 3, at)).toBe(0);
+    expect(navigateTarget(0, -1, 3, at)).toBe(0);
+    expect(navigateTarget(1, -1, 3, { midStep: true, finished: false })).toBe(1);
+    expect(navigateTarget(2, -1, 3, { midStep: false, finished: true })).toBe(2);
+    expect(navigateTarget(0, 1, 0, at)).toBe(-1);
+  });
+
   it("sökülmüş parçalar ve öteleme", () => {
     expect([...removedBefore(plan, 2)].sort()).toEqual(["a", "b"]);
     expect([...removedBefore(plan, 3)]).toEqual(["a"]);
@@ -159,12 +195,12 @@ describe("runs", () => {
   it("beklenen iterasyon, görünen ad ve en iyi etiket", () => {
     expect(expectedIterations("ga", { generations: 200 }, undefined)).toBe(200);
     expect(expectedIterations("greedy", {}, undefined)).toBe(1);
-    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS)).toMatchObject({
+    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS, palettes.light)).toMatchObject({
       name: "GA · elitizmsiz",
       dashed: true,
     });
-    expect(labelStyle("ga", { elite_count: 3 }, ALGORITHMS).dashed).toBe(false);
-    expect(labelStyle("aco", {}, ALGORITHMS).name).toBe("Karınca kolonisi");
+    expect(labelStyle("ga", { elite_count: 3 }, ALGORITHMS, palettes.dark).dashed).toBe(false);
+    expect(labelStyle("aco", {}, ALGORITHMS, palettes.light).name).toBe("Karınca kolonisi");
     const result = (cost: number) => ({
       best_sequence: [],
       best_cost: cost,

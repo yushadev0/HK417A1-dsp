@@ -86,18 +86,38 @@ export function buildPlan(breakdown: StepCost[], scale: number): Plan {
   return { steps, duration: t };
 }
 
+/** Adıma atlarken adım başlangıcına eklenen pay (sn); kayan nokta yuvarlamasına karşı. */
+export const SEEK_EPSILON = 1e-4;
+
 /** Zaman → o anda yürüyen adımın indeksi (bittiyse son adım, boşsa -1). */
 export function stepAt(plan: Plan, time: number): number {
   const { steps } = plan;
   if (steps.length === 0) return -1;
+  const t = time + SEEK_EPSILON / 2;
   let lo = 0;
   let hi = steps.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if ((steps[mid]?.penaltyStart ?? 0) <= time) lo = mid;
+    if ((steps[mid]?.penaltyStart ?? 0) <= t) lo = mid;
     else hi = mid - 1;
   }
   return lo;
+}
+
+/**
+ * ←/→ ile gidilecek adım. Geri: adımın ortasındaysa (veya sıra bittiyse) önce o adımın başına,
+ * değilse bir öncekine. İleri: bir sonrakinin başına.
+ */
+export function navigateTarget(
+  current: number,
+  delta: -1 | 1,
+  count: number,
+  state: { midStep: boolean; finished: boolean },
+): number {
+  if (count === 0) return -1;
+  if (current < 0) return 0;
+  const target = delta < 0 && (state.midStep || state.finished) ? current : current + delta;
+  return Math.min(Math.max(target, 0), count - 1);
 }
 
 /** Ceza beklemesindeyse o adımın ceza etiketleri, değilse boş. */

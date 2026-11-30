@@ -7,7 +7,6 @@ import * as THREE from "three";
 import type { PartOut } from "../api/types";
 import { removalOffset } from "../lib/playback";
 import { checkModelNodes, type ModelCheck } from "../lib/validate";
-import { color } from "../ui/tokens";
 
 export interface RigPart {
   id: string;
@@ -74,9 +73,9 @@ function ownMaterials(meshes: THREE.Mesh[]): THREE.MeshStandardMaterial[] {
   return result;
 }
 
-function placeholderBox(id: string, size: number): THREE.Mesh {
+function placeholderBox(id: string, size: number, tint: string): THREE.Mesh {
   const material = new THREE.MeshStandardMaterial({
-    color: color.textTertiary,
+    color: tint,
     roughness: 0.6,
     metalness: 0.1,
   });
@@ -88,7 +87,11 @@ function placeholderBox(id: string, size: number): THREE.Mesh {
 /**
  * GLB sahnesinden (veya null ise yalnızca kutulardan) rig kurar. Eksikler konsola yazılır.
  */
-export function buildRig(scene: THREE.Object3D | null, parts: PartOut[]): Rig {
+export function buildRig(
+  scene: THREE.Object3D | null,
+  parts: PartOut[],
+  placeholderTint: string,
+): Rig {
   const root = new THREE.Group();
   const ids = parts.map((p) => p.id);
   const names: string[] = [];
@@ -107,7 +110,7 @@ export function buildRig(scene: THREE.Object3D | null, parts: PartOut[]): Rig {
   const rigParts = new Map<string, RigPart>();
   const missing = parts.filter((p) => check.missing.includes(p.id));
   missing.forEach((part, i) => {
-    const box = placeholderBox(part.id, part.body ? 0.08 : 0.035);
+    const box = placeholderBox(part.id, part.body ? 0.08 : 0.035, placeholderTint);
     // Kutular modelin üstünde bir sıra halinde dizilir.
     const spacing = 0.07;
     box.position.set((i - (missing.length - 1) / 2) * spacing, scene ? 0.18 : 0, 0);
@@ -133,9 +136,13 @@ export function buildRig(scene: THREE.Object3D | null, parts: PartOut[]): Rig {
 export type Highlight = "active" | "ghost";
 
 /** Aktif parça vurgusu (kehribar) ve ihlal hayaleti (yarı saydam, kırmızı). */
-export function applyHighlights(rig: Rig, highlights: Map<string, Highlight>): void {
-  const accent = new THREE.Color(color.accent);
-  const danger = new THREE.Color(color.danger);
+export function applyHighlights(
+  rig: Rig,
+  highlights: Map<string, Highlight>,
+  colors: { highlight: string; danger: string },
+): void {
+  const accent = new THREE.Color(colors.highlight);
+  const danger = new THREE.Color(colors.danger);
   for (const part of rig.parts.values()) {
     const mode = highlights.get(part.id);
     for (const m of part.materials) {
