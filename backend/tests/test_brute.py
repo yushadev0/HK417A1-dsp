@@ -107,4 +107,4 @@ def test_rejects_bad_params(model, params):
 
 
 def test_registered():
-    assert ALGORITHMS["brute"] is run
+    assert ALGORITHMS["brute"].run is run

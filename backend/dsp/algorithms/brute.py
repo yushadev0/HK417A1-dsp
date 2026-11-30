@@ -11,25 +11,45 @@ from collections.abc import Iterator
 
 from dsp.algorithms.base import (
     AlgorithmError,
+    AlgorithmSpec,
     Params,
+    ParamSpec,
     Progress,
-    check_known_params,
-    int_param,
+    make_rng,
+    resolve_params,
 )
 from dsp.core.cost import evaluate
 from dsp.core.problem import Problem
 
 NAME = "brute"
-DEFAULT_MAX_SEQUENCES = 1_000_000
-DEFAULT_REPORT_EVERY = 5_000
+
+PARAMS = (
+    ParamSpec(
+        "max_sequences",
+        "En fazla sıra",
+        "int",
+        1_000_000,
+        minimum=1,
+        maximum=50_000_000,
+        advanced=True,
+        description="Geçerli sıra sayısı bunu aşarsa çalışma reddedilir.",
+    ),
+    ParamSpec(
+        "report_every",
+        "Raporlama aralığı",
+        "int",
+        5_000,
+        minimum=1,
+        advanced=True,
+        description="Kaç sırada bir ilerleme bildirilir (iyileşmeler her zaman bildirilir).",
+    ),
+)
 
 
 def run(problem: Problem, params: Params, seed: int) -> Iterator[Progress]:
-    """Kesin optimumu arar. `seed` kullanılmaz (deterministik), arayüz için alınır."""
-    del seed
-    check_known_params(params, {"max_sequences", "report_every"}, NAME)
-    max_sequences = int_param(params, "max_sequences", DEFAULT_MAX_SEQUENCES, minimum=1)
-    report_every = int_param(params, "report_every", DEFAULT_REPORT_EVERY, minimum=1)
+    """Kesin optimumu arar. Deterministiktir; `seed` yalnızca doğrulanır."""
+    make_rng(seed)
+    p = resolve_params(params, PARAMS, NAME)
 
     if problem.constraints == "none":
         n = len(problem.part_ids)
@@ -39,12 +59,12 @@ def run(problem: Problem, params: Params, seed: int) -> Iterator[Progress]:
         )
 
     total = problem.graph.count_topological_orders()
-    if total > max_sequences:
+    if total > p["max_sequences"]:
         raise AlgorithmError(
             f"Brute-force reddedildi: {_thousands(total)} geçerli sıra var, eşik "
-            f"{_thousands(max_sequences)}. GA veya ACO kullanın."
+            f"{_thousands(p['max_sequences'])}. GA veya ACO kullanın."
         )
-    return _search(problem, report_every)
+    return _search(problem, p["report_every"])
 
 
 def _search(problem: Problem, report_every: int) -> Iterator[Progress]:
@@ -63,10 +83,10 @@ def _search(problem: Problem, report_every: int) -> Iterator[Progress]:
             best_cost, best_order, best_violations = result.total, order, result.violations
         if improved or iteration % report_every == 0:
             last_reported = iteration
-            yield Progress(iteration, best_order, best_cost, best_violations)
+            yield Progress(iteration, best_order, best_cost, best_violations, best_cost)
 
     if last_reported != iteration:
-        yield Progress(iteration, best_order, best_cost, best_violations)
+        yield Progress(iteration, best_order, best_cost, best_violations, best_cost)
 
 
 def _thousands(n: int) -> str:
@@ -78,3 +98,12 @@ def _human(n: int) -> str:
         if n >= size:
             return f"{n / size:.1f}".replace(".", ",") + f" {word}"
     return _thousands(n)
+
+
+SPEC = AlgorithmSpec(
+    name=NAME,
+    label="Brute-force",
+    description="Tüm geçerli sıraları dener; kesin optimum. Diğerleri buna göre ölçülür.",
+    params=PARAMS,
+    run=run,
+)

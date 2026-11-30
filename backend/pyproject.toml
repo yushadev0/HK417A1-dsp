@@ -5,6 +5,7 @@ description = "MPT-76 sökme/takma sırası optimizasyonu (headless backend)"
 requires-python = ">=3.11"
 dependencies = [
     "networkx>=3.2",
+    "numpy>=1.26",
     "pyyaml>=6.0",
 ]
 

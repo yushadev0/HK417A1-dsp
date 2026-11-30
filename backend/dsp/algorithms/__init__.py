@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dsp.algorithms import brute
-from dsp.algorithms.base import Algorithm, AlgorithmError, Progress
+from dsp.algorithms import aco, brute, ga, greedy
+from dsp.algorithms.base import AlgorithmError, AlgorithmSpec, ParamSpec, Progress
 
-ALGORITHMS: dict[str, Algorithm] = {
-    brute.NAME: brute.run,
+ALGORITHMS: dict[str, AlgorithmSpec] = {
+    spec.name: spec for spec in (brute.SPEC, greedy.SPEC, ga.SPEC, aco.SPEC)
 }
 
-__all__ = ["ALGORITHMS", "Algorithm", "AlgorithmError", "Progress"]
+__all__ = ["ALGORITHMS", "AlgorithmError", "AlgorithmSpec", "ParamSpec", "Progress"]
