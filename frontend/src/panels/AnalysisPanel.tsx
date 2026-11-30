@@ -21,8 +21,7 @@ import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore, type LabelRun } from "../store/runStore";
 import { count, percent, seconds } from "../ui/format";
 import { Icon, Segmented, SectionTitle } from "../ui/controls";
-import type { Palette } from "../ui/tokens";
-import { usePalette } from "../ui/usePalette";
+import { palette, type Palette } from "../ui/tokens";
 
 const REFERENCE_ONLY = new Set(["brute", "greedy"]);
 
@@ -84,7 +83,6 @@ function ConvergenceChart({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
-  const palette = usePalette();
   const [metric, setMetric] = useState<CurveMetric>("best_cost");
   const optimum = optimumOf(labels);
   const greedy =
@@ -255,7 +253,6 @@ function ComparisonTable({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
-  const palette = usePalette();
   const selected = usePlaybackStore((s) => s.selectedLabel);
   const select = usePlaybackStore((s) => s.select);
   const optimum = optimumOf(labels);
@@ -394,7 +391,6 @@ function PrecedenceGraph({
   plan: Plan | null;
   partNames: Record<string, string>;
 }) {
-  const palette = usePalette();
   const includeBody = useRunStore((s) => s.settings?.include_body ?? false);
   const stepIndex = usePlaybackStore((s) => s.stepIndex);
   const finished = usePlaybackStore((s) => s.finished);

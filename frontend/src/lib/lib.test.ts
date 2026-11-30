@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AlgorithmInfo, StepCost } from "../api/types";
 import { count, parseNumberInput, percent, seconds } from "../ui/format";
-import { palettes } from "../ui/tokens";
+import { palette } from "../ui/tokens";
 import { layeredLayout } from "./graphLayout";
 import {
   activePenalties,
@@ -195,12 +195,12 @@ describe("runs", () => {
   it("beklenen iterasyon, görünen ad ve en iyi etiket", () => {
     expect(expectedIterations("ga", { generations: 200 }, undefined)).toBe(200);
     expect(expectedIterations("greedy", {}, undefined)).toBe(1);
-    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS, palettes.light)).toMatchObject({
+    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS, palette)).toMatchObject({
       name: "GA · elitizmsiz",
       dashed: true,
     });
-    expect(labelStyle("ga", { elite_count: 3 }, ALGORITHMS, palettes.dark).dashed).toBe(false);
-    expect(labelStyle("aco", {}, ALGORITHMS, palettes.light).name).toBe("Karınca kolonisi");
+    expect(labelStyle("ga", { elite_count: 3 }, ALGORITHMS, palette).dashed).toBe(false);
+    expect(labelStyle("aco", {}, ALGORITHMS, palette).name).toBe("Karınca kolonisi");
     const result = (cost: number) => ({
       best_sequence: [],
       best_cost: cost,

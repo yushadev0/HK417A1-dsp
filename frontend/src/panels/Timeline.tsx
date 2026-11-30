@@ -9,7 +9,7 @@ import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore } from "../store/runStore";
 import { Button, Icon, Segmented } from "../ui/controls";
 import { seconds } from "../ui/format";
-import { usePalette } from "../ui/usePalette";
+import { palette } from "../ui/tokens";
 import { useReducedMotion } from "../ui/useReducedMotion";
 
 const PHASE_TEXT = { disassembly: "Sökme", assembly: "Takma" } as const;
@@ -24,7 +24,6 @@ export function Timeline({
   algorithms: AlgorithmInfo[];
 }) {
   const presentation = useAppStore((s) => s.presentation);
-  const palette = usePalette();
   const order = useRunStore((s) => s.order);
   const labels = useRunStore((s) => s.labels);
   const { selectedLabel, playing, speed, stepIndex, finished } = usePlaybackStore();

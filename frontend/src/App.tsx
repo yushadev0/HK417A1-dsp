@@ -32,7 +32,6 @@ export function App() {
   const algorithms = useAlgorithms(source.data);
   const modelFile = useModelFile();
   const presentation = useAppStore((s) => s.presentation);
-  const theme = useAppStore((s) => s.theme);
   const initConfig = useConfigStore((s) => s.init);
   const plan = usePlan();
   const partNames = usePartNames(model.data);
@@ -44,7 +43,7 @@ export function App() {
   useShortcuts(plan?.steps.length ?? 0);
   usePresentationFullscreen();
 
-  useEffect(() => applyTokens(theme, presentation), [theme, presentation]);
+  useEffect(() => applyTokens(presentation), [presentation]);
   useEffect(() => {
     if (algorithms.data) initConfig(algorithms.data);
   }, [algorithms.data, initConfig]);

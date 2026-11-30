@@ -1,16 +1,14 @@
 /**
  * Tasarım token'ları — renk, yazı ölçeği ve süreler için TEK kaynak.
  * Bileşenler hex değeri yazmaz; CSS'te Tailwind sınıfları (index.css'teki @theme), JS'te
- * (3D sahne, grafikler) `usePalette()` ile o anki temanın paleti kullanılır.
+ * (3D sahne, grafikler) doğrudan `palette` kullanılır.
  *
- * Varsayılan tema AÇIK: model siyah olduğu için koyu zeminde kayboluyordu.
+ * Tema açık: model siyah olduğu için koyu zeminde kayboluyordu.
  *
- * Kontrast (WCAG, metin) — açık: primary 17,8:1 · secondary 8,0:1 · tertiary 6,4:1 (surface);
+ * Kontrast (WCAG, metin): primary 17,8:1 · secondary 8,0:1 · tertiary 6,4:1 (surface);
  * en düşük tertiary/stage 4,8:1; vurgu metni 5,6:1; vurgu üstü beyaz 5,6:1.
- * Koyu: primary 15,2:1 · secondary 8,0:1 · tertiary 5,6:1; en düşük tertiary/raised 5,0:1.
  */
 
-export type ThemeName = "light" | "dark";
 export type AlgorithmColorKey = "brute" | "greedy" | "ga" | "aco";
 
 export interface Palette {
@@ -39,46 +37,24 @@ export interface Palette {
   algorithms: Record<AlgorithmColorKey, string>;
 }
 
-export const palettes: Record<ThemeName, Palette> = {
-  light: {
-    bg: "#EEF0F3",
-    surface: "#FFFFFF",
-    raised: "#F2F4F6",
-    separator: "#D5DAE0",
-    textPrimary: "#16181B",
-    textSecondary: "#4B5159",
-    textTertiary: "#5A6068",
-    accent: "#9A5800",
-    onAccent: "#FFFFFF",
-    danger: "#C62828",
-    stage: "#DDE1E6",
-    highlight: "#F2A21B",
-    placeholder: "#8A9099",
-    knob: "#FFFFFF",
-    switchOff: "#AEB4BC",
-    algorithms: { brute: "#4E545D", greedy: "#7346D1", ga: "#1F68C9", aco: "#0B7D55" },
-  },
-  dark: {
-    bg: "#0E0F11",
-    surface: "#16181B",
-    raised: "#1F2226",
-    separator: "#2C3036",
-    textPrimary: "#ECEDEE",
-    textSecondary: "#A9AEB6",
-    textTertiary: "#8B9099",
-    accent: "#F2B13C",
-    onAccent: "#16130B",
-    danger: "#FF6B6B",
-    stage: "#121417",
-    highlight: "#F2B13C",
-    placeholder: "#8B9099",
-    knob: "#ECEDEE",
-    switchOff: "#3A3F46",
-    algorithms: { brute: "#C5C9D0", greedy: "#B48CFF", ga: "#5AA9FF", aco: "#3FD39B" },
-  },
+export const palette: Palette = {
+  bg: "#EEF0F3",
+  surface: "#FFFFFF",
+  raised: "#F2F4F6",
+  separator: "#D5DAE0",
+  textPrimary: "#16181B",
+  textSecondary: "#4B5159",
+  textTertiary: "#5A6068",
+  accent: "#9A5800",
+  onAccent: "#FFFFFF",
+  danger: "#C62828",
+  stage: "#DDE1E6",
+  highlight: "#F2A21B",
+  placeholder: "#8A9099",
+  knob: "#FFFFFF",
+  switchOff: "#AEB4BC",
+  algorithms: { brute: "#4E545D", greedy: "#7346D1", ga: "#1F68C9", aco: "#0B7D55" },
 };
-
-export const DEFAULT_THEME: ThemeName = "light";
 
 /** Yazı ölçeği (px). Sunum modunda bir kademe büyür; en küçük metin 17 px olur. */
 export const typeScale = {
@@ -101,9 +77,8 @@ export const motion = {
 } as const;
 
 /** Token'ları CSS değişkenlerine yazar (Tailwind @theme bunları kullanır). */
-export function applyTokens(theme: ThemeName, presentation: boolean): void {
+export function applyTokens(presentation: boolean): void {
   const root = document.documentElement;
-  const palette = palettes[theme];
   for (const [name, value] of Object.entries(palette)) {
     if (typeof value === "string") root.style.setProperty(`--t-${kebab(name)}`, value);
   }
@@ -112,7 +87,6 @@ export function applyTokens(theme: ThemeName, presentation: boolean): void {
     root.style.setProperty(`--fs-${name}`, `${px}px`);
   }
   root.style.setProperty("--ui-ms", `${motion.uiMs}ms`);
-  root.style.colorScheme = theme;
 }
 
 function kebab(name: string): string {

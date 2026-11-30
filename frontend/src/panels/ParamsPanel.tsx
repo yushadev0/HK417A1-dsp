@@ -11,7 +11,7 @@ import {
   type RunConfig,
 } from "../lib/runs";
 import { useConfigStore } from "../store/configStore";
-import { usePalette } from "../ui/usePalette";
+import { palette } from "../ui/tokens";
 import { useRunStore } from "../store/runStore";
 import {
   Button,
@@ -37,7 +37,6 @@ export function ParamsPanel({
   algorithms: AlgorithmInfo[];
   model: ModelOut;
 }) {
-  const palette = usePalette();
   const config = useConfigStore((s) => s.config);
   const update = useConfigStore((s) => s.update);
   const setEnabled = useConfigStore((s) => s.setEnabled);

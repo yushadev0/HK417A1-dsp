@@ -20,8 +20,7 @@ import type { PartOut } from "../api/types";
 import { activePenalties, partFactors, SEEK_EPSILON, stepAt, type Plan } from "../lib/playback";
 import { useAppStore } from "../store/appStore";
 import { usePlaybackStore } from "../store/playbackStore";
-import { motion } from "../ui/tokens";
-import { usePalette } from "../ui/usePalette";
+import { motion, palette } from "../ui/tokens";
 import { applyFactors, applyHighlights, buildRig, partOf, type Highlight, type Rig } from "./rig";
 
 interface StageProps {
@@ -34,7 +33,6 @@ interface StageProps {
 
 export function Stage({ parts, partNames, plan, modelFileAvailable, onRig }: StageProps) {
   const shadows = useAppStore((s) => s.shadows);
-  const palette = usePalette();
   const [rig, setRig] = useState<Rig | null>(null);
   const hover = useStableHover();
 

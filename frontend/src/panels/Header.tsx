@@ -47,8 +47,6 @@ export function Header({
   const togglePresentation = useAppStore((s) => s.togglePresentation);
   const shadows = useAppStore((s) => s.shadows);
   const setShadows = useAppStore((s) => s.setShadows);
-  const theme = useAppStore((s) => s.theme);
-  const setTheme = useAppStore((s) => s.setTheme);
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 px-4">
@@ -77,15 +75,6 @@ export function Header({
         {!presentation && (
           <div className="w-32">
             <Switch label="Gölgeler" checked={shadows} onChange={setShadows} />
-          </div>
-        )}
-        {!presentation && (
-          <div className="w-36">
-            <Switch
-              label="Koyu tema"
-              checked={theme === "dark"}
-              onChange={(dark) => setTheme(dark ? "dark" : "light")}
-            />
           </div>
         )}
         <Button
