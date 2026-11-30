@@ -5,8 +5,9 @@
 - `elite_count > 0` (elitizmli): her nesilde en iyi `elite_count` birey değişmeden aktarılır.
 
 Kısıtlı modda başlangıç popülasyonu, çaprazlama (PPX) ve mutasyon (öncelik penceresinde
-insert) yalnızca geçerli sıra üretir. Kısıtsız modda standart permütasyon operatörleri
-(OX, swap/insert) kullanılır ve ihlaller maliyete `violation_penalty` ile yansır.
+tek parça insert veya blok taşıma, eşit olasılıkla) yalnızca geçerli sıra üretir. Kısıtsız
+modda standart permütasyon operatörleri (OX, swap/insert) kullanılır ve ihlaller maliyete
+`violation_penalty` ile yansır.
 """
 
 from __future__ import annotations
@@ -152,7 +153,11 @@ def _operators(
         graph = problem.graph
 
         def mutate_valid(order: Order, rng: np.random.Generator) -> Order:
-            return ops.precedence_preserving_insert(order, graph, rng)
+            if len(order) < 2:
+                return order
+            if rng.random() < 0.5:
+                return ops.precedence_preserving_insert(order, graph, rng)
+            return ops.precedence_preserving_block_move(order, graph, rng)
 
         return ops.precedence_preserving_crossover, mutate_valid
 

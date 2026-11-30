@@ -76,6 +76,26 @@ def precedence_preserving_insert(
     return tuple(rest)
 
 
+def precedence_preserving_block_move(
+    order: Order, graph: PrecedenceGraph, rng: np.random.Generator
+) -> Order:
+    """Rastgele bir ardışık blok çıkarılır ve bir bütün olarak öncelik penceresi içinde başka bir
+    yere taşınır: bloğun dışarıdaki tüm öncüllerinden sonra, dışarıdaki tüm ardıllarından önce.
+    Bir dalı tek hamlede öne/arkaya almayı sağlar. Geçerli girdiden geçerli çıktı üretir.
+    """
+    n = len(order)
+    start, end = sorted(int(x) for x in rng.choice(n + 1, size=2, replace=False))
+    block = order[start:end]
+    inside = set(block)
+    rest = list(order[:start] + order[end:])
+    preds = {p for g in block for p in graph.predecessors(g)} - inside
+    succs = {s for g in block for s in graph.successors(g)} - inside
+    lo = max((i + 1 for i, g in enumerate(rest) if g in preds), default=0)
+    hi = min((i for i, g in enumerate(rest) if g in succs), default=len(rest))
+    at = int(rng.integers(lo, hi + 1))
+    return (*rest[:at], *block, *rest[at:])
+
+
 # --- standart permütasyon operatörleri (kısıtsız mod) ------------------------------------
 
 

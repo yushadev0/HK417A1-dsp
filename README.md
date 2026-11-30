@@ -80,8 +80,10 @@ toplam süre = Σ temel süre + Σ alet cezası + Σ yön cezası + Σ dal geçi
 
 - **Alet cezası:** elde tutulan alet değişirse (`yok` aleti gerektiren adımlar eldeki aleti değiştirmez).
 - **Yön cezası:** silahın tutuş yönü (yan / ters / dik) bir önceki adımdan farklıysa.
-- **Dal cezası:** ardışık iki adım farklı dallardaysa (A alt gövde, B kapama, C gaz). Dalı
-  olmayan ortak parçalara (`sarjor`, `arka_pim`, `on_pim`) geçiş cezasızdır.
+- **Dal cezası:** bir dal parçası, en son çalışılan daldan (A alt gövde, B kapama, C gaz)
+  farklı bir daldaysa. Ortak parçalar (`sarjor`, `arka_pim`, `on_pim`) cezasızdır ve dalı
+  değiştirmez; ama araya ortak parça girmesi dal değişimini gizlemez (A → `on_pim` → C
+  cezalıdır). Ceza bilerek yüksek tutuldu (10 sn): sahada dal değiştirmek hata riskidir.
 - **İhlal:** bir adım, önce çıkması gereken bir parça çıkmadan yapılmışsa (yalnızca kısıtsız deney modunda oluşur).
 - Sökme ve takma fazları temiz başlar; fazlar arası geçişte ceza yoktur.
 
@@ -99,7 +101,7 @@ yerel `numpy.random.Generator` ile; aynı seed her zaman aynı sonucu verir.
 | --- | --- | --- | --- |
 | `brute` | tüm topolojik sıralar, kesin optimum | reddeder | `max_sequences` 1.000.000 |
 | `greedy` | her adımda en ucuz yapılabilir işlem | kalan tüm parçalar aday | `start` = otomatik |
-| `ga` | PPX çaprazlama + öncelik penceresinde insert mutasyonu | OX + swap/insert | popülasyon 60, nesil 200, `elite_count` 3, çaprazlama 0,9, mutasyon 0,2, turnuva 3 |
+| `ga` | PPX çaprazlama + öncelik penceresinde insert veya blok taşıma mutasyonu | OX + swap/insert | popülasyon 60, nesil 200, `elite_count` 3, çaprazlama 0,9, mutasyon 0,2, turnuva 3 |
 | `aco` | adaylar yalnızca yapılabilir parçalar | kalan tüm parçalar aday | karınca 30, iterasyon 150, α 1, β 2, ρ 0,1 |
 
 - **GA elitizmli/elitizmsiz** aynı koddur; fark yalnızca `elite_count` (0 = elitizmsiz). Aynı
@@ -113,8 +115,11 @@ Seed 42 ile `compare` çıktısı (kısıtlı mod, sökme + takma):
 
 | Algoritma | En iyi | Fark |
 | --- | --- | --- |
-| brute | 144,0 sn | %0,0 |
-| greedy | 150,0 sn | %4,2 |
-| ga_elitizmsiz | 144,0 sn | %0,0 |
-| ga_elitizmli | 144,0 sn | %0,0 |
-| aco | 144,0 sn | %0,0 |
+| brute | 181,0 sn | %0,0 |
+| greedy | 187,0 sn | %3,3 |
+| ga_elitizmsiz | 181,0 sn | %0,0 |
+| ga_elitizmli | 181,0 sn | %0,0 |
+| aco | 181,0 sn | %0,0 |
+
+15 farklı seed'de elitizmli GA ve ACO her seferinde optimumu bulur; elitizmsiz GA 12'sinde
+bulur, kalanlarda %3,3 farkla kalır.

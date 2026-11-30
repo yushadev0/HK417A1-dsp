@@ -53,6 +53,27 @@ def test_precedence_insert_preserves_precedence_and_moves(graph):
     assert changed > TRIALS // 4
 
 
+def test_block_move_preserves_precedence_and_moves_blocks(graph):
+    rng = np.random.default_rng(6)
+    changed = 0
+    for _ in range(TRIALS):
+        order = ops.random_valid_order(graph, rng)
+        moved = ops.precedence_preserving_block_move(order, graph, rng)
+        assert graph.is_valid(moved)
+        changed += moved != order
+    assert changed > TRIALS // 4
+
+
+def test_block_move_can_move_a_whole_branch():
+    """B dalının tamamı (b1, b2), C'nin önüne tek hamlede taşınabilmeli."""
+    g = PrecedenceGraph(["r", "b1", "b2", "c"], [("r", "b1"), ("b1", "b2"), ("r", "c")])
+    order = ("r", "c", "b1", "b2")
+    rng = np.random.default_rng(0)
+    results = {ops.precedence_preserving_block_move(order, g, rng) for _ in range(300)}
+    assert ("r", "b1", "b2", "c") in results
+    assert all(g.is_valid(r) for r in results)
+
+
 @pytest.mark.parametrize(
     "operator",
     [
