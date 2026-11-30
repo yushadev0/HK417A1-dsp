@@ -5,6 +5,8 @@
     uv run python -m dsp.cli info
     uv run python -m dsp.cli run --algo brute
     uv run python -m dsp.cli run --algo brute --mode disassembly --out ../sonuc.json
+    uv run python -m dsp.cli run --algo ga --label ga_elitizmsiz --param elite_count=0
+    uv run python -m dsp.cli compare --seed 42
 """
 
 from __future__ import annotations
@@ -25,6 +27,16 @@ from dsp.core.problem import CONSTRAINTS, MODES, Problem
 
 RESULT_FORMAT = "mpt76-dsp/result@1"
 
+# Karşılaştırmada koşturulan dizilim: (etiket, algoritma, parametreler). GA'nın iki sürümü
+# aynı seed ve aynı popülasyon/nesil sayısıyla çalışır; fark yalnızca elite_count.
+COMPARE_LINEUP: tuple[tuple[str, str, dict[str, Any]], ...] = (
+    ("brute", "brute", {}),
+    ("greedy", "greedy", {}),
+    ("ga_elitizmsiz", "ga", {"elite_count": 0}),
+    ("ga_elitizmli", "ga", {"elite_count": 3}),
+    ("aco", "aco", {}),
+)
+
 _PHASE_LABEL = {"disassembly": "Sökme", "assembly": "Takma"}
 
 
@@ -34,6 +46,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "info":
             return _info(args)
+        if args.command == "compare":
+            return _compare(args)
         return _run(args)
     except (AlgorithmError, ModelError, ValueError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
@@ -50,11 +64,7 @@ def _parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="Bir algoritmayı çalıştırır")
     run.add_argument("--algo", required=True, choices=sorted(ALGORITHMS), help="Algoritma")
     run.add_argument("--label", help="Sonuç etiketi (varsayılan: algoritma adı)")
-    run.add_argument("--seed", type=int, default=42, help="Rastgelelik tohumu (varsayılan 42)")
-    run.add_argument("--mode", choices=MODES, default="disassembly+assembly")
-    run.add_argument("--constraints", choices=CONSTRAINTS, default="precedence")
-    run.add_argument("--violation-penalty", type=float, default=0.0)
-    run.add_argument("--include-body", action="store_true")
+    _add_problem_args(run)
     run.add_argument(
         "--param",
         action="append",
@@ -62,10 +72,33 @@ def _parser() -> argparse.ArgumentParser:
         metavar="AD=DEĞER",
         help="Algoritma parametresi (tekrarlanabilir), ör. --param max_sequences=200000",
     )
-    run.add_argument("--model", type=Path, default=DEFAULT_MODEL_PATH, help="YAML model yolu")
     run.add_argument("--out", type=Path, help="Sonucu bu JSON dosyasına yaz")
     run.add_argument("--quiet", action="store_true", help="Yalnızca özet yaz")
+
+    compare = sub.add_parser(
+        "compare", help="Tüm algoritmaları aynı seed ile koşturup optimuma göre karşılaştırır"
+    )
+    _add_problem_args(compare)
     return parser
+
+
+def _add_problem_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--seed", type=int, default=42, help="Rastgelelik tohumu (varsayılan 42)")
+    p.add_argument("--mode", choices=MODES, default="disassembly+assembly")
+    p.add_argument("--constraints", choices=CONSTRAINTS, default="precedence")
+    p.add_argument("--violation-penalty", type=float, default=0.0)
+    p.add_argument("--include-body", action="store_true")
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL_PATH, help="YAML model yolu")
+
+
+def _build_problem(args: argparse.Namespace) -> Problem:
+    return Problem.build(
+        load_model(args.model),
+        mode=args.mode,
+        constraints=args.constraints,
+        violation_penalty=args.violation_penalty,
+        include_body=args.include_body,
+    )
 
 
 def _info(args: argparse.Namespace) -> int:
@@ -82,19 +115,12 @@ def _info(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    model = load_model(args.model)
-    problem = Problem.build(
-        model,
-        mode=args.mode,
-        constraints=args.constraints,
-        violation_penalty=args.violation_penalty,
-        include_body=args.include_body,
-    )
+    problem = _build_problem(args)
     params = dict(_parse_param(p) for p in args.param)
     label = args.label or args.algo
 
     started = time.perf_counter()
-    history: list[Progress] = list(ALGORITHMS[args.algo](problem, params, args.seed))
+    history: list[Progress] = list(ALGORITHMS[args.algo].run(problem, params, args.seed))
     elapsed = time.perf_counter() - started
     if not history:
         raise AlgorithmError("Algoritma hiç sonuç üretmedi")
@@ -148,10 +174,53 @@ def _result_payload(
         "elapsed_s": round(elapsed, 4),
         "breakdown": [{**asdict(step), "total": step.total} for step in result.steps],
         "history": [
-            {"iteration": p.iteration, "best_cost": p.best_cost, "violations": p.violations}
+            {
+                "iteration": p.iteration,
+                "best_cost": p.best_cost,
+                "violations": p.violations,
+                "current_cost": p.current_cost,
+            }
             for p in history
         ],
     }
+
+
+def _compare(args: argparse.Namespace) -> int:
+    problem = _build_problem(args)
+    rows: list[tuple[str, Progress | None, float, str]] = []
+    for label, algo, params in COMPARE_LINEUP:
+        started = time.perf_counter()
+        try:
+            final = list(ALGORITHMS[algo].run(problem, params, args.seed))[-1]
+        except AlgorithmError as exc:
+            rows.append((label, None, 0.0, str(exc)))
+            continue
+        rows.append((label, final, time.perf_counter() - started, ""))
+
+    optimum = next((r[1].best_cost for r in rows if r[0] == "brute" and r[1] is not None), None)
+    print(
+        f"Seed {args.seed}, mod {problem.mode}, kısıt {problem.constraints}"
+        + (
+            f", ihlal cezası {_seconds(problem.violation_penalty)}"
+            if problem.constraints == "none"
+            else ""
+        )
+    )
+    print(f"{'Algoritma':<15} {'En iyi':>10} {'İhlal':>6} {'Fark':>8} {'Süre':>9}")
+    for label, final, elapsed, note in rows:
+        if final is None:
+            print(f"{label:<15} {'—':>10} {'—':>6} {'—':>8} {'—':>9}  ({note})")
+            continue
+        gap = "—" if optimum is None else _percent(final.best_cost / optimum - 1)
+        print(
+            f"{label:<15} {_seconds(final.best_cost):>10} {final.violations:>6} {gap:>8} "
+            f"{_seconds(elapsed, 2):>9}"
+        )
+    return 0
+
+
+def _percent(ratio: float) -> str:
+    return "%" + f"{ratio * 100:.1f}".replace(".", ",")
 
 
 def _print_breakdown(problem: Problem, result: CostResult) -> None:

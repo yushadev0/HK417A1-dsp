@@ -41,3 +41,28 @@ def test_run_refusal_exits_with_error(capsys):
 def test_bad_param_format(capsys):
     assert main(["run", "--algo", "brute", "--param", "max_sequences"]) == 2
     assert "AD=DEĞER" in capsys.readouterr().err
+
+
+def test_compare_lists_all_algorithms_with_gap(capsys):
+    assert main(["compare", "--seed", "42"]) == 0
+    out = capsys.readouterr().out
+    for label in ("brute", "greedy", "ga_elitizmsiz", "ga_elitizmli", "aco"):
+        assert label in out
+    assert "%0,0" in out  # brute'un kendisiyle farkı
+
+
+def test_compare_unconstrained_reports_brute_refusal(capsys):
+    args = ["compare", "--constraints", "none", "--violation-penalty", "50"]
+    assert main(args) == 0
+    assert "kısıtsız modda çalışmaz" in capsys.readouterr().out
+
+
+def test_run_ga_with_label(tmp_path):
+    out_file = tmp_path / "ga.json"
+    args = ["run", "--algo", "ga", "--label", "ga_elitizmsiz", "--param", "elite_count=0"]
+    assert main([*args, "--param", "generations=20", "--out", str(out_file), "--quiet"]) == 0
+    data = json.loads(out_file.read_text(encoding="utf-8"))
+    assert data["label"] == "ga_elitizmsiz"
+    assert data["params"] == {"elite_count": 0, "generations": 20}
+    assert len(data["history"]) == 21  # 0. nesil + 20 nesil
+    assert {"current_cost", "best_cost"} <= set(data["history"][0])

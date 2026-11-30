@@ -14,7 +14,7 @@ Proje yönergesi: [`docs/PROJE_YONERGESI.md`](docs/PROJE_YONERGESI.md)
 | Aşama | İçerik | Durum |
 | --- | --- | --- |
 | 1. Veri ve çekirdek | `mpt76.yaml`, graf, maliyet fonksiyonu, brute-force, CLI | ✅ |
-| 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | — |
+| 2. Algoritmalar | açgözlü, GA (elitizmli/elitizmsiz), ACO | ✅ |
 | 3. API | REST, WebSocket akışı, OpenAPI'den TS tipleri | — |
 | 4. 3D model | GLB, node adları = YAML kimlikleri | — |
 | 5. Frontend | sahne, paneller, zaman çizelgesi, yakınsama grafiği | — |
@@ -33,6 +33,8 @@ uv run ruff check . && uv run ruff format .
 uv run python -m dsp.cli info              # parçalar ve geçerli sıra sayısı
 uv run python -m dsp.cli run --algo brute  # kesin optimum, adım adım döküm
 uv run python -m dsp.cli run --algo brute --mode disassembly --out ../sonuc.json
+uv run python -m dsp.cli run --algo ga --label ga_elitizmsiz --param elite_count=0
+uv run python -m dsp.cli compare --seed 42 # tüm algoritmalar, optimuma göre fark (%)
 ```
 
 Kök dizinden `make test`, `make lint` ve `make dev` de kullanılabilir. Makefile kabuktan
@@ -56,6 +58,9 @@ backend/
   dsp/core/problem.py    model + mod + kısıt ayarları (Problem)
   dsp/core/cost.py       tek maliyet fonksiyonu: evaluate(problem, sequence)
   dsp/algorithms/        ortak arayüz: run(problem, params, seed) -> Iterator[Progress]
+    base.py              Progress, parametre şeması (ParamSpec), seed'li rastgelelik
+    operators.py         öncelik korumalı ve standart permütasyon operatörleri
+    brute.py greedy.py ga.py aco.py
   dsp/cli.py             komut satırı
 frontend/                React + R3F arayüzü (5. aşama)
 ```
@@ -83,3 +88,33 @@ toplam süre = Σ temel süre + Σ alet cezası + Σ yön cezası + Σ dal geçi
 Mevcut modelde **138.600** geçerli sıra var; brute-force hepsini birkaç saniyede dener.
 Kısıtsız modda (13! ≈ 6,2 milyar sıra) veya geçerli sıra sayısı eşiği aştığında açık bir
 mesajla reddeder.
+
+## Algoritmalar
+
+Hepsi aynı arayüzü uygular ve her iterasyonda o ana kadarki en iyi sırayı (`best_cost`) ile
+o iterasyonun en iyisini (`current_cost`) bildirir. Rastgelelik yalnızca `seed`'den türetilen
+yerel `numpy.random.Generator` ile; aynı seed her zaman aynı sonucu verir.
+
+| Algoritma | Kısıtlı mod | Kısıtsız mod | Varsayılan parametreler |
+| --- | --- | --- | --- |
+| `brute` | tüm topolojik sıralar, kesin optimum | reddeder | `max_sequences` 1.000.000 |
+| `greedy` | her adımda en ucuz yapılabilir işlem | kalan tüm parçalar aday | `start` = otomatik |
+| `ga` | PPX çaprazlama + öncelik penceresinde insert mutasyonu | OX + swap/insert | popülasyon 60, nesil 200, `elite_count` 3, çaprazlama 0,9, mutasyon 0,2, turnuva 3 |
+| `aco` | adaylar yalnızca yapılabilir parçalar | kalan tüm parçalar aday | karınca 30, iterasyon 150, α 1, β 2, ρ 0,1 |
+
+- **GA elitizmli/elitizmsiz** aynı koddur; fark yalnızca `elite_count` (0 = elitizmsiz). Aynı
+  seed ile ikisi aynı başlangıç popülasyonundan başlar.
+- Kısıtlı modda GA ve ACO geçersiz sıra **hiç üretmez**; testler, değerlendirilen her sırayı
+  denetler.
+- Açgözlü ve ACO bir adımın maliyetini `evaluate(..., partial=True)` ile ölçer (yarım sökme
+  sırası); algoritmalar kendi maliyet hesabını yazmaz.
+
+Seed 42 ile `compare` çıktısı (kısıtlı mod, sökme + takma):
+
+| Algoritma | En iyi | Fark |
+| --- | --- | --- |
+| brute | 144,0 sn | %0,0 |
+| greedy | 150,0 sn | %4,2 |
+| ga_elitizmsiz | 144,0 sn | %0,0 |
+| ga_elitizmli | 144,0 sn | %0,0 |
+| aco | 144,0 sn | %0,0 |
