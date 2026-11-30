@@ -30,6 +30,7 @@ from dsp.core.model import DEFAULT_MODEL_PATH, ModelError, load_model
 from dsp.core.problem import CONSTRAINTS, MODES, Problem
 
 RESULT_FORMAT = "mpt76-dsp/result@1"
+BUDGETS = ("sunum", "varsayilan")
 SCENARIO_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "scenarios"
 _SCENARIO_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
@@ -91,6 +92,7 @@ def _parser() -> argparse.ArgumentParser:
         "compare", help="Tüm algoritmaları aynı seed ile koşturup optimuma göre karşılaştırır"
     )
     _add_problem_args(compare)
+    _add_budget_arg(compare)
 
     watch = sub.add_parser("watch", help="API'de çalışan bir işin akışını canlı izler")
     watch.add_argument("run_id", help="POST /runs yanıtındaki run_id")
@@ -111,6 +113,7 @@ def _parser() -> argparse.ArgumentParser:
     scenario.add_argument("--title", required=True, help="Arayüzde görünen başlık")
     scenario.add_argument("--description", default="")
     _add_problem_args(scenario)
+    _add_budget_arg(scenario)
     scenario.add_argument("--out-dir", type=Path, default=SCENARIO_DIR)
     return parser
 
@@ -122,6 +125,24 @@ def _add_problem_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--violation-penalty", type=float, default=0.0)
     p.add_argument("--include-body", action="store_true")
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL_PATH, help="YAML model yolu")
+
+
+def _add_budget_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--budget",
+        choices=BUDGETS,
+        default="sunum",
+        help="sunum: parametre şemasındaki küçük sunum değerleri; varsayilan: tam bütçe",
+    )
+
+
+def lineup_params(algo: str, params: dict[str, Any], budget: str) -> dict[str, Any]:
+    """Karşılaştırma dizilimindeki bir koşunun parametreleri (bütçeye göre)."""
+    if budget != "sunum":
+        return dict(params)
+    spec = ALGORITHMS[algo]
+    small = {p.name: p.presentation for p in spec.params if p.presentation is not None}
+    return {**small, **params}
 
 
 def _build_problem(args: argparse.Namespace) -> Problem:
@@ -204,6 +225,7 @@ def _result_payload(
         "best_cost": result.total,
         "violations": result.violations,
         "iterations": final.iteration,
+        "evaluations": final.evaluations,
         "elapsed_s": round(elapsed, 4),
         "breakdown": [{**asdict(step), "total": step.total} for step in result.steps],
         "history": [
@@ -212,6 +234,7 @@ def _result_payload(
                 "best_cost": p.best_cost,
                 "violations": p.violations,
                 "current_cost": p.current_cost,
+                "evaluations": p.evaluations,
             }
             for p in history
         ],
@@ -224,7 +247,8 @@ def _compare(args: argparse.Namespace) -> int:
     for label, algo, params in COMPARE_LINEUP:
         started = time.perf_counter()
         try:
-            final = list(ALGORITHMS[algo].run(problem, params, args.seed))[-1]
+            run_params = lineup_params(algo, params, args.budget)
+            final = list(ALGORITHMS[algo].run(problem, run_params, args.seed))[-1]
         except AlgorithmError as exc:
             rows.append((label, None, 0.0, str(exc)))
             continue
@@ -232,22 +256,22 @@ def _compare(args: argparse.Namespace) -> int:
 
     optimum = next((r[1].best_cost for r in rows if r[0] == "brute" and r[1] is not None), None)
     print(
-        f"Seed {args.seed}, mod {problem.mode}, kısıt {problem.constraints}"
+        f"Seed {args.seed}, bütçe {args.budget}, mod {problem.mode}, kısıt {problem.constraints}"
         + (
             f", ihlal cezası {_seconds(problem.violation_penalty)}"
             if problem.constraints == "none"
             else ""
         )
     )
-    print(f"{'Algoritma':<15} {'En iyi':>10} {'İhlal':>6} {'Fark':>8} {'Süre':>9}")
+    print(f"{'Algoritma':<15} {'En iyi':>10} {'İhlal':>6} {'Fark':>8} {'Denenen':>9} {'Süre':>9}")
     for label, final, elapsed, note in rows:
         if final is None:
-            print(f"{label:<15} {'—':>10} {'—':>6} {'—':>8} {'—':>9}  ({note})")
+            print(f"{label:<15} {'—':>10} {'—':>6} {'—':>8} {'—':>9} {'—':>9}  ({note})")
             continue
         gap = "—" if optimum is None else _percent(final.best_cost / optimum - 1)
         print(
             f"{label:<15} {_seconds(final.best_cost):>10} {final.violations:>6} {gap:>8} "
-            f"{_seconds(elapsed, 2):>9}"
+            f"{_thousands(final.evaluations):>9} {_seconds(elapsed, 2):>9}"
         )
     return 0
 
@@ -275,6 +299,7 @@ def _watch(args: argparse.Namespace) -> int:
                     print(
                         f"[{message['label']}] BİTTİ: {_seconds(result['best_cost'])}, ihlal "
                         f"{result['violations']}, {_thousands(result['iterations'])} iterasyon, "
+                        f"{_thousands(result['evaluations'])} sıra denendi, "
                         f"{_seconds(result['elapsed_s'], 2)} hesaplama"
                     )
                 else:
@@ -312,7 +337,7 @@ def _scenario(args: argparse.Namespace) -> int:
     if not _SCENARIO_ID.match(args.id):
         raise ValueError("Senaryo kimliği küçük harf, rakam, '-' ve '_' içermeli")
     lineup = [
-        AlgorithmRun(name=algo, label=label, params=params)
+        AlgorithmRun(name=algo, label=label, params=lineup_params(algo, params, args.budget))
         for label, algo, params in COMPARE_LINEUP
         if not (algo == "brute" and args.constraints == "none")
     ]

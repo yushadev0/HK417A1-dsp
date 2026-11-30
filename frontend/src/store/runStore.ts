@@ -27,6 +27,8 @@ export interface LabelRun {
   bestSequence: string[] | null;
   bestCost: number | null;
   violations: number | null;
+  /** Denenen farklı tam sıra sayısı. */
+  evaluations: number;
   elapsed: number;
   result: AlgorithmResult | null;
   error: string | null;
@@ -111,6 +113,7 @@ export const useRunStore = create<RunStoreState>((set) => ({
             bestSequence: null,
             bestCost: null,
             violations: null,
+            evaluations: 0,
             elapsed: 0,
             result: null,
             error: null,
@@ -138,11 +141,13 @@ export const useRunStore = create<RunStoreState>((set) => ({
               best_cost: message.best_cost,
               current_cost: message.current_cost,
               violations: message.violations,
+              evaluations: message.evaluations,
             },
           ],
           bestSequence: message.best_sequence,
           bestCost: message.best_cost,
           violations: message.violations,
+          evaluations: message.evaluations,
           elapsed: message.elapsed_s,
         };
       } else if (message.type === "done") {
@@ -155,6 +160,7 @@ export const useRunStore = create<RunStoreState>((set) => ({
           bestSequence: r.best_sequence,
           bestCost: r.best_cost,
           violations: r.violations,
+          evaluations: r.evaluations,
           elapsed: r.elapsed_s,
           result: r,
         };
@@ -195,6 +201,7 @@ export const useRunStore = create<RunStoreState>((set) => ({
             bestSequence: null,
             bestCost: null,
             violations: null,
+            evaluations: 0,
             elapsed: 0,
             result: l.result ?? null,
             error: l.error ?? null,
@@ -220,6 +227,7 @@ export const useRunStore = create<RunStoreState>((set) => ({
               points: history.slice(0, shown),
               bestCost: last?.best_cost ?? null,
               violations: last?.violations ?? null,
+              evaluations: last?.evaluations ?? 0,
               bestSequence: done ? (l.result?.best_sequence ?? null) : l.bestSequence,
               elapsed: (l.result?.elapsed_s ?? 0) * f,
               status: done ? ("done" as LabelStatus) : l.status,

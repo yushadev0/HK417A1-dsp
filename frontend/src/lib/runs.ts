@@ -4,6 +4,7 @@
  */
 import type {
   AlgorithmInfo,
+  ParamSchema,
   Constraints,
   LabelState,
   Mode,
@@ -28,7 +29,14 @@ export const RUN_PRESETS = [
 
 export type PresetLabel = (typeof RUN_PRESETS)[number]["label"];
 
+/**
+ * Hesaplama bütçesi. "sunum": parametre şemasındaki küçük sunum değerleri (eğriler gerçekten
+ * iner, algoritmalar her zaman optimumu bulmaz); "varsayilan": tam bütçe.
+ */
+export type Budget = "sunum" | "varsayilan";
+
 export interface RunConfig {
+  budget: Budget;
   enabled: Record<PresetLabel, boolean>;
   /** algoritma → parametre → değer (GA parametreleri iki GA koşusunda ortak). */
   params: Record<string, Record<string, ParamValue>>;
@@ -43,20 +51,59 @@ export interface RunConfig {
 
 export function defaultParams(
   algorithms: AlgorithmInfo[],
+  budget: Budget = "sunum",
 ): Record<string, Record<string, ParamValue>> {
   return Object.fromEntries(
     algorithms.map((a) => [
       a.name,
-      Object.fromEntries(a.params.map((p) => [p.name, p.default as ParamValue])),
+      Object.fromEntries(a.params.map((p) => [p.name, budgetValue(p, budget)])),
     ]),
   );
 }
 
-export function defaultConfig(algorithms: AlgorithmInfo[]): RunConfig {
-  const params = defaultParams(algorithms);
+function budgetValue(p: ParamSchema, budget: Budget): ParamValue {
+  const small = budget === "sunum" ? p.presentation : null;
+  return (small ?? p.default) as ParamValue;
+}
+
+/** Bütçe değişince yalnızca sunum değeri olan parametreler (popülasyon, nesil…) değişir. */
+export function applyBudget(
+  params: RunConfig["params"],
+  algorithms: AlgorithmInfo[],
+  budget: Budget,
+): RunConfig["params"] {
+  const next = { ...params };
+  for (const a of algorithms) {
+    const current = { ...(next[a.name] ?? {}) };
+    for (const p of a.params) {
+      if (p.presentation !== null && p.presentation !== undefined) {
+        current[p.name] = budgetValue(p, budget);
+      }
+    }
+    next[a.name] = current;
+  }
+  return next;
+}
+
+/** Bütçenin kısa açıklaması, şemadan: "GA 20 × 30 · ACO 5 × 10". */
+export function budgetSummary(algorithms: AlgorithmInfo[], budget: Budget): string {
+  return algorithms
+    .map((a) => {
+      const values = a.params
+        .filter((p) => p.presentation !== null && p.presentation !== undefined)
+        .map((p) => String(budgetValue(p, budget)));
+      return values.length > 0 ? `${a.name.toUpperCase()} ${values.join(" × ")}` : null;
+    })
+    .filter((x): x is string => x !== null)
+    .join(" · ");
+}
+
+export function defaultConfig(algorithms: AlgorithmInfo[], budget: Budget = "sunum"): RunConfig {
+  const params = defaultParams(algorithms, budget);
   const ga = params["ga"];
   const elite = ga?.["elite_count"];
   return {
+    budget,
     enabled: { brute: true, greedy: true, ga_elitizmsiz: true, ga_elitizmli: true, aco: true },
     params,
     eliteCount: typeof elite === "number" && elite > 0 ? elite : 3,

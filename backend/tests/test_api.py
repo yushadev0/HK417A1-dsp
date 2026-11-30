@@ -87,6 +87,7 @@ def test_algorithms_schema(client):
     assert set(data) == set(ALGORITHMS)
     ga_params = {p["name"]: p for p in data["ga"]["params"]}
     assert ga_params["elite_count"]["default"] == 3
+    assert ga_params["population"]["presentation"] == 20  # sunum bütçesi şemadan gelir
     assert (ga_params["elite_count"]["minimum"], ga_params["elite_count"]["maximum"]) == (0, 10)
     assert all(p["label"] for a in data.values() for p in a["params"])
 
@@ -115,6 +116,7 @@ def test_run_streams_progress_and_done_for_every_label(client):
         assert last is message
         result = message["result"]
         assert result["violations"] == 0
+        assert result["evaluations"] >= 1
         assert len(result["breakdown"]) == 26
         assert result["history"][-1]["best_cost"] == result["best_cost"]
     assert all("label" in m for m in messages if m["type"] == "progress")

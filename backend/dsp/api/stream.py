@@ -74,6 +74,7 @@ def _next_message(
                 iteration=p.iteration,
                 best_cost=p.best_cost,
                 current_cost=p.current_cost,
+                evaluations=p.evaluations,
                 violations=p.violations,
                 best_sequence=list(p.best_sequence),
                 elapsed_s=round(lv.elapsed_s, 6),

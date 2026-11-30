@@ -37,7 +37,7 @@ orientations: [yan, ters, dik]
 penalties:
   tool_change: 2.0         # alet bırakıp başka alet almak
   orientation_change: 3.0  # silahın tutuş yönünü değiştirmek
-  branch_switch: 10.0      # bir daldan (A/B/C) diğerine atlamak (araya ortak parça girse de)
+  branch_switch: 3.0       # bir daldan (A/B/C) diğerine atlamak (araya ortak parça girse de)
 
 parts:
   - id: sarjor

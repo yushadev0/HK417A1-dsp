@@ -132,6 +132,11 @@ export interface components {
       violations: number;
       /** Iterations */
       iterations: number;
+      /**
+       * Evaluations
+       * @description Maliyeti hesaplanan tam sıra sayısı
+       */
+      evaluations: number;
       /** Elapsed S */
       elapsed_s: number;
       /** Breakdown */
@@ -245,6 +250,11 @@ export interface components {
       current_cost: number;
       /** Violations */
       violations: number;
+      /**
+       * Evaluations
+       * @default 0
+       */
+      evaluations: number;
     };
     /** LabelState */
     LabelState: {
@@ -271,6 +281,11 @@ export interface components {
       violations?: number | null;
       /** Best Sequence */
       best_sequence?: string[] | null;
+      /**
+       * Evaluations
+       * @default 0
+       */
+      evaluations: number;
       /**
        * Elapsed S
        * @default 0
@@ -337,6 +352,11 @@ export interface components {
        * @default
        */
       description: string;
+      /**
+       * Presentation
+       * @description Sunum bütçesinde kullanılan değer (yoksa varsayılan)
+       */
+      presentation?: number | string | null;
     };
     /** PartOut */
     PartOut: {
@@ -588,6 +608,11 @@ export interface components {
       violations: number;
       /** Best Sequence */
       best_sequence: string[];
+      /**
+       * Evaluations
+       * @default 0
+       */
+      evaluations: number;
       /** Elapsed S */
       elapsed_s: number;
     };

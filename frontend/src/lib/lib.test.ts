@@ -14,7 +14,15 @@ import {
   removedBefore,
   stepAt,
 } from "./playback";
-import { bestLabel, buildRunRequest, defaultConfig, expectedIterations, labelStyle } from "./runs";
+import {
+  applyBudget,
+  bestLabel,
+  budgetSummary,
+  buildRunRequest,
+  defaultConfig,
+  expectedIterations,
+  labelStyle,
+} from "./runs";
 import { firstReach, toCurve, yDomain } from "./series";
 import { shortcutFor } from "./shortcuts";
 import { checkModelNodes } from "./validate";
@@ -46,6 +54,7 @@ const ALGORITHMS: AlgorithmInfo[] = [
         default: 60,
         advanced: false,
         description: "",
+        presentation: 20,
       },
       {
         name: "generations",
@@ -54,6 +63,7 @@ const ALGORITHMS: AlgorithmInfo[] = [
         default: 200,
         advanced: false,
         description: "",
+        presentation: 30,
       },
       {
         name: "elite_count",
@@ -180,6 +190,20 @@ describe("runs", () => {
     expect(request.include_body).toBe(false);
   });
 
+  it("bütçe: sunum küçük değerler, tam bütçe varsayılanlar; elle girilenler korunur", () => {
+    const small = defaultConfig(ALGORITHMS);
+    expect(small.budget).toBe("sunum");
+    expect(small.params["ga"]).toMatchObject({ population: 20, generations: 30, elite_count: 3 });
+    const full = applyBudget(
+      { ga: { ...small.params["ga"], elite_count: 5 } },
+      ALGORITHMS,
+      "varsayilan",
+    );
+    expect(full["ga"]).toMatchObject({ population: 60, generations: 200, elite_count: 5 });
+    expect(budgetSummary(ALGORITHMS, "sunum")).toBe("GA 20 × 30");
+    expect(budgetSummary(ALGORITHMS, "varsayilan")).toBe("GA 60 × 200");
+  });
+
   it("kısıtsız modda brute-force çıkar, deney ayarları geçer", () => {
     const config = {
       ...defaultConfig(ALGORITHMS),
@@ -206,6 +230,7 @@ describe("runs", () => {
       best_cost: cost,
       violations: 0,
       iterations: 1,
+      evaluations: 1,
       elapsed_s: 0,
       breakdown: [],
       history: [],
@@ -225,9 +250,9 @@ describe("series", () => {
   it("ilerleme ekseni ve hedefe ulaşma", () => {
     const curve = toCurve(
       [
-        { iteration: 0, best_cost: 200, current_cost: 200, violations: 0 },
-        { iteration: 50, best_cost: 181, current_cost: 185, violations: 0 },
-        { iteration: 200, best_cost: 181, current_cost: 181, violations: 0 },
+        { iteration: 0, best_cost: 200, current_cost: 200, violations: 0, evaluations: 0 },
+        { iteration: 50, best_cost: 181, current_cost: 185, violations: 0, evaluations: 0 },
+        { iteration: 200, best_cost: 181, current_cost: 181, violations: 0, evaluations: 0 },
       ],
       200,
       "best_cost",

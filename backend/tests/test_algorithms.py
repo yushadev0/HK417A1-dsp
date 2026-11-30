@@ -208,3 +208,32 @@ def test_greedy_start_part(model):
     constrained = Problem.build(model)
     first = list(ALGORITHMS["greedy"].run(constrained, {"start": "sarjor"}, seed=0))[-1]
     assert first.best_sequence[0] == "sarjor"
+
+
+# --- değerlendirme sayısı ve sunum bütçesi ---------------------------------------------
+
+
+def test_evaluation_counts(problem):
+    brute_final = list(ALGORITHMS["brute"].run(problem, {}, seed=0))[-1]
+    assert brute_final.evaluations == problem.graph.count_topological_orders()
+    assert list(ALGORITHMS["greedy"].run(problem, {}, seed=0))[-1].evaluations == 1
+
+    ga_params = {"population": 12, "generations": 10}
+    ga_history = list(ALGORITHMS["ga"].run(problem, ga_params, seed=3))
+    aco_params = {"ants": 6, "iterations": 8}
+    aco_history = list(ALGORITHMS["aco"].run(problem, aco_params, seed=3))
+    for history, upper in ((ga_history, 12 * 11), (aco_history, 6 * 8)):
+        counts = [p.evaluations for p in history]
+        assert counts == sorted(counts)  # hiç azalmaz
+        assert 0 < counts[-1] <= upper  # farklı sıralar: bütçeyi aşamaz
+
+
+def test_presentation_budget_is_smaller_and_valid():
+    for name in ("ga", "aco"):
+        spec = ALGORITHMS[name]
+        small = {p.name: p.presentation for p in spec.params if p.presentation is not None}
+        assert small, name
+        resolved = resolve_params(small, spec.params, name)  # aralık içinde olmalı
+        for p in spec.params:
+            if p.presentation is not None:
+                assert resolved[p.name] < p.default

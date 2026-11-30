@@ -68,7 +68,7 @@ def _construct(problem: Problem, start: str) -> Iterator[Progress]:
         order.append(best)
 
     result = evaluate(problem, order, breakdown=False)
-    yield Progress(1, tuple(order), result.total, result.violations, result.total)
+    yield Progress(1, tuple(order), result.total, result.violations, result.total, evaluations=1)
 
 
 SPEC = AlgorithmSpec(

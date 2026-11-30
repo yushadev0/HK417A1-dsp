@@ -234,6 +234,7 @@ class Run:
             best_cost=cost.total,
             violations=cost.violations,
             iterations=last.iteration,
+            evaluations=last.evaluations,
             elapsed_s=round(total_elapsed, 6),
             breakdown=step_costs(cost),
             history=[
@@ -242,6 +243,7 @@ class Run:
                     best_cost=p.best_cost,
                     current_cost=p.current_cost,
                     violations=p.violations,
+                    evaluations=p.evaluations,
                 )
                 for p in history
             ],
@@ -284,6 +286,7 @@ class Run:
                     current_cost=lr.last.current_cost if lr.last else None,
                     violations=lr.last.violations if lr.last else None,
                     best_sequence=list(lr.last.best_sequence) if lr.last else None,
+                    evaluations=lr.last.evaluations if lr.last else 0,
                     elapsed_s=round(lr.elapsed_s, 6),
                     result=lr.result,
                     error=lr.error,

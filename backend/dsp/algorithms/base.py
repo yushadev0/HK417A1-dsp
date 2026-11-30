@@ -39,6 +39,9 @@ class Progress:
     best_cost: float
     violations: int
     current_cost: float
+    #: O ana kadar denenen FARKLI tam sıra sayısı (aynı sıra iki kez sayılmaz).
+    #: Brute-force'un geçerli sıra sayısıyla doğrudan karşılaştırılabilir.
+    evaluations: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +57,8 @@ class ParamSpec:
     choices: tuple[str, ...] | None = None
     advanced: bool = False
     description: str = ""
+    #: "Sunum" bütçesinde kullanılacak değer (yoksa varsayılan). Bkz. README › Hesaplama bütçesi.
+    presentation: int | float | str | None = None
 
 
 class RunFn(Protocol):

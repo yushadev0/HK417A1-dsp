@@ -83,10 +83,10 @@ def _search(problem: Problem, report_every: int) -> Iterator[Progress]:
             best_cost, best_order, best_violations = result.total, order, result.violations
         if improved or iteration % report_every == 0:
             last_reported = iteration
-            yield Progress(iteration, best_order, best_cost, best_violations, best_cost)
+            yield Progress(iteration, best_order, best_cost, best_violations, best_cost, iteration)
 
     if last_reported != iteration:
-        yield Progress(iteration, best_order, best_cost, best_violations, best_cost)
+        yield Progress(iteration, best_order, best_cost, best_violations, best_cost, iteration)
 
 
 def _thousands(n: int) -> str:

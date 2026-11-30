@@ -63,6 +63,7 @@ def algorithms_out() -> list[AlgorithmInfo]:
                     choices=list(p.choices) if p.choices is not None else None,
                     advanced=p.advanced,
                     description=p.description,
+                    presentation=p.presentation,
                 )
                 for p in spec.params
             ],

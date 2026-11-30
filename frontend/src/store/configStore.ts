@@ -1,7 +1,13 @@
 import { create } from "zustand";
 
 import type { AlgorithmInfo, ParamValue } from "../api/types";
-import { defaultConfig, type PresetLabel, type RunConfig } from "../lib/runs";
+import {
+  applyBudget,
+  defaultConfig,
+  type Budget,
+  type PresetLabel,
+  type RunConfig,
+} from "../lib/runs";
 
 interface ConfigState {
   config: RunConfig | null;
@@ -11,12 +17,25 @@ interface ConfigState {
   update: (patch: Partial<RunConfig>) => void;
   setEnabled: (label: PresetLabel, value: boolean) => void;
   setParam: (algorithm: string, name: string, value: ParamValue) => void;
+  setBudget: (budget: Budget, algorithms: AlgorithmInfo[]) => void;
 }
 
 export const useConfigStore = create<ConfigState>((set) => ({
   config: null,
   init: (algorithms) => set((s) => (s.config ? s : { config: defaultConfig(algorithms) })),
-  reset: (algorithms) => set({ config: defaultConfig(algorithms) }),
+  reset: (algorithms) => set((s) => ({ config: defaultConfig(algorithms, s.config?.budget) })),
+  setBudget: (budget, algorithms) =>
+    set((s) =>
+      s.config
+        ? {
+            config: {
+              ...s.config,
+              budget,
+              params: applyBudget(s.config.params, algorithms, budget),
+            },
+          }
+        : s,
+    ),
   update: (patch) => set((s) => (s.config ? { config: { ...s.config, ...patch } } : s)),
   setEnabled: (label, value) =>
     set((s) =>

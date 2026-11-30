@@ -97,3 +97,20 @@ def test_scenario_writes_run_state_and_index(tmp_path):
 
 def test_scenario_rejects_bad_id(tmp_path):
     assert main(["scenario", "Kötü Ad", "--title", "x", "--out-dir", str(tmp_path)]) == 2
+
+
+def test_budget_lineup_params():
+    from dsp.cli import lineup_params
+
+    small = lineup_params("ga", {"elite_count": 0}, "sunum")
+    assert small["population"] < 60 and small["generations"] < 200
+    assert small["elite_count"] == 0  # dizilimdeki sabit değer korunur
+    assert lineup_params("ga", {"elite_count": 3}, "varsayilan") == {"elite_count": 3}
+    assert lineup_params("brute", {}, "sunum") == {}
+
+
+def test_compare_shows_evaluations(capsys):
+    assert main(["compare", "--budget", "sunum"]) == 0
+    out = capsys.readouterr().out
+    assert "Denenen" in out
+    assert "138.600" in out  # brute-force tüm geçerli sıraları dener

@@ -33,8 +33,10 @@ from dsp.core.problem import Problem
 NAME = "aco"
 
 PARAMS = (
-    ParamSpec("ants", "Karınca sayısı", "int", 30, minimum=1, maximum=500),
-    ParamSpec("iterations", "İterasyon sayısı", "int", 150, minimum=1, maximum=10_000),
+    ParamSpec("ants", "Karınca sayısı", "int", 30, minimum=1, maximum=500, presentation=5),
+    ParamSpec(
+        "iterations", "İterasyon sayısı", "int", 150, minimum=1, maximum=10_000, presentation=10
+    ),
     ParamSpec(
         "alpha",
         "Feromon ağırlığı (α)",
@@ -91,6 +93,7 @@ def _colony(problem: Problem, p: dict[str, Any], rng: np.random.Generator) -> It
     best: tuple[str, ...] = ()
     best_result: CostResult | None = None
     reference: float | None = None  # bırakılan feromonu ölçeklemek için ilk iterasyonun en iyisi
+    seen: set[tuple[str, ...]] = set()  # denenen farklı sıralar (GA ile aynı tanım)
 
     for iteration in range(1, p["iterations"] + 1):
         tau_alpha = tau**alpha
@@ -101,6 +104,7 @@ def _colony(problem: Problem, p: dict[str, Any], rng: np.random.Generator) -> It
                 problem, weights, tau_alpha, beta, index, start, constrained, step_cache, rng
             )
             tours.append((order, evaluate(problem, order, breakdown=False)))
+            seen.add(order)
 
         leader, leader_result = min(tours, key=lambda t: t[1].total)
         if best_result is None or leader_result.total < best_result.total:
@@ -126,6 +130,7 @@ def _colony(problem: Problem, p: dict[str, Any], rng: np.random.Generator) -> It
             best_cost=best_result.total,
             violations=best_result.violations,
             current_cost=leader_result.total,
+            evaluations=len(seen),
         )
 
 

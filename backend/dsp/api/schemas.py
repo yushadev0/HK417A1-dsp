@@ -83,6 +83,9 @@ class ParamSchema(_Model):
     choices: list[str] | None = None
     advanced: bool = False
     description: str = ""
+    presentation: ParamValue | None = Field(
+        default=None, description="Sunum bütçesinde kullanılan değer (yoksa varsayılan)"
+    )
 
 
 class AlgorithmInfo(_Model):
@@ -189,6 +192,7 @@ class HistoryPoint(_Model):
     best_cost: float
     current_cost: float
     violations: int
+    evaluations: int = 0
 
 
 class AlgorithmResult(_Model):
@@ -196,6 +200,7 @@ class AlgorithmResult(_Model):
     best_cost: float
     violations: int
     iterations: int
+    evaluations: int = Field(description="Maliyeti hesaplanan tam sıra sayısı")
     elapsed_s: float
     breakdown: list[StepCostOut]
     history: list[HistoryPoint]
@@ -211,6 +216,7 @@ class LabelState(_Model):
     current_cost: float | None = None
     violations: int | None = None
     best_sequence: list[str] | None = None
+    evaluations: int = 0
     elapsed_s: float = 0.0
     result: AlgorithmResult | None = None
     error: str | None = None
@@ -263,6 +269,7 @@ class ProgressMessage(_Model):
     current_cost: float
     violations: int
     best_sequence: list[str]
+    evaluations: int = 0
     elapsed_s: float
 
 

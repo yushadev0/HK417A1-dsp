@@ -33,8 +33,10 @@ from dsp.core.problem import Problem
 NAME = "ga"
 
 PARAMS = (
-    ParamSpec("population", "Popülasyon", "int", 60, minimum=4, maximum=1000),
-    ParamSpec("generations", "Nesil sayısı", "int", 200, minimum=1, maximum=10_000),
+    ParamSpec("population", "Popülasyon", "int", 60, minimum=4, maximum=1000, presentation=20),
+    ParamSpec(
+        "generations", "Nesil sayısı", "int", 200, minimum=1, maximum=10_000, presentation=30
+    ),
     ParamSpec(
         "elite_count",
         "Elit birey sayısı",
@@ -72,6 +74,7 @@ def run(problem: Problem, params: Params, seed: int) -> Iterator[Progress]:
 def _evolve(problem: Problem, p: dict[str, Any], rng: np.random.Generator) -> Iterator[Progress]:
     constrained = problem.constraints == "precedence"
     graph = problem.graph
+    # Aynı sıra tekrar değerlendirilmez; önbellek boyutu = değerlendirilen farklı sıra sayısı.
     cache: dict[Order, CostResult] = {}
 
     def cost_of(order: Order) -> CostResult:
@@ -108,6 +111,7 @@ def _evolve(problem: Problem, p: dict[str, Any], rng: np.random.Generator) -> It
             best_cost=best_result.total,
             violations=best_result.violations,
             current_cost=leader_result.total,
+            evaluations=len(cache),
         )
 
 
