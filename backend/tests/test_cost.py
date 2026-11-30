@@ -88,17 +88,24 @@ def test_each_penalty_component():
     )
 
 
-def test_shared_parts_have_no_branch_penalty():
+def test_branch_penalty_remembers_last_branch():
     parts = [
         {"id": "a", "branch": "A"},
+        {"id": "a2", "branch": "A"},
         {"id": "ortak", "branch": None},
         {"id": "b", "branch": "B"},
     ]
-    result = evaluate(toy_problem(parts, mode="disassembly"), ["a", "ortak", "b"])
-    assert result.total == pytest.approx(3.0)
-    # Doğrudan A→B geçişi cezalıdır.
-    result = evaluate(toy_problem(parts, mode="disassembly"), ["a", "b", "ortak"])
-    assert result.total == pytest.approx(3.0 + 1000.0)
+    p = toy_problem(parts, mode="disassembly")
+    # Ortak parçaya geçiş cezasız; aynı dala dönüş cezasız.
+    assert evaluate(p, ["a", "ortak", "a2", "b"]).total == pytest.approx(4.0 + 1000.0)
+    # Araya ortak parça girmesi A→B geçişini gizlemez.
+    via_shared = evaluate(p, ["a", "a2", "ortak", "b"])
+    assert via_shared.total == pytest.approx(4.0 + 1000.0)
+    assert [s.branch_penalty for s in via_shared.steps] == [0.0, 0.0, 0.0, 1000.0]
+    # Ortak parçayla başlamak dal geçişi sayılmaz.
+    assert evaluate(p, ["ortak", "a", "a2", "b"]).total == pytest.approx(4.0 + 1000.0)
+    # A → B → A iki geçiştir.
+    assert evaluate(p, ["a", "b", "a2", "ortak"]).total == pytest.approx(4.0 + 2000.0)
 
 
 def test_no_tool_step_keeps_held_tool():

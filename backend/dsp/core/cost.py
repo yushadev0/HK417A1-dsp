@@ -7,8 +7,9 @@ Kurallar:
 - Alet cezası: elde tutulan alet değişirse. `yok` aleti gerektirmeyen adımlar eldeki aleti
   değiştirmez ve ceza doğurmaz.
 - Yön cezası: silahın tutuş yönü bir önceki adımdan farklıysa.
-- Dal cezası: ardışık iki adımın ikisinin de dalı varsa (A/B/C) ve dallar farklıysa. Ortak
-  gövde parçalarına (dalı olmayanlar) geçiş cezasızdır.
+- Dal cezası: bir dal parçası (A/B/C), en son çalışılan daldan farklı bir daldaysa. Ortak
+  parçalar (dalı olmayanlar) dalı değiştirmez ve cezasızdır; ama araya ortak parça girmesi
+  dal değişimini gizlemez (A → ortak → C cezalıdır).
 - İhlal: bir adım, öncelik grafında kendisinden önce gelmesi gereken parçalardan biri henüz
   sökülmemiş/takılmamışken yapılmışsa. Her faz kendi grafına göre sayılır.
 - `disassembly+assembly` modunda takma sırası sökme sırasının tersidir. Her faz temiz başlar:
@@ -116,9 +117,10 @@ def evaluate(
             prev_orientation = part.orientation
 
             branch_pen = 0.0
-            if prev_branch is not None and part.branch is not None and prev_branch != part.branch:
-                branch_pen = penalties.branch_switch
-            prev_branch = part.branch
+            if part.branch is not None:
+                if prev_branch is not None and prev_branch != part.branch:
+                    branch_pen = penalties.branch_switch
+                prev_branch = part.branch  # son çalışılan dal; ortak parçalar değiştirmez
 
             viol_pen = problem.violation_penalty if violated else 0.0
             violations += violated
