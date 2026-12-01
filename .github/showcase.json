@@ -1,0 +1,28 @@
+{
+  "name": "HK417A1",
+  "year": 2026,
+  "frame": "window",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "React",
+    "Three.js",
+    "Docker"
+  ],
+  "demo": "https://yusa.app/hk417a1/",
+  "tagline": {
+    "en": "Four algorithms race to find the fastest way to strip a rifle.",
+    "tr": "Bir tüfeği en hızlı sökmenin yolunu dört algoritma yarışarak arıyor."
+  },
+  "body": {
+    "en": [
+      "A course project on the field disassembly and reassembly of the HK417A1. Parts, the rules on which comes out first, step times and tool changes form a precedence graph, and brute force, greedy, a genetic algorithm with and without elitism, and ant colony optimization search it for the shortest total time. The order is an assumption I derived from the AR-10 style design, not an official manual.",
+      "Their convergence streams to the browser live, and the best sequence plays back step by step on a real 3D model: each part leaves along its actual path and the upper receiver swings open on its pin. You can run it with your own parameters and watch the result, in Turkish or English, and there is a presentation mode with a cinematic camera for the classroom."
+    ],
+    "tr": [
+      "HK417A1'in sahada sökülüp takılması üzerine bir ders projesi. Parçalar, hangisinin önce çıkacağını belirleyen kurallar, adım süreleri ve alet değişimleri bir öncelik grafı oluşturuyor; brute-force, açgözlü, elitizmli ve elitizmsiz genetik algoritma ile karınca kolonisi bu grafta en kısa toplam süreyi arıyor. Sıra resmi bir kılavuzdan değil, AR-10 tipi tasarımdan türettiğim bir varsayım.",
+      "Algoritmaların yakınsaması tarayıcıya canlı akıyor, en iyi sıra da gerçek bir 3D model üzerinde adım adım oynatılıyor: her parça kendi gerçek yolunu izleyerek çıkıyor, üst gövde piminden menteşe gibi açılıyor. Kendi parametrelerinizle çalıştırıp sonucu Türkçe ya da İngilizce izleyebilirsiniz; sınıfta anlatmak için sinematik kameralı bir sunum modu da var."
+    ]
+  },
+  "cover": "showcase-cover.webp"
+}
