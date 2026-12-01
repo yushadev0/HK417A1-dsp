@@ -309,3 +309,20 @@ def test_pump_respects_rate_limit_and_coalesces(model):
     assert min(gaps) >= INTERVAL_S * 0.9  # saniyede ~20 mesajdan fazla değil
     # Bitmiş çalışmaya bağlanan, birleştirilmiş tek done mesajı alır (ilerleme seli değil).
     assert [m["type"] for m in messages] == ["done"] * len(SMALL_RUN["algorithms"])
+
+
+def test_english_texts_are_defined(client):
+    """İki dilli arayüz: kullanıcıya görünen her metnin ayrı bir İngilizcesi olmalı."""
+    model = client.get("/model").json()
+    for item in [*model["parts"], *model["hinges"]]:
+        assert item["name_en"] and item["name_en"] != item["name"], item[
+            "id" if "id" in item else "node"
+        ]
+    assert set(model["branches_en"]) == set(model["branches"])
+    assert model["assumption_en"] != model["assumption"]
+    for algo in client.get("/algorithms").json():
+        assert algo["label_en"] and algo["description_en"] != algo["description"], algo["name"]
+        for p in algo["params"]:
+            assert p["label_en"] != p["label"] or p["label"].isascii(), (algo["name"], p["name"])
+            if p["description"]:
+                assert p["description_en"] != p["description"], (algo["name"], p["name"])

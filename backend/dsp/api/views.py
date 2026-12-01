@@ -25,7 +25,9 @@ def model_out(model: Model) -> ModelOut:
     return ModelOut(
         name=model.name,
         assumption=model.assumption,
+        assumption_en=model.assumption_en,
         branches=dict(model.branches),
+        branches_en=dict(model.branches_en or model.branches),
         tools=list(model.tools),
         orientations=list(model.orientations),
         penalties=Penalties(
@@ -37,6 +39,7 @@ def model_out(model: Model) -> ModelOut:
             PartOut(
                 id=p.id,
                 name=p.name,
+                name_en=p.name_en or p.name,
                 branch=p.branch,
                 after=list(p.after),
                 disassembly_time=p.disassembly_time,
@@ -54,6 +57,7 @@ def model_out(model: Model) -> ModelOut:
             HingeOut(
                 node=h.node,
                 name=h.name,
+                name_en=h.name_en or h.name,
                 opens_with=h.opens_with,
                 axis=h.axis,
                 angle=h.angle,
@@ -75,11 +79,14 @@ def algorithms_out() -> list[AlgorithmInfo]:
         AlgorithmInfo(
             name=spec.name,
             label=spec.label,
+            label_en=spec.label_en or spec.label,
             description=spec.description,
+            description_en=spec.description_en or spec.description,
             params=[
                 ParamSchema(
                     name=p.name,
                     label=p.label,
+                    label_en=p.label_en or p.label,
                     kind=p.kind,
                     default=p.default,
                     minimum=p.minimum,
@@ -87,6 +94,7 @@ def algorithms_out() -> list[AlgorithmInfo]:
                     choices=list(p.choices) if p.choices is not None else None,
                     advanced=p.advanced,
                     description=p.description,
+                    description_en=p.description_en or p.description,
                     presentation=p.presentation,
                 )
                 for p in spec.params

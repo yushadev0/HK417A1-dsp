@@ -11,6 +11,7 @@ import type {
   Scenario,
   ScenarioIndex,
 } from "./types";
+import { translate } from "../i18n";
 
 export const API_URL: string =
   (import.meta.env.VITE_API_URL as string | undefined) ?? "http://127.0.0.1:8000";
@@ -29,14 +30,26 @@ export class ApiError extends Error {
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch {
+    throw new ApiError(0, translate("error.network"));
+  }
   if (!response.ok) {
-    let message = `İstek başarısız (${response.status})`;
-    try {
-      const body = (await response.json()) as { detail?: unknown };
-      if (typeof body.detail === "string") message = body.detail;
-    } catch {
-      /* gövde JSON değil */
+    // 429: aynı anda çalışabilecek iş sınırı (herkese açık sunucuda olası); dile göre anlatılır.
+    // Diğer hatalarda backend'in mesajı gösterilir (Türkçe; arayüz bu istekleri zaten engeller).
+    let message =
+      response.status === 429
+        ? translate("error.busy")
+        : translate("error.request", { status: response.status });
+    if (response.status !== 429) {
+      try {
+        const body = (await response.json()) as { detail?: unknown };
+        if (typeof body.detail === "string") message = body.detail;
+      } catch {
+        /* gövde JSON değil */
+      }
     }
     throw new ApiError(response.status, message);
   }

@@ -3,6 +3,8 @@
  "id": "varsayilan",
  "title": "Tüm algoritmalar",
  "description": "Kısıtlı mod, sökme + takma, sunum bütçesi, seed 42",
+ "title_en": "All algorithms",
+ "description_en": "Constrained mode, disassembly + assembly, presentation budget, seed 42",
  "state": {
   "run_id": "varsayilan",
   "status": "done",

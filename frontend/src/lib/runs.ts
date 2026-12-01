@@ -12,7 +12,13 @@ import type {
   ParamValue,
   RunRequest,
 } from "../api/types";
+import { currentLang, translator, type Translator } from "../i18n";
+import { count } from "../ui/format";
 import type { AlgorithmColorKey, Palette } from "../ui/tokens";
+
+/** Çeviri: bileşenlerde `useT()`, testte/React dışında o anki dil. */
+type I18n = Pick<Translator, "t" | "pick" | "lang">;
+const current = (): I18n => translator(currentLang());
 
 /** Arayüzdeki sabit koşu listesi. GA'nın iki sürümü aynı parametrelerle koşar. */
 export const RUN_PRESETS = [
@@ -128,29 +134,34 @@ export function presetSummary(
   label: PresetLabel,
   config: RunConfig,
   model: Pick<ModelOut, "parts" | "valid_sequence_count"> | undefined,
+  { t, pick, lang }: I18n = current(),
 ): string {
-  if (!isPresetAvailable(label, config.constraints)) return "Kısıtsız modda kapalı";
+  if (!isPresetAvailable(label, config.constraints)) return t("summary.unavailable");
   const preset = RUN_PRESETS.find((p) => p.label === label);
   const params = preset ? (config.params[preset.algorithm] ?? {}) : {};
-  const n = (key: string) => intFormat.format(Number(params[key] ?? 0));
+  const n = (key: string) => count(Number(params[key] ?? 0), lang);
   switch (label) {
     case "brute":
-      return `${intFormat.format(model?.valid_sequence_count ?? 0)} sıranın tümü`;
+      return t("summary.brute", { count: count(model?.valid_sequence_count ?? 0, lang) });
     case "greedy": {
       const start = String(params["start"] ?? "");
       const part = model?.parts.find((p) => p.id === start);
-      return part ? `${part.name} ile başlar` : "Başlangıç otomatik";
+      return part
+        ? t("summary.greedyStart", { part: pick(part.name, part.name_en) })
+        : t("summary.greedyAuto");
     }
     case "ga_elitizmsiz":
-      return `${n("population")} birey · ${n("generations")} nesil`;
+      return t("summary.ga", { population: n("population"), generations: n("generations") });
     case "ga_elitizmli":
-      return `${n("population")} birey · ${n("generations")} nesil · ${intFormat.format(config.eliteCount)} elit`;
+      return t("summary.gaElite", {
+        population: n("population"),
+        generations: n("generations"),
+        elite: count(config.eliteCount, lang),
+      });
     case "aco":
-      return `${n("ants")} karınca · ${n("iterations")} iterasyon`;
+      return t("summary.aco", { ants: n("ants"), iterations: n("iterations") });
   }
 }
-
-const intFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 
 export function buildRunRequest(config: RunConfig): RunRequest {
   const algorithms = RUN_PRESETS.filter(
@@ -208,16 +219,21 @@ export function labelStyle(
   params: Record<string, ParamValue>,
   algorithms: AlgorithmInfo[] | undefined,
   colors: Pick<Palette, "algorithms" | "textSecondary">,
+  { t, pick }: I18n = current(),
 ): LabelStyle {
   const info = algorithms?.find((a) => a.name === algorithm);
-  const base = info?.label ?? algorithm;
+  const base = info ? pick(info.label, info.label_en) : algorithm;
   const color =
     algorithm in colors.algorithms
       ? colors.algorithms[algorithm as AlgorithmColorKey]
       : colors.textSecondary;
   if (algorithm === "ga") {
     const elitist = Number(params["elite_count"] ?? 0) > 0;
-    return { name: `GA · ${elitist ? "elitizmli" : "elitizmsiz"}`, color, dashed: !elitist };
+    return {
+      name: t(elitist ? "algo.gaElitist" : "algo.gaNonElitist"),
+      color,
+      dashed: !elitist,
+    };
   }
   return { name: base, color, dashed: false };
 }

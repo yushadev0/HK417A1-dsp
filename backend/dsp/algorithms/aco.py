@@ -33,9 +33,25 @@ from dsp.core.problem import Problem
 NAME = "aco"
 
 PARAMS = (
-    ParamSpec("ants", "Karınca sayısı", "int", 30, minimum=1, maximum=500, presentation=5),
     ParamSpec(
-        "iterations", "İterasyon sayısı", "int", 150, minimum=1, maximum=10_000, presentation=10
+        "ants",
+        "Karınca sayısı",
+        "int",
+        30,
+        minimum=1,
+        maximum=500,
+        presentation=5,
+        label_en="Ants",
+    ),
+    ParamSpec(
+        "iterations",
+        "İterasyon sayısı",
+        "int",
+        150,
+        minimum=1,
+        maximum=10_000,
+        presentation=10,
+        label_en="Iterations",
     ),
     ParamSpec(
         "alpha",
@@ -45,6 +61,8 @@ PARAMS = (
         minimum=0.0,
         maximum=5.0,
         description="Seçimde feromonun etkisi.",
+        label_en="Pheromone weight (α)",
+        description_en="Influence of pheromone on the choice.",
     ),
     ParamSpec(
         "beta",
@@ -54,6 +72,8 @@ PARAMS = (
         minimum=0.0,
         maximum=10.0,
         description="Seçimde adım maliyetinin (ucuz adımı tercih) etkisi.",
+        label_en="Heuristic weight (β)",
+        description_en="Influence of step cost on the choice (preferring cheap steps).",
     ),
     ParamSpec(
         "evaporation",
@@ -63,6 +83,8 @@ PARAMS = (
         minimum=0.01,
         maximum=1.0,
         description="Her iterasyonda feromonun buharlaşan oranı.",
+        label_en="Evaporation rate (ρ)",
+        description_en="Share of pheromone that evaporates each iteration.",
     ),
 )
 
@@ -214,6 +236,8 @@ SPEC = AlgorithmSpec(
     name=NAME,
     label="Karınca kolonisi",
     description="Feromon tabanlı yapıcı arama; karıncalar sırayı adım adım kurar.",
+    label_en="Ant colony",
+    description_en="Pheromone-based constructive search; ants build the sequence step by step.",
     params=PARAMS,
     run=run,
 )

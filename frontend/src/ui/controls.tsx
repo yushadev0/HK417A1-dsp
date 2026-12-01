@@ -4,6 +4,7 @@
  */
 import { useId, useState, type ReactNode } from "react";
 
+import { useT } from "../i18n";
 import { paramValue, parseNumberInput } from "./format";
 
 type ButtonKind = "primary" | "secondary" | "plain";
@@ -221,6 +222,7 @@ function EditableValue({
   disabled?: boolean;
   onChange: (value: number) => void;
 }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = `${paramValue(value, kind)}${unit ? ` ${unit}` : ""}`;
 
@@ -261,8 +263,8 @@ function EditableValue({
           setDraft(paramValue(value, kind));
         }
       }}
-      title="Elle girmek için çift tıklayın"
-      aria-label={`${label}: ${shown}. Elle girmek için Enter`}
+      title={t("control.editTitle")}
+      aria-label={t("control.editAria", { label, value: shown })}
       className="tabular -mr-1 h-7 cursor-text rounded-control px-1 text-body text-secondary hover:bg-raised hover:text-primary"
     >
       {shown}

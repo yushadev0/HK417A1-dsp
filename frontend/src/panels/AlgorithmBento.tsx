@@ -6,6 +6,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import type { AlgorithmInfo, ModelOut } from "../api/types";
+import { useT } from "../i18n";
 import { bentoLayout, type Cell } from "../lib/bento";
 import {
   isPresetAvailable,
@@ -105,6 +106,8 @@ function AlgorithmTile({
   onToggleExpanded: () => void;
   tileRef: (el: HTMLElement | null) => void;
 }) {
+  const i18n = useT();
+  const { t, pick } = i18n;
   const setEnabled = useConfigStore((s) => s.setEnabled);
   const update = useConfigStore((s) => s.update);
   const nameId = useId();
@@ -115,10 +118,11 @@ function AlgorithmTile({
     "fixed" in preset ? preset.fixed : { elite_count: config.eliteCount },
     algorithms,
     palette,
+    i18n,
   );
   const available = isPresetAvailable(preset.label, config.constraints);
   const included = available && config.enabled[preset.label];
-  const summary = presetSummary(preset.label, config, model);
+  const summary = presetSummary(preset.label, config, model, i18n);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (expanded && e.key === "Escape") {
@@ -156,7 +160,7 @@ function AlgorithmTile({
           />
           <span className="relative">
             <IncludeSwitch
-              label={`${style.name} çalışmaya dahil`}
+              label={t("params.include", { name: style.name })}
               checked={included}
               disabled={!available || running}
               onChange={(v) => setEnabled(preset.label, v)}
@@ -177,13 +181,17 @@ function AlgorithmTile({
 
       {expanded && (
         <div id={panelId} className="flex flex-col gap-4 px-3 pb-3">
-          {info?.description && <p className="text-caption text-secondary">{info.description}</p>}
+          {info?.description && (
+            <p className="text-caption text-secondary">
+              {pick(info.description, info.description_en)}
+            </p>
+          )}
           {info && (
             <>
               <AlgorithmParams algo={info} config={config} model={model} advanced={false} />
               {preset.label === "ga_elitizmli" && (
                 <Slider
-                  label="Elit birey sayısı"
+                  label={t("params.eliteCount")}
                   technical="elite_count"
                   kind="int"
                   min={1}
@@ -193,13 +201,10 @@ function AlgorithmTile({
                 />
               )}
               {preset.label === "ga_elitizmsiz" && (
-                <p className="text-caption text-tertiary">
-                  Elit birey sayısı 0 (sabit). Diğer parametreler elitizmli GA ile ortaktır;
-                  karşılaştırma adil kalsın diye.
-                </p>
+                <p className="text-caption text-tertiary">{t("params.nonElitistNote")}</p>
               )}
               {info.params.some((p) => p.advanced) && (
-                <Disclosure title="Gelişmiş">
+                <Disclosure title={t("params.advanced")}>
                   <AlgorithmParams algo={info} config={config} model={model} advanced />
                 </Disclosure>
               )}

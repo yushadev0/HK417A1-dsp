@@ -117,8 +117,12 @@ export interface components {
       name: string;
       /** Label */
       label: string;
+      /** Label En */
+      label_en: string;
       /** Description */
       description: string;
+      /** Description En */
+      description_en: string;
       /** Params */
       params: components["schemas"]["ParamSchema"][];
     };
@@ -249,6 +253,8 @@ export interface components {
       node: string;
       /** Name */
       name: string;
+      /** Name En */
+      name_en: string;
       /**
        * Opens With
        * @description Bu parça söküldükçe açılır, takıldıkça kapanır
@@ -336,8 +342,14 @@ export interface components {
       name: string;
       /** Assumption */
       assumption: string;
+      /** Assumption En */
+      assumption_en: string;
       /** Branches */
       branches: {
+        [key: string]: string;
+      };
+      /** Branches En */
+      branches_en: {
         [key: string]: string;
       };
       /** Tools */
@@ -369,6 +381,8 @@ export interface components {
       name: string;
       /** Label */
       label: string;
+      /** Label En */
+      label_en: string;
       /**
        * Kind
        * @enum {string}
@@ -393,6 +407,11 @@ export interface components {
        */
       description: string;
       /**
+       * Description En
+       * @default
+       */
+      description_en: string;
+      /**
        * Presentation
        * @description Sunum bütçesinde kullanılan değer (yoksa varsayılan)
        */
@@ -404,6 +423,8 @@ export interface components {
       id: string;
       /** Name */
       name: string;
+      /** Name En */
+      name_en: string;
       /** Branch */
       branch: string | null;
       /** After */
@@ -694,6 +715,16 @@ export interface components {
        * @default
        */
       description: string;
+      /**
+       * Title En
+       * @default
+       */
+      title_en: string;
+      /**
+       * Description En
+       * @default
+       */
+      description_en: string;
       state: components["schemas"]["RunState"];
     };
     /** ScenarioIndexEntry */
@@ -707,6 +738,16 @@ export interface components {
        * @default
        */
       description: string;
+      /**
+       * Title En
+       * @default
+       */
+      title_en: string;
+      /**
+       * Description En
+       * @default
+       */
+      description_en: string;
       /** File */
       file: string;
     };

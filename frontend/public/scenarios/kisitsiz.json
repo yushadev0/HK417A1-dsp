@@ -3,6 +3,8 @@
  "id": "kisitsiz",
  "title": "Kısıtsız deney",
  "description": "Öncelik grafı kapalı, ihlal cezası 20 sn, sunum bütçesi, seed 42",
+ "title_en": "Unconstrained experiment",
+ "description_en": "Precedence graph off, violation penalty 20 s, presentation budget, seed 42",
  "state": {
   "run_id": "kisitsiz",
   "status": "done",

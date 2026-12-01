@@ -1,5 +1,6 @@
 /** Bir algoritmanın parametre kontrolleri; şemadan (`/algorithms`) üretilir. */
 import type { AlgorithmInfo, ModelOut, ParamSchema, ParamValue } from "../api/types";
+import { useT } from "../i18n";
 import type { RunConfig } from "../lib/runs";
 import { useConfigStore } from "../store/configStore";
 import { Slider } from "../ui/controls";
@@ -15,12 +16,13 @@ export function AlgorithmParams({
   model: ModelOut;
   advanced: boolean;
 }) {
+  const { t } = useT();
   const setParam = useConfigStore((s) => s.setParam);
   // elite_count koşuya özgüdür (elitizmli kutusunda ayrıca gösterilir).
   const params = algo.params.filter((p) => p.advanced === advanced && p.name !== "elite_count");
   if (params.length === 0) {
     return advanced ? null : (
-      <p className="text-caption text-tertiary">Ayarlanacak temel parametre yok.</p>
+      <p className="text-caption text-tertiary">{t("params.noBasicParams")}</p>
     );
   }
   return (
@@ -52,6 +54,8 @@ function ParamControl({
   constraints: RunConfig["constraints"];
   onChange: (value: ParamValue) => void;
 }) {
+  const { t, pick } = useT();
+  const label = pick(spec.label, spec.label_en);
   if (spec.kind === "str") {
     // Açgözlü başlangıç kuralı: otomatik veya bir parça (kısıtlı modda yalnızca baştakiler).
     const parts = model.parts.filter(
@@ -60,7 +64,7 @@ function ParamControl({
     return (
       <label className="flex items-center justify-between gap-3">
         <span>
-          <span className="text-body text-primary">{spec.label}</span>
+          <span className="text-body text-primary">{label}</span>
           <span className="ml-2 text-caption text-tertiary">{spec.name}</span>
         </span>
         <select
@@ -68,10 +72,10 @@ function ParamControl({
           onChange={(e) => onChange(e.target.value)}
           className="h-9 min-w-0 rounded-control bg-surface px-2 text-body text-primary"
         >
-          <option value={String(spec.default)}>Otomatik</option>
+          <option value={String(spec.default)}>{t("params.auto")}</option>
           {parts.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {pick(p.name, p.name_en)}
             </option>
           ))}
         </select>
@@ -82,7 +86,7 @@ function ParamControl({
   const max = spec.maximum ?? Math.max(Number(spec.default) * 4, min + 1);
   return (
     <Slider
-      label={spec.label}
+      label={label}
       technical={spec.name}
       kind={spec.kind}
       min={min}

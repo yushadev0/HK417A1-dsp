@@ -4,6 +4,7 @@
  */
 import type { Source } from "../api/client";
 import type { AlgorithmInfo } from "../api/types";
+import { useT } from "../i18n";
 import type { Plan } from "../lib/playback";
 import { useAppStore } from "../store/appStore";
 import { useRunStore } from "../store/runStore";
@@ -23,12 +24,13 @@ export function PresentationRail({
   partNames: Record<string, string>;
   algorithms: AlgorithmInfo[];
 }) {
+  const { t } = useT();
   const status = useRunStore((s) => s.status);
   const setPresentation = useAppStore((s) => s.setPresentation);
 
   return (
     <aside
-      aria-label="Oynatma"
+      aria-label={t("rail.label")}
       className="absolute flex flex-col gap-4 rounded-panel bg-surface p-4"
       style={{
         top: layout.railInset,
@@ -41,16 +43,16 @@ export function PresentationRail({
         <StatusBadge status={status} />
         {source === "replay" && (
           <span className="inline-flex h-7 items-center rounded-full bg-raised px-3 text-caption font-medium text-primary">
-            Kayıt oynatma
+            {t("header.replay")}
           </span>
         )}
         <Button
           kind="plain"
           className="ml-auto"
           onClick={() => setPresentation(false)}
-          title="Sunumdan çık (P)"
+          title={t("rail.exitTitle")}
         >
-          Çık
+          {t("rail.exit")}
           <Kbd k="P" />
         </Button>
       </div>

@@ -59,6 +59,9 @@ class ParamSpec:
     description: str = ""
     #: "Sunum" bütçesinde kullanılacak değer (yoksa varsayılan). Bkz. README › Hesaplama bütçesi.
     presentation: int | float | str | None = None
+    #: İngilizce arayüz metinleri (boşsa Türkçesi kullanılır).
+    label_en: str = ""
+    description_en: str = ""
 
 
 class RunFn(Protocol):
@@ -72,6 +75,9 @@ class AlgorithmSpec:
     description: str
     params: tuple[ParamSpec, ...]
     run: RunFn
+    #: İngilizce arayüz metinleri (boşsa Türkçesi kullanılır).
+    label_en: str = ""
+    description_en: str = ""
 
 
 def make_rng(seed: int) -> np.random.Generator:

@@ -13,13 +13,14 @@ import {
 } from "recharts";
 
 import type { AlgorithmInfo, ModelOut } from "../api/types";
+import { useT, type Translator } from "../i18n";
 import { layeredLayout } from "../lib/graphLayout";
 import { removedBefore, type Plan } from "../lib/playback";
 import { labelStyle, type LabelStyle } from "../lib/runs";
 import { firstReach, toCurve, yDomain, type CurveMetric } from "../lib/series";
 import { usePlaybackStore } from "../store/playbackStore";
 import { useRunStore, type LabelRun } from "../store/runStore";
-import { count, percent, seconds } from "../ui/format";
+import { count, percent, seconds, wholePercent } from "../ui/format";
 import { Icon, Segmented, SectionTitle } from "../ui/controls";
 import { palette, type Palette } from "../ui/tokens";
 
@@ -42,15 +43,14 @@ export function AnalysisPanel({
   plan: Plan | null;
   partNames: Record<string, string>;
 }) {
+  const { t } = useT();
   const { order, labels } = useLabels();
   return (
     <div className="flex flex-col gap-6">
       {order.length === 0 ? (
         <section className="flex flex-col gap-2">
-          <SectionTitle>Yakınsama</SectionTitle>
-          <p className="text-body text-secondary">
-            Algoritmaları çalıştırınca her birinin en iyi sonucu burada iterasyon boyunca çizilir.
-          </p>
+          <SectionTitle>{t("analysis.convergence")}</SectionTitle>
+          <p className="text-body text-secondary">{t("analysis.emptyHint")}</p>
         </section>
       ) : (
         <>
@@ -63,8 +63,13 @@ export function AnalysisPanel({
   );
 }
 
-function styleOf(run: LabelRun, algorithms: AlgorithmInfo[], palette: Palette): LabelStyle {
-  return labelStyle(run.algorithm, run.params, algorithms, palette);
+function styleOf(
+  run: LabelRun,
+  algorithms: AlgorithmInfo[],
+  palette: Palette,
+  i18n: Translator,
+): LabelStyle {
+  return labelStyle(run.algorithm, run.params, algorithms, palette, i18n);
 }
 
 function optimumOf(labels: Record<string, LabelRun>): number | null {
@@ -83,6 +88,8 @@ function ConvergenceChart({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
+  const i18n = useT();
+  const { t } = i18n;
   const [metric, setMetric] = useState<CurveMetric>("best_cost");
   const optimum = optimumOf(labels);
   const greedy =
@@ -93,7 +100,7 @@ function ConvergenceChart({
     .filter((run): run is LabelRun => run !== undefined && !REFERENCE_ONLY.has(run.algorithm))
     .map((run) => ({
       run,
-      style: styleOf(run, algorithms, palette),
+      style: styleOf(run, algorithms, palette, i18n),
       curve: toCurve(run.points, run.expected, metric),
     }));
 
@@ -108,7 +115,10 @@ function ConvergenceChart({
     .map(({ style, curve }) => {
       const reach = optimum !== null ? firstReach(curve, optimum) : null;
       const last = curve.at(-1)?.value;
-      return `${style.name}: ${last !== undefined ? seconds(last) : "henüz yok"}${reach !== null ? `, optimuma ilerlemenin %${Math.round(reach)} noktasında ulaştı` : ""}`;
+      const value = last !== undefined ? seconds(last) : t("analysis.notYet");
+      const reached =
+        reach !== null ? t("analysis.reached", { percent: wholePercent(Math.round(reach)) }) : "";
+      return `${style.name}: ${value}${reached}`;
     })
     .join(". ");
 
@@ -116,21 +126,21 @@ function ConvergenceChart({
     <section className="flex flex-col gap-3" aria-labelledby="yakinsama">
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle>
-          <span id="yakinsama">Yakınsama</span>
+          <span id="yakinsama">{t("analysis.convergence")}</span>
         </SectionTitle>
-        <span className="text-caption text-tertiary">Toplam süre · düşük daha iyi</span>
+        <span className="text-caption text-tertiary">{t("analysis.totalTime")}</span>
       </div>
       <Segmented
-        label="Gösterilen değer"
+        label={t("analysis.metric")}
         hideLabel
         options={[
-          { value: "best_cost" as const, label: "O ana kadarki en iyi" },
-          { value: "current_cost" as const, label: "İterasyonun en iyisi" },
+          { value: "best_cost" as const, label: t("analysis.metric.best") },
+          { value: "current_cost" as const, label: t("analysis.metric.current") },
         ]}
         value={metric}
         onChange={setMetric}
       />
-      <figure aria-label={`Yakınsama grafiği. ${summary}`} className="m-0 h-56">
+      <figure aria-label={t("analysis.chartLabel", { summary })} className="m-0 h-56">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
             <CartesianGrid stroke={palette.separator} strokeDasharray="2 4" vertical={false} />
@@ -139,7 +149,7 @@ function ConvergenceChart({
               dataKey="progress"
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
-              tickFormatter={(v: number) => `%${v}`}
+              tickFormatter={(v: number) => wholePercent(v)}
               stroke={palette.textTertiary}
               tick={{ fill: palette.textTertiary, fontSize: 12 }}
               tickLine={false}
@@ -190,14 +200,14 @@ function ConvergenceChart({
         {optimum !== null && (
           <LegendRow
             sample={{ color: palette.textSecondary, dash: "6 4" }}
-            name="Optimum (brute-force)"
+            name={t("analysis.optimum")}
             value={seconds(optimum)}
           />
         )}
         {greedy !== null && (
           <LegendRow
             sample={{ color: palette.algorithms.greedy, dash: "1 4", width: 2 }}
-            name="Açgözlü (taban çizgi)"
+            name={t("analysis.greedyBaseline")}
             value={seconds(greedy)}
           />
         )}
@@ -253,6 +263,8 @@ function ComparisonTable({
   labels: Record<string, LabelRun>;
   algorithms: AlgorithmInfo[];
 }) {
+  const i18n = useT();
+  const { t } = i18n;
   const selected = usePlaybackStore((s) => s.selectedLabel);
   const select = usePlaybackStore((s) => s.select);
   const optimum = optimumOf(labels);
@@ -260,23 +272,31 @@ function ComparisonTable({
   return (
     <section className="flex flex-col gap-3" aria-labelledby="karsilastirma">
       <SectionTitle>
-        <span id="karsilastirma">Karşılaştırma</span>
+        <span id="karsilastirma">{t("analysis.comparison")}</span>
       </SectionTitle>
       <table className="w-full border-separate border-spacing-y-1 text-caption">
         <thead className="text-tertiary">
           <tr>
-            <th className="text-left font-medium">Algoritma</th>
-            <th className="pl-2 text-right font-medium whitespace-nowrap">En iyi</th>
-            <th className="pl-2 text-right font-medium whitespace-nowrap">Fark</th>
-            <th className="pl-2 text-right font-medium whitespace-nowrap">Denenen</th>
-            <th className="pl-2 text-right font-medium whitespace-nowrap">Süre</th>
+            <th className="text-left font-medium">{t("analysis.col.algorithm")}</th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">
+              {t("analysis.col.best")}
+            </th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">
+              {t("analysis.col.gap")}
+            </th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">
+              {t("analysis.col.tried")}
+            </th>
+            <th className="pl-2 text-right font-medium whitespace-nowrap">
+              {t("analysis.col.time")}
+            </th>
           </tr>
         </thead>
         <tbody>
           {order.map((label) => {
             const run = labels[label];
             if (!run) return null;
-            const style = styleOf(run, algorithms, palette);
+            const style = styleOf(run, algorithms, palette, i18n);
             const cost = run.result?.best_cost ?? run.bestCost;
             const gap = optimum !== null && cost !== null ? cost / optimum - 1 : null;
             const isSelected = selected === label;
@@ -295,7 +315,7 @@ function ComparisonTable({
                   }
                 }}
                 className={`${canPlay ? "cursor-pointer" : ""} ${isSelected ? "bg-raised" : "hover:bg-raised/60"}`}
-                title={canPlay ? "Bu sırayı 3D modelde oynat" : undefined}
+                title={canPlay ? t("analysis.playRow") : undefined}
               >
                 <td
                   className={`rounded-l-control py-1.5 pl-2 ${isSelected ? "shadow-[inset_3px_0_0_var(--t-accent)]" : ""}`}
@@ -310,13 +330,13 @@ function ComparisonTable({
                     {run.violations !== null && run.violations > 0 && (
                       <span className="inline-flex items-center gap-1 text-danger">
                         <Icon name="warning" />
-                        {run.violations} ihlal
+                        {t("analysis.violations", { count: run.violations })}
                       </span>
                     )}
                   </span>
                 </td>
                 <td className="tabular pl-2 whitespace-nowrap text-right text-primary">
-                  {cost !== null ? seconds(cost) : statusText(run)}
+                  {cost !== null ? seconds(cost) : statusText(run, i18n)}
                 </td>
                 <td className="tabular pl-2 whitespace-nowrap text-right text-secondary">
                   {gap !== null ? percent(gap) : "—"}
@@ -333,17 +353,15 @@ function ComparisonTable({
         </tbody>
       </table>
       <p className="text-caption text-tertiary">
-        {optimum !== null
-          ? "Fark, brute-force optimumuna göredir. Denenen: hesaplanan farklı tam sıra sayısı. Bir satırı seçince o sıra modelde oynatılır."
-          : "Fark için brute-force sonucu gerekir (kısıtsız modda çalışmaz). Denenen: hesaplanan farklı tam sıra sayısı. Bir satırı seçince o sıra oynatılır."}
+        {optimum !== null ? t("analysis.noteWithOptimum") : t("analysis.noteNoOptimum")}
       </p>
     </section>
   );
 }
 
-function statusText(run: LabelRun): string {
-  if (run.status === "error") return "hata";
-  if (run.status === "cancelled") return "durdu";
+function statusText(run: LabelRun, { t }: Translator): string {
+  if (run.status === "error") return t("analysis.rowError");
+  if (run.status === "cancelled") return t("analysis.rowCancelled");
   return "…";
 }
 
@@ -395,6 +413,7 @@ function PrecedenceGraph({
   plan: Plan | null;
   partNames: Record<string, string>;
 }) {
+  const { t } = useT();
   const includeBody = useRunStore((s) => s.settings?.include_body ?? false);
   const stepIndex = usePlaybackStore((s) => s.stepIndex);
   const finished = usePlaybackStore((s) => s.finished);
@@ -450,13 +469,13 @@ function PrecedenceGraph({
     <section className="flex flex-col gap-3" aria-labelledby="oncelik">
       <div className="flex items-baseline justify-between gap-2">
         <SectionTitle>
-          <span id="oncelik">Öncelik grafı</span>
+          <span id="oncelik">{t("analysis.graph")}</span>
         </SectionTitle>
         <span className="text-caption text-tertiary">
-          {count(model.valid_sequence_count)} geçerli sıra
+          {t("analysis.validSequences", { count: count(model.valid_sequence_count) })}
         </span>
       </div>
-      <div className="h-72" aria-label="Öncelik grafı: yukarıdaki parça aşağıdakinden önce sökülür">
+      <div className="h-72" aria-label={t("analysis.graphLabel")}>
         <ReactFlow
           nodes={nodes}
           edges={flowEdges}
@@ -476,9 +495,7 @@ function PrecedenceGraph({
           style={{ background: "transparent" }}
         />
       </div>
-      <p className="text-caption text-tertiary">
-        Yukarıdaki parça, oklarla bağlı aşağıdakilerden önce sökülür.
-      </p>
+      <p className="text-caption text-tertiary">{t("analysis.graphNote")}</p>
     </section>
   );
 }

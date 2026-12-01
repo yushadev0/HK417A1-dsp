@@ -34,6 +34,11 @@ PARAMS = (
             "'otomatik': ilk adım da en ucuz işlemdir. Bir parça kimliği verilirse sıra o "
             "parçayla başlar (kısıtlı modda yalnızca başta yapılabilecek bir parça olabilir)."
         ),
+        label_en="Start rule",
+        description_en=(
+            "'otomatik' (automatic): the first step is the cheapest one too. With a part id the "
+            "sequence starts with that part (in constrained mode it must be removable first)."
+        ),
     ),
 )
 
@@ -75,6 +80,8 @@ SPEC = AlgorithmSpec(
     name=NAME,
     label="Açgözlü",
     description="Her adımda en ucuz yapılabilir işlemi seçer; taban çizgi.",
+    label_en="Greedy",
+    description_en="Picks the cheapest feasible step every time; the baseline.",
     params=PARAMS,
     run=run,
 )

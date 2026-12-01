@@ -45,6 +45,8 @@ class Part:
     orientation: str
     path: tuple[PathSegment, ...]
     body: bool = False
+    #: İngilizce görünen ad (YAML'da yoksa Türkçesi).
+    name_en: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +60,7 @@ class Hinge:
     angle: float
     detaches_with: str | None = None
     detach_path: tuple[PathSegment, ...] = ()
+    name_en: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +80,9 @@ class Model:
     penalties: Penalties
     parts: tuple[Part, ...]
     hinges: tuple[Hinge, ...] = ()
+    #: İngilizce karşılıklar (YAML'da yoksa Türkçesi).
+    assumption_en: str = ""
+    branches_en: Mapping[str, str] | None = None
 
     def part(self, part_id: str) -> Part:
         for part in self.parts:
@@ -101,6 +107,10 @@ def parse_model(data: Any) -> Model:  # noqa: ANN401 - ham YAML verisi
     root = _mapping(data, "kök")
     meta = _mapping(root.get("meta", {}), "meta")
     branches = _mapping(root.get("branches", {}), "branches")
+    branches_en = _mapping(root.get("branches_en", {}), "branches_en")
+    stray = sorted(set(branches_en) - set(branches))
+    if stray:
+        raise ModelError(f"branches_en bilinmeyen dallar içeriyor: {stray}")
     tools = tuple(_str_list(root.get("tools"), "tools"))
     orientations = tuple(_str_list(root.get("orientations"), "orientations"))
 
@@ -157,6 +167,9 @@ def parse_model(data: Any) -> Model:  # noqa: ANN401 - ham YAML verisi
         penalties=penalties,
         parts=parts,
         hinges=hinges,
+        assumption_en=str(meta.get("assumption_en", "")).strip()
+        or str(meta.get("assumption", "")).strip(),
+        branches_en={str(k): str(branches_en.get(k, v)) for k, v in branches.items()},
     )
 
 
@@ -240,6 +253,7 @@ def _parse_part(
         orientation=str(orientation),
         path=path,
         body=bool(d.get("body", False)),
+        name_en=str(d.get("name_en", d.get("name", part_id))),
     )
 
 
@@ -294,6 +308,7 @@ def _parse_hinge(raw: Any, index: int, parts: tuple[Part, ...]) -> Hinge:  # noq
         angle=float(angle),
         detaches_with=None if detaches_with is None else str(detaches_with),
         detach_path=detach_path,
+        name_en=str(d.get("name_en", d.get("name", node))),
     )
 
 

@@ -25,9 +25,9 @@ export interface PlanStep {
   cost: StepCost;
 }
 
+/** Metin plana gömülmez; çizerken `penalty.<kind>` anahtarıyla çevrilir (dil değişebilir). */
 export interface PenaltyTag {
   kind: "tool" | "orientation" | "branch" | "violation";
-  label: string;
   seconds: number;
 }
 
@@ -36,17 +36,10 @@ export interface Plan {
   duration: number;
 }
 
-const PENALTY_LABELS: Record<PenaltyTag["kind"], string> = {
-  tool: "Alet değişimi",
-  orientation: "Yön değişimi",
-  branch: "Dal geçişi",
-  violation: "İhlal cezası",
-};
-
 export function penaltyTags(step: StepCost): PenaltyTag[] {
   const tags: PenaltyTag[] = [];
   const add = (kind: PenaltyTag["kind"], seconds: number) => {
-    if (seconds > 0) tags.push({ kind, label: PENALTY_LABELS[kind], seconds });
+    if (seconds > 0) tags.push({ kind, seconds });
   };
   add("tool", step.tool_penalty);
   add("orientation", step.orientation_penalty);

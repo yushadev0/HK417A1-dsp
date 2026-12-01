@@ -33,9 +33,25 @@ from dsp.core.problem import Problem
 NAME = "ga"
 
 PARAMS = (
-    ParamSpec("population", "Popülasyon", "int", 60, minimum=4, maximum=1000, presentation=20),
     ParamSpec(
-        "generations", "Nesil sayısı", "int", 200, minimum=1, maximum=10_000, presentation=30
+        "population",
+        "Popülasyon",
+        "int",
+        60,
+        minimum=4,
+        maximum=1000,
+        presentation=20,
+        label_en="Population",
+    ),
+    ParamSpec(
+        "generations",
+        "Nesil sayısı",
+        "int",
+        200,
+        minimum=1,
+        maximum=10_000,
+        presentation=30,
+        label_en="Generations",
     ),
     ParamSpec(
         "elite_count",
@@ -45,9 +61,27 @@ PARAMS = (
         minimum=0,
         maximum=10,
         description="Her nesilde değişmeden aktarılan en iyi birey sayısı. 0 = elitizmsiz.",
+        label_en="Elite count",
+        description_en="Best individuals carried over unchanged each generation. 0 = no elitism.",
     ),
-    ParamSpec("crossover_rate", "Çaprazlama oranı", "float", 0.9, minimum=0.0, maximum=1.0),
-    ParamSpec("mutation_rate", "Mutasyon oranı", "float", 0.2, minimum=0.0, maximum=1.0),
+    ParamSpec(
+        "crossover_rate",
+        "Çaprazlama oranı",
+        "float",
+        0.9,
+        minimum=0.0,
+        maximum=1.0,
+        label_en="Crossover rate",
+    ),
+    ParamSpec(
+        "mutation_rate",
+        "Mutasyon oranı",
+        "float",
+        0.2,
+        minimum=0.0,
+        maximum=1.0,
+        label_en="Mutation rate",
+    ),
     ParamSpec(
         "tournament_size",
         "Turnuva boyutu",
@@ -57,6 +91,8 @@ PARAMS = (
         maximum=10,
         advanced=True,
         description="Ebeveyn seçiminde karşılaştırılan rastgele birey sayısı.",
+        label_en="Tournament size",
+        description_en="Number of random individuals compared when selecting a parent.",
     ),
 )
 
@@ -181,6 +217,11 @@ SPEC = AlgorithmSpec(
     description=(
         "Popülasyon tabanlı arama. elite_count = 0 elitizmsiz, > 0 elitizmli sürümdür; "
         "adil karşılaştırma için ikisini aynı seed ile çalıştırın."
+    ),
+    label_en="Genetic algorithm",
+    description_en=(
+        "Population-based search. elite_count = 0 is the non-elitist version, > 0 the elitist "
+        "one; run both with the same seed for a fair comparison."
     ),
     params=PARAMS,
     run=run,

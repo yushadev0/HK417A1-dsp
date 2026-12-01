@@ -1,10 +1,16 @@
 {
  "name": "HK417A1",
  "assumption": "Sökme sırası resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston mimarisinden türetilmiş bir varsayımdır. Süreler tahminidir. 3D modelde içte kalan küçük parçalar basitleştirilmiştir.",
+ "assumption_en": "The disassembly sequence is not taken from an official manual; it is an assumption derived from the AR-10 style receiver and short-stroke piston architecture. Times are estimates. Small internal parts are simplified in the 3D model.",
  "branches": {
   "A": "Alt gövde",
   "B": "Kapama",
   "C": "Gaz"
+ },
+ "branches_en": {
+  "A": "Lower receiver",
+  "B": "Bolt group",
+  "C": "Gas system"
  },
  "tools": [
   "el",
@@ -25,6 +31,7 @@
   {
    "id": "sarjor",
    "name": "Şarjör",
+   "name_en": "Magazine",
    "branch": null,
    "after": [],
    "disassembly_time": 3.0,
@@ -46,6 +53,7 @@
   {
    "id": "arka_pim",
    "name": "Arka sökme pimi",
+   "name_en": "Rear takedown pin",
    "branch": null,
    "after": [
     "sarjor"
@@ -69,6 +77,7 @@
   {
    "id": "tampon",
    "name": "Tampon",
+   "name_en": "Buffer",
    "branch": "A",
    "after": [
     "arka_pim"
@@ -108,6 +117,7 @@
   {
    "id": "tampon_yayi",
    "name": "Tampon yayı",
+   "name_en": "Buffer spring",
    "branch": "A",
    "after": [
     "tampon"
@@ -139,6 +149,7 @@
   {
    "id": "kapak_tasiyici",
    "name": "Kapak taşıyıcı",
+   "name_en": "Bolt carrier",
    "branch": "B",
    "after": [
     "arka_pim"
@@ -170,6 +181,7 @@
   {
    "id": "kurma_kolu",
    "name": "Kurma kolu",
+   "name_en": "Charging handle",
    "branch": "B",
    "after": [
     "kapak_tasiyici"
@@ -201,6 +213,7 @@
   {
    "id": "igne_pimi",
    "name": "İğne tutma pimi",
+   "name_en": "Firing pin retaining pin",
    "branch": "B",
    "after": [
     "kapak_tasiyici"
@@ -224,6 +237,7 @@
   {
    "id": "igne",
    "name": "Ateşleme iğnesi",
+   "name_en": "Firing pin",
    "branch": "B",
    "after": [
     "igne_pimi"
@@ -247,6 +261,7 @@
   {
    "id": "kam_pimi",
    "name": "Kam pimi",
+   "name_en": "Cam pin",
    "branch": "B",
    "after": [
     "kapak_tasiyici"
@@ -270,6 +285,7 @@
   {
    "id": "kapak",
    "name": "Kapak (bolt)",
+   "name_en": "Bolt",
    "branch": "B",
    "after": [
     "kam_pimi"
@@ -293,6 +309,7 @@
   {
    "id": "on_pim",
    "name": "Ön pim",
+   "name_en": "Front pivot pin",
    "branch": null,
    "after": [
     "arka_pim"
@@ -316,6 +333,7 @@
   {
    "id": "el_kundagi",
    "name": "El kundağı",
+   "name_en": "Handguard",
    "branch": "C",
    "after": [
     "on_pim"
@@ -347,6 +365,7 @@
   {
    "id": "piston",
    "name": "Piston ve piston yayı",
+   "name_en": "Piston and piston spring",
    "branch": "C",
    "after": [
     "el_kundagi"
@@ -378,6 +397,7 @@
   {
    "id": "govde",
    "name": "Gövde ve namlu",
+   "name_en": "Receiver and barrel",
    "branch": null,
    "after": [
     "tampon_yayi",
@@ -407,6 +427,7 @@
   {
    "node": "ust_govde",
    "name": "Üst gövde",
+   "name_en": "Upper receiver",
    "opens_with": "arka_pim",
    "axis": [
     0.0,

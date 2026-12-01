@@ -23,10 +23,12 @@ import {
 import { usePlaybackStore } from "./store/playbackStore";
 import { useRunStore } from "./store/runStore";
 import { Icon } from "./ui/controls";
+import { useT } from "./i18n";
 import { seconds } from "./ui/format";
 import { applyTokens, layout } from "./ui/tokens";
 
 export function App() {
+  const { t } = useT();
   const queryClient = useQueryClient();
   const source = useSource();
   const model = useModel(source.data);
@@ -56,15 +58,10 @@ export function App() {
   };
 
   if (source.isPending || model.isPending || algorithms.isPending) {
-    return <Splash text="Yükleniyor…" />;
+    return <Splash text={t("app.loading")} />;
   }
   if (!model.data || !algorithms.data) {
-    return (
-      <Splash
-        error
-        text="Model bilgisi okunamadı. Backend kapalıysa frontend/public/scenarios/model.json dosyasının var olduğundan emin olun (uv run python -m dsp.cli export)."
-      />
-    );
+    return <Splash error text={t("app.modelError")} />;
   }
 
   return (
@@ -73,7 +70,7 @@ export function App() {
       <main className={`flex min-h-0 flex-1 gap-3 px-3 ${presentation ? "py-3" : ""}`}>
         {!presentation && (
           <aside
-            aria-label="Parametreler"
+            aria-label={t("region.params")}
             className="w-80 shrink-0 overflow-y-auto rounded-panel bg-surface p-4"
           >
             {source.data === "live" ? (
@@ -84,7 +81,7 @@ export function App() {
           </aside>
         )}
         <section
-          aria-label="3D model"
+          aria-label={t("region.model")}
           className="relative min-w-0 flex-1 overflow-hidden rounded-panel bg-stage"
         >
           <Stage
@@ -112,7 +109,7 @@ export function App() {
         </section>
         {!presentation && (
           <aside
-            aria-label="Canlı analiz"
+            aria-label={t("region.analysis")}
             className="w-[400px] shrink-0 overflow-y-auto rounded-panel bg-surface p-4"
           >
             <AnalysisPanel
@@ -148,6 +145,7 @@ function StageOverlays({
   const freeCenter = presentation
     ? `calc((100% - ${layout.railWidth + layout.railInset}px) / 2)`
     : "50%";
+  const { t } = useT();
   const penalties = usePlaybackStore((s) => s.penalties);
   const missing = rig?.check.missing ?? [];
   return (
@@ -164,7 +162,7 @@ function StageOverlays({
               className={`tabular inline-flex items-center gap-2 rounded-full bg-raised px-3 py-1 text-body ${p.kind === "violation" ? "text-danger" : "text-primary"}`}
             >
               {p.kind === "violation" && <Icon name="warning" />}
-              {p.label} +{seconds(p.seconds)}
+              {t(`penalty.${p.kind}`)} +{seconds(p.seconds)}
             </span>
           ))}
         </div>
@@ -172,19 +170,19 @@ function StageOverlays({
       {modelFileKnown && (!modelFileAvailable || missing.length > 0) && (
         <p className="absolute bottom-3 left-3 max-w-md rounded-control bg-raised px-3 py-2 text-caption text-secondary">
           {!modelFileAvailable
-            ? "3D model dosyası bulunamadı (public/models/hk417a1.glb). Parçalar kutu olarak gösteriliyor."
-            : `Modelde eksik parça: ${missing.join(", ")}. Yer tutucu kutuyla gösteriliyor.`}
+            ? t("stage.noModel")
+            : t("stage.missingParts", { parts: missing.join(", ") })}
         </p>
       )}
       {!presentation && (
         <p className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-3 text-caption text-tertiary">
           <span className="inline-flex items-center gap-1">
             <Icon name="mouseDrag" />
-            Döndür
+            {t("stage.rotate")}
           </span>
           <span className="inline-flex items-center gap-1">
             <Icon name="mouseWheel" />
-            Yakınlaştır
+            {t("stage.zoom")}
           </span>
         </p>
       )}

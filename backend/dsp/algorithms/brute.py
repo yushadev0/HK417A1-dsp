@@ -33,6 +33,8 @@ PARAMS = (
         maximum=50_000_000,
         advanced=True,
         description="Geçerli sıra sayısı bunu aşarsa çalışma reddedilir.",
+        label_en="Maximum sequences",
+        description_en="The run is rejected if the number of valid sequences exceeds this.",
     ),
     ParamSpec(
         "report_every",
@@ -42,6 +44,8 @@ PARAMS = (
         minimum=1,
         advanced=True,
         description="Kaç sırada bir ilerleme bildirilir (iyileşmeler her zaman bildirilir).",
+        label_en="Report interval",
+        description_en="Progress is reported every this many sequences (improvements always are).",
     ),
 )
 
@@ -104,6 +108,8 @@ SPEC = AlgorithmSpec(
     name=NAME,
     label="Brute-force",
     description="Tüm geçerli sıraları dener; kesin optimum. Diğerleri buna göre ölçülür.",
+    label_en="Brute force",
+    description_en="Tries every valid sequence; the exact optimum. Others are measured against it.",
     params=PARAMS,
     run=run,
 )

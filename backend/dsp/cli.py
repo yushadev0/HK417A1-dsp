@@ -9,7 +9,8 @@
     uv run python -m dsp.cli compare --seed 42
     uv run python -m dsp.cli watch <run_id>        # API'de çalışan bir işi canlı izle
     uv run python -m dsp.cli export                 # çevrimdışı model/algoritma kopyası
-    uv run python -m dsp.cli scenario varsayilan --title "Tüm algoritmalar"
+    uv run python -m dsp.cli scenario varsayilan --title "Tüm algoritmalar" \
+        --title-en "All algorithms"
 """
 
 from __future__ import annotations
@@ -112,6 +113,8 @@ def _parser() -> argparse.ArgumentParser:
     scenario.add_argument("id", help="Senaryo kimliği (dosya adı), ör. varsayilan")
     scenario.add_argument("--title", required=True, help="Arayüzde görünen başlık")
     scenario.add_argument("--description", default="")
+    scenario.add_argument("--title-en", default="", help="İngilizce başlık")
+    scenario.add_argument("--description-en", default="", help="İngilizce açıklama")
     _add_problem_args(scenario)
     _add_budget_arg(scenario)
     scenario.add_argument("--out-dir", type=Path, default=SCENARIO_DIR)
@@ -358,7 +361,13 @@ def _scenario(args: argparse.Namespace) -> int:
 
     out_dir: Path = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
-    scenario = Scenario(id=args.id, title=args.title, description=args.description, state=state)
+    texts = {
+        "title": args.title,
+        "description": args.description,
+        "title_en": args.title_en,
+        "description_en": args.description_en,
+    }
+    scenario = Scenario(id=args.id, **texts, state=state)
     _write_json(out_dir / f"{args.id}.json", scenario.model_dump(mode="json"))
 
     index_path = out_dir / "index.json"
@@ -367,9 +376,7 @@ def _scenario(args: argparse.Namespace) -> int:
         if index_path.exists()
         else ScenarioIndex(scenarios=[])
     )
-    entry = ScenarioIndexEntry(
-        id=args.id, title=args.title, description=args.description, file=f"{args.id}.json"
-    )
+    entry = ScenarioIndexEntry(id=args.id, **texts, file=f"{args.id}.json")
     others = [e for e in index.scenarios if e.id != args.id]
     position = next((i for i, e in enumerate(index.scenarios) if e.id == args.id), len(others))
     others.insert(position, entry)

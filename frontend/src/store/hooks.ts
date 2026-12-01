@@ -10,6 +10,7 @@ import { useReducedMotion } from "../ui/useReducedMotion";
 import { useAppStore } from "./appStore";
 import { usePlaybackStore } from "./playbackStore";
 import { useRunStore } from "./runStore";
+import { useT } from "../i18n";
 
 /** Kayıt oynatmada yakınsama eğrilerini birkaç saniyede kademeli çizer (canlı akışı taklit). */
 export function useReplayReveal(): void {
@@ -141,10 +142,11 @@ export function usePresentationFullscreen(): void {
   }, [setPresentation]);
 }
 
-/** Parça kimliği → Türkçe ad. */
+/** Parça kimliği → seçili dildeki ad. */
 export function usePartNames(model: ModelOut | undefined): Record<string, string> {
+  const { pick } = useT();
   return useMemo(
-    () => Object.fromEntries((model?.parts ?? []).map((p) => [p.id, p.name])),
-    [model],
+    () => Object.fromEntries((model?.parts ?? []).map((p) => [p.id, pick(p.name, p.name_en)])),
+    [model, pick],
   );
 }

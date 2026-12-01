@@ -52,6 +52,7 @@ class PathSegmentOut(_Model):
 class PartOut(_Model):
     id: str
     name: str
+    name_en: str
     branch: str | None
     after: list[str]
     disassembly_time: float
@@ -67,6 +68,7 @@ class PartOut(_Model):
 class HingeOut(_Model):
     node: str = Field(description="GLB node adı (parça değil); pivot node'un orijinidir")
     name: str
+    name_en: str
     opens_with: str = Field(description="Bu parça söküldükçe açılır, takıldıkça kapanır")
     axis: tuple[float, float, float] = Field(description="Dönme ekseni (ebeveyn eksenlerinde)")
     angle: float = Field(description="Tam açık konumda dönme açısı, derece")
@@ -81,7 +83,9 @@ class HingeOut(_Model):
 class ModelOut(_Model):
     name: str
     assumption: str
+    assumption_en: str
     branches: dict[str, str]
+    branches_en: dict[str, str]
     tools: list[str]
     orientations: list[str]
     penalties: Penalties
@@ -101,6 +105,7 @@ class ModelOut(_Model):
 class ParamSchema(_Model):
     name: str
     label: str
+    label_en: str
     kind: Literal["int", "float", "str"]
     default: ParamValue
     minimum: float | None = None
@@ -108,6 +113,7 @@ class ParamSchema(_Model):
     choices: list[str] | None = None
     advanced: bool = False
     description: str = ""
+    description_en: str = ""
     presentation: ParamValue | None = Field(
         default=None, description="Sunum bütçesinde kullanılan değer (yoksa varsayılan)"
     )
@@ -116,7 +122,9 @@ class ParamSchema(_Model):
 class AlgorithmInfo(_Model):
     name: str
     label: str
+    label_en: str
     description: str
+    description_en: str
     params: list[ParamSchema]
 
 
@@ -266,6 +274,8 @@ class Scenario(_Model):
     id: str
     title: str
     description: str = ""
+    title_en: str = ""
+    description_en: str = ""
     state: RunState
 
 
@@ -273,6 +283,8 @@ class ScenarioIndexEntry(_Model):
     id: str
     title: str
     description: str = ""
+    title_en: str = ""
+    description_en: str = ""
     file: str
 
 

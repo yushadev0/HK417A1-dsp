@@ -4,18 +4,24 @@
    "id": "varsayilan",
    "title": "Tüm algoritmalar",
    "description": "Kısıtlı mod, sökme + takma, sunum bütçesi, seed 42",
+   "title_en": "All algorithms",
+   "description_en": "Constrained mode, disassembly + assembly, presentation budget, seed 42",
    "file": "varsayilan.json"
   },
   {
    "id": "kisitsiz",
    "title": "Kısıtsız deney",
    "description": "Öncelik grafı kapalı, ihlal cezası 20 sn, sunum bütçesi, seed 42",
+   "title_en": "Unconstrained experiment",
+   "description_en": "Precedence graph off, violation penalty 20 s, presentation budget, seed 42",
    "file": "kisitsiz.json"
   },
   {
    "id": "tam_butce",
    "title": "Tam bütçe",
    "description": "Kısıtlı mod, sökme + takma, tam bütçe, seed 42",
+   "title_en": "Full budget",
+   "description_en": "Constrained mode, disassembly + assembly, full budget, seed 42",
    "file": "tam_butce.json"
   }
  ]

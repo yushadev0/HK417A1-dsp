@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useCancelRun, useScenario, useScenarioIndex, useStartRun } from "../api/queries";
 import type { AlgorithmInfo, ModelOut, ParamValue } from "../api/types";
+import { useT } from "../i18n";
 import { budgetSummary, buildRunRequest, expectedIterations } from "../lib/runs";
 import { useConfigStore } from "../store/configStore";
 import { useRunStore } from "../store/runStore";
@@ -9,14 +10,14 @@ import { Button, Icon, NumberField, Segmented, SectionTitle, Slider, Switch } fr
 import { AlgorithmBento } from "./AlgorithmBento";
 
 const BUDGET_OPTIONS = [
-  { value: "sunum" as const, label: "Sunum" },
-  { value: "varsayilan" as const, label: "Tam" },
+  { value: "sunum" as const, key: "params.budget.presentation" as const },
+  { value: "varsayilan" as const, key: "params.budget.full" as const },
 ];
 
 const MODE_OPTIONS = [
-  { value: "disassembly" as const, label: "Sökme" },
-  { value: "assembly" as const, label: "Takma" },
-  { value: "disassembly+assembly" as const, label: "Sökme + takma" },
+  { value: "disassembly" as const, key: "params.scope.disassembly" as const },
+  { value: "assembly" as const, key: "params.scope.assembly" as const },
+  { value: "disassembly+assembly" as const, key: "params.scope.both" as const },
 ];
 
 /**
@@ -30,6 +31,7 @@ export function ParamsPanel({
   algorithms: AlgorithmInfo[];
   model: ModelOut;
 }) {
+  const { t } = useT();
   const config = useConfigStore((s) => s.config);
   const update = useConfigStore((s) => s.update);
   const reset = useConfigStore((s) => s.reset);
@@ -80,9 +82,9 @@ export function ParamsPanel({
       <section className="flex flex-col gap-3" aria-labelledby="algoritmalar">
         <div className="flex items-baseline justify-between gap-2">
           <SectionTitle>
-            <span id="algoritmalar">Algoritmalar</span>
+            <span id="algoritmalar">{t("params.algorithms")}</span>
           </SectionTitle>
-          <span className="text-caption text-tertiary">Ayarlar için kutuya basın</span>
+          <span className="text-caption text-tertiary">{t("params.tileHint")}</span>
         </div>
         <AlgorithmBento algorithms={algorithms} model={model} config={config} running={running} />
       </section>
@@ -90,22 +92,22 @@ export function ParamsPanel({
       <section className="flex flex-col gap-4" aria-labelledby="sabitler">
         <div className="flex flex-col gap-1">
           <SectionTitle>
-            <span id="sabitler">Sabitler</span>
+            <span id="sabitler">{t("params.constants")}</span>
           </SectionTitle>
-          <p className="text-caption text-tertiary">Tüm algoritmalar için ortak.</p>
+          <p className="text-caption text-tertiary">{t("params.constantsHint")}</p>
         </div>
         <Segmented
-          label="Kapsam"
-          options={MODE_OPTIONS}
+          label={t("params.scope")}
+          options={MODE_OPTIONS.map((o) => ({ value: o.value, label: t(o.key) }))}
           value={config.mode}
           onChange={(mode) => update({ mode })}
         />
         <Switch
-          label="Öncelik kuralları"
+          label={t("params.precedence")}
           hint={
             config.constraints === "precedence"
-              ? "Yalnızca geçerli sıralar"
-              : "Deney modu: kural dışı sıralar serbest"
+              ? t("params.precedenceOn")
+              : t("params.precedenceOff")
           }
           checked={config.constraints === "precedence"}
           onChange={(v) => update({ constraints: v ? "precedence" : "none" })}
@@ -113,17 +115,17 @@ export function ParamsPanel({
         {config.constraints === "none" && (
           <>
             <Slider
-              label="İhlal cezası"
+              label={t("params.violationPenalty")}
               technical="violation_penalty"
               kind="int"
-              unit="sn"
+              unit={t("unit.seconds")}
               min={0}
               max={50}
               value={config.violationPenalty}
               onChange={(violationPenalty) => update({ violationPenalty })}
             />
             <Switch
-              label="Gövde ve namlu da sökülsün"
+              label={t("params.includeBody")}
               hint="include_body"
               checked={config.includeBody}
               onChange={(includeBody) => update({ includeBody })}
@@ -132,18 +134,18 @@ export function ParamsPanel({
         )}
         <div className="flex flex-col gap-1">
           <Segmented
-            label="Hesaplama bütçesi"
-            options={BUDGET_OPTIONS}
+            label={t("params.budget")}
+            options={BUDGET_OPTIONS.map((o) => ({ value: o.value, label: t(o.key) }))}
             value={config.budget}
             onChange={(budget) => setBudget(budget, algorithms)}
           />
           <p className="text-caption text-tertiary">
             {budgetSummary(algorithms, config.budget)}
-            {config.budget === "sunum" && " · küçük bütçe, her zaman optimum bulunmaz"}
+            {config.budget === "sunum" && t("params.budgetSmallNote")}
           </p>
         </div>
         <NumberField
-          label="Seed"
+          label={t("params.seed")}
           technical="seed"
           min={0}
           max={4294967295}
@@ -151,7 +153,7 @@ export function ParamsPanel({
           onChange={(seed) => update({ seed })}
         />
         <Button kind="plain" className="self-start" onClick={() => reset(algorithms)}>
-          Varsayılanlara dön
+          {t("params.reset")}
         </Button>
       </section>
 
@@ -160,17 +162,15 @@ export function ParamsPanel({
         {running ? (
           <Button kind="secondary" onClick={() => runId && cancel.mutate(runId)} disabled={!runId}>
             <Icon name="stop" />
-            Durdur
+            {t("params.stop")}
           </Button>
         ) : (
           <Button kind="primary" onClick={run} disabled={nothingSelected}>
             <Icon name="play" />
-            Çalıştır
+            {t("params.run")}
           </Button>
         )}
-        {nothingSelected && (
-          <p className="text-caption text-tertiary">En az bir algoritma seçin.</p>
-        )}
+        {nothingSelected && <p className="text-caption text-tertiary">{t("params.selectOne")}</p>}
         {status === "error" && error && (
           <p role="alert" className="flex items-start gap-2 text-caption text-danger">
             <Icon name="warning" className="mt-px" />
@@ -184,6 +184,7 @@ export function ParamsPanel({
 
 /** Kayıt oynatma modu: backend yokken hazır senaryolardan biri seçilip oynatılır. */
 export function ScenarioPanel() {
+  const { t, pick } = useT();
   const index = useScenarioIndex();
   const [file, setFile] = useState<string | null>(null);
   const [request, setRequest] = useState<{ file: string; nonce: number } | null>(null);
@@ -201,17 +202,15 @@ export function ScenarioPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionTitle>Hazır senaryolar</SectionTitle>
-      <p className="text-caption text-secondary">
-        Backend'e ulaşılamadı. Önceden hesaplanmış sonuçlar oynatılıyor; yeni çalışma başlatılamaz.
-      </p>
+      <SectionTitle>{t("scenario.title")}</SectionTitle>
+      <p className="text-caption text-secondary">{t("scenario.offline")}</p>
       {index.isError && (
         <p role="alert" className="flex items-start gap-2 text-caption text-danger">
           <Icon name="warning" className="mt-px" />
-          Senaryo listesi okunamadı.
+          {t("scenario.listError")}
         </p>
       )}
-      <div role="radiogroup" aria-label="Senaryo" className="flex flex-col gap-2">
+      <div role="radiogroup" aria-label={t("scenario.label")} className="flex flex-col gap-2">
         {scenarios.map((s) => {
           const active = s.file === selected;
           return (
@@ -228,10 +227,12 @@ export function ScenarioPanel() {
                   aria-hidden="true"
                   className={`h-2 w-2 rounded-full ${active ? "bg-accent" : "bg-separator"}`}
                 />
-                {s.title}
+                {pick(s.title, s.title_en)}
               </span>
               {s.description && (
-                <span className="pl-4 text-caption text-tertiary">{s.description}</span>
+                <span className="pl-4 text-caption text-tertiary">
+                  {pick(s.description, s.description_en)}
+                </span>
               )}
             </button>
           );
@@ -245,7 +246,7 @@ export function ScenarioPanel() {
         disabled={!selected}
       >
         <Icon name="play" />
-        Senaryoyu oynat
+        {t("scenario.play")}
       </Button>
     </div>
   );

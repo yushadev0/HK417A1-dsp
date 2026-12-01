@@ -1,4 +1,5 @@
 # HK417A1 sahada sökme modeli — TEK doğruluk kaynağı. Kullanıcıya görünen ad meta.name'dir.
+# İngilizce arayüz metinleri *_en alanlarındadır (name_en, assumption_en, branches_en).
 #
 # VARSAYIM: Sıra resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston
 # mimarisinden türetilmiştir. Süre ve ceza değerleri tahminidir (mümkünse bir sökme videosundan
@@ -26,11 +27,20 @@ meta:
     Sökme sırası resmi bir kılavuzdan alınmamıştır; AR-10 tipi gövde ve kısa stroklu piston
     mimarisinden türetilmiş bir varsayımdır. Süreler tahminidir. 3D modelde içte kalan küçük
     parçalar basitleştirilmiştir.
+  assumption_en: >-
+    The disassembly sequence is not taken from an official manual; it is an assumption derived
+    from the AR-10 style receiver and short-stroke piston architecture. Times are estimates.
+    Small internal parts are simplified in the 3D model.
 
 branches:
   A: Alt gövde
   B: Kapama
   C: Gaz
+
+branches_en:
+  A: Lower receiver
+  B: Bolt group
+  C: Gas system
 
 tools: [el, pim_itici, yok]
 orientations: [yan, ters, dik]
@@ -54,6 +64,7 @@ penalties:
 hinges:
   - node: ust_govde
     name: Üst gövde
+    name_en: Upper receiver
     opens_with: arka_pim
     axis: [0, 0, -1]   # arka uç yukarı kalkar
     angle: 55
@@ -65,6 +76,7 @@ hinges:
 parts:
   - id: sarjor
     name: Şarjör
+    name_en: Magazine
     branch: null
     after: []
     time: {disassembly: 3.0, assembly: 4.0}
@@ -75,6 +87,7 @@ parts:
 
   - id: arka_pim
     name: Arka sökme pimi
+    name_en: Rear takedown pin
     branch: null
     after: [sarjor]
     time: {disassembly: 4.0, assembly: 5.0}
@@ -85,6 +98,7 @@ parts:
 
   - id: tampon
     name: Tampon
+    name_en: Buffer
     branch: A
     after: [arka_pim]
     time: {disassembly: 3.0, assembly: 5.0}
@@ -97,6 +111,7 @@ parts:
 
   - id: tampon_yayi
     name: Tampon yayı
+    name_en: Buffer spring
     branch: A
     after: [tampon]
     time: {disassembly: 2.0, assembly: 4.0}
@@ -108,6 +123,7 @@ parts:
 
   - id: kapak_tasiyici
     name: Kapak taşıyıcı
+    name_en: Bolt carrier
     branch: B
     after: [arka_pim]
     time: {disassembly: 3.0, assembly: 4.0}
@@ -119,6 +135,7 @@ parts:
 
   - id: kurma_kolu
     name: Kurma kolu
+    name_en: Charging handle
     branch: B
     after: [kapak_tasiyici]
     time: {disassembly: 2.0, assembly: 3.0}
@@ -130,6 +147,7 @@ parts:
 
   - id: igne_pimi
     name: İğne tutma pimi
+    name_en: Firing pin retaining pin
     branch: B
     after: [kapak_tasiyici]
     time: {disassembly: 3.0, assembly: 4.0}
@@ -140,6 +158,7 @@ parts:
 
   - id: igne
     name: Ateşleme iğnesi
+    name_en: Firing pin
     branch: B
     after: [igne_pimi]
     time: {disassembly: 2.0, assembly: 3.0}
@@ -150,6 +169,7 @@ parts:
 
   - id: kam_pimi
     name: Kam pimi
+    name_en: Cam pin
     branch: B
     after: [kapak_tasiyici]
     time: {disassembly: 2.0, assembly: 3.0}
@@ -160,6 +180,7 @@ parts:
 
   - id: kapak
     name: Kapak (bolt)
+    name_en: Bolt
     branch: B
     after: [kam_pimi]
     time: {disassembly: 3.0, assembly: 4.0}
@@ -170,6 +191,7 @@ parts:
 
   - id: on_pim
     name: Ön pim
+    name_en: Front pivot pin
     branch: null
     after: [arka_pim]
     time: {disassembly: 4.0, assembly: 5.0}
@@ -180,6 +202,7 @@ parts:
 
   - id: el_kundagi
     name: El kundağı
+    name_en: Handguard
     branch: C
     after: [on_pim]
     time: {disassembly: 6.0, assembly: 8.0}
@@ -191,6 +214,7 @@ parts:
 
   - id: piston
     name: Piston ve piston yayı
+    name_en: Piston and piston spring
     branch: C
     after: [el_kundagi]
     time: {disassembly: 5.0, assembly: 7.0}
@@ -204,6 +228,7 @@ parts:
   # Öncelik: tüm uç parçalar ondan önce çıkmalı.
   - id: govde
     name: Gövde ve namlu
+    name_en: Receiver and barrel
     branch: null
     body: true
     after: [tampon_yayi, kurma_kolu, igne, kapak, piston]

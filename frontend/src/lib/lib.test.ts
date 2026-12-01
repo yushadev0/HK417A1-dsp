@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { AlgorithmInfo, StepCost } from "../api/types";
-import { count, parseNumberInput, percent, seconds } from "../ui/format";
+import { en, tr } from "../i18n/strings";
+import { format as formatMessage, translator, useLangStore } from "../i18n";
+import { count, multiplier, parseNumberInput, percent, seconds } from "../ui/format";
 import { palette } from "../ui/tokens";
 import { bentoLayout } from "./bento";
 import { layeredLayout } from "./graphLayout";
@@ -44,43 +46,51 @@ const step = (over: Partial<StepCost>): StepCost => ({
   ...over,
 });
 
+const text = { description: "", description_en: "" };
 const ALGORITHMS: AlgorithmInfo[] = [
-  { name: "brute", label: "Brute-force", description: "", params: [] },
+  { name: "brute", label: "Brute-force", label_en: "Brute force", ...text, params: [] },
   {
     name: "ga",
     label: "Genetik algoritma",
-    description: "",
+    label_en: "Genetic algorithm",
+    ...text,
     params: [
       {
         name: "population",
         label: "Popülasyon",
+        label_en: "Population",
         kind: "int",
         default: 60,
         advanced: false,
-        description: "",
+        ...text,
         presentation: 20,
       },
       {
         name: "generations",
         label: "Nesil",
+        label_en: "Generations",
         kind: "int",
         default: 200,
         advanced: false,
-        description: "",
+        ...text,
         presentation: 30,
       },
       {
         name: "elite_count",
         label: "Elit",
+        label_en: "Elite",
         kind: "int",
         default: 3,
         advanced: false,
-        description: "",
+        ...text,
       },
     ],
   },
-  { name: "aco", label: "Karınca kolonisi", description: "", params: [] },
+  { name: "aco", label: "Karınca kolonisi", label_en: "Ant colony", ...text, params: [] },
 ];
+
+// Testler varsayılan olarak Türkçe çalışır; İngilizce testler dili kendisi verir.
+beforeEach(() => useLangStore.getState().setLang("tr"));
 
 describe("format", () => {
   it("Türkçe sayı biçimi", () => {
@@ -88,6 +98,37 @@ describe("format", () => {
     expect(seconds(0.391, 2)).toBe("0,39 sn");
     expect(percent(0.023)).toBe("%2,3");
     expect(count(138600)).toBe("138.600");
+    expect(multiplier(0.5)).toBe("0,5×");
+  });
+
+  it("İngilizce sayı biçimi", () => {
+    expect(seconds(184.5, 1, "en")).toBe("184.5 s");
+    expect(percent(0.023, "en")).toBe("2.3%");
+    expect(count(138600, "en")).toBe("138,600");
+    expect(multiplier(0.5, "en")).toBe("0.5×");
+  });
+});
+
+describe("i18n", () => {
+  it("iki sözlük aynı anahtarları ve aynı yer tutucuları taşır", () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(tr).sort());
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const key of Object.keys(tr) as (keyof typeof tr)[]) {
+      expect(holes(en[key]), key).toEqual(holes(tr[key]));
+    }
+  });
+
+  it("yer tutucular dolar, dil değişince metin değişir", () => {
+    expect(formatMessage("tr", "analysis.violations", { count: 2 })).toBe("2 ihlal");
+    expect(formatMessage("en", "analysis.violations", { count: 2 })).toBe("2 violations");
+    useLangStore.getState().setLang("en");
+    expect(seconds(1)).toBe("1.0 s");
+  });
+
+  it("veriden gelen iki dilli alan: İngilizcesi yoksa Türkçesi", () => {
+    expect(translator("en").pick("Şarjör", "Magazine")).toBe("Magazine");
+    expect(translator("en").pick("Şarjör", "")).toBe("Şarjör");
+    expect(translator("tr").pick("Şarjör", "Magazine")).toBe("Şarjör");
   });
 });
 
@@ -103,6 +144,13 @@ describe("parseNumberInput", () => {
     expect(parseNumberInput("-3", "float", 0, 1)).toBe(0);
     expect(parseNumberInput("abc", "int", 0, 10)).toBeNull();
     expect(parseNumberInput("", "int", 0, 10)).toBeNull();
+  });
+
+  it("İngilizce yazım: binlik virgül, ondalık nokta; tek virgül yine ondalık", () => {
+    expect(parseNumberInput("1,000", "int", 4, 5000, "en")).toBe(1000);
+    expect(parseNumberInput("1,000.5", "float", 0, 5000, "en")).toBe(1000.5);
+    expect(parseNumberInput("0,25", "float", 0, 1, "en")).toBe(0.25);
+    expect(parseNumberInput("7 s", "int", 0, 50, "en")).toBe(7);
   });
 });
 
@@ -251,6 +299,15 @@ describe("runs", () => {
     expect(presetSummary("ga_elitizmli", config, model)).toBe("20 birey · 30 nesil · 3 elit");
     expect(presetSummary("brute", { ...config, constraints: "none" }, model)).toBe(
       "Kısıtsız modda kapalı",
+    );
+    const english = translator("en");
+    expect(presetSummary("brute", config, model, english)).toBe("All 138,600 sequences");
+    expect(presetSummary("ga_elitizmli", config, model, english)).toBe(
+      "20 individuals · 30 generations · 3 elite",
+    );
+    expect(labelStyle("aco", {}, ALGORITHMS, palette, english).name).toBe("Ant colony");
+    expect(labelStyle("ga", { elite_count: 0 }, ALGORITHMS, palette, english).name).toBe(
+      "GA · non-elitist",
     );
   });
 
