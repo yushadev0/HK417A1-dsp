@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
 import "./index.css";
+import { ScreenGate } from "./ui/ScreenGate";
 import { applyTokens } from "./ui/tokens";
 
 applyTokens(false);
@@ -18,7 +19,9 @@ if (!root) throw new Error("#root bulunamadı");
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <ScreenGate>
+        <App />
+      </ScreenGate>
     </QueryClientProvider>
   </StrictMode>,
 );
