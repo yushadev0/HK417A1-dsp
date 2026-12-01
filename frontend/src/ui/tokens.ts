@@ -6,7 +6,8 @@
  * Tema açık: model siyah olduğu için koyu zeminde kayboluyordu.
  *
  * Kontrast (WCAG, metin): primary 17,8:1 · secondary 8,0:1 · tertiary 6,4:1 (surface);
- * en düşük tertiary/stage 4,8:1; vurgu metni 5,6:1; vurgu üstü beyaz 5,6:1.
+ * en düşük tertiary/stage 4,8:1; vurgu metni 5,6:1; vurgu üstü beyaz 5,6:1;
+ * seçili sekme üstü beyaz 10,5:1 (dolgu/zemin 9,2:1).
  */
 
 export type AlgorithmColorKey = "brute" | "greedy" | "ga" | "aco";
@@ -30,6 +31,9 @@ export interface Palette {
   highlight: string;
   /** Model dosyası yoksa yer tutucu kutular. */
   placeholder: string;
+  /** Seçici (segmented) aktif sekmesi: koyu dolgu, beyaz yazı. Vurgu rengi değil; o birincil eyleme ayrılmış. */
+  selected: string;
+  onSelected: string;
   /** Anahtar (switch) topuzu ve kapalı ray. */
   knob: string;
   switchOff: string;
@@ -51,6 +55,8 @@ export const palette: Palette = {
   stage: "#DDE1E6",
   highlight: "#F2A21B",
   placeholder: "#8A9099",
+  selected: "#3A4048",
+  onSelected: "#FFFFFF",
   knob: "#FFFFFF",
   switchOff: "#AEB4BC",
   algorithms: { brute: "#4E545D", greedy: "#7346D1", ga: "#1F68C9", aco: "#0B7D55" },

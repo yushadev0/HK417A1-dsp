@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AlgorithmInfo, StepCost } from "../api/types";
 import { count, parseNumberInput, percent, seconds } from "../ui/format";
 import { palette } from "../ui/tokens";
+import { bentoLayout } from "./bento";
 import { layeredLayout } from "./graphLayout";
 import {
   activePenalties,
@@ -24,6 +25,7 @@ import {
   defaultConfig,
   expectedIterations,
   labelStyle,
+  presetSummary,
 } from "./runs";
 import { firstReach, toCurve, yDomain } from "./series";
 import { shortcutFor } from "./shortcuts";
@@ -241,6 +243,17 @@ describe("runs", () => {
     expect([request.violation_penalty, request.include_body]).toEqual([5, true]);
   });
 
+  it("algoritma kutusu özeti", () => {
+    const config = defaultConfig(ALGORITHMS);
+    const model = { parts: [], valid_sequence_count: 138600 };
+    expect(presetSummary("brute", config, model)).toBe("138.600 sıranın tümü");
+    expect(presetSummary("ga_elitizmsiz", config, model)).toBe("20 birey · 30 nesil");
+    expect(presetSummary("ga_elitizmli", config, model)).toBe("20 birey · 30 nesil · 3 elit");
+    expect(presetSummary("brute", { ...config, constraints: "none" }, model)).toBe(
+      "Kısıtsız modda kapalı",
+    );
+  });
+
   it("beklenen iterasyon, görünen ad ve en iyi etiket", () => {
     expect(expectedIterations("ga", { generations: 200 }, undefined)).toBe(200);
     expect(expectedIterations("greedy", {}, undefined)).toBe(1);
@@ -268,6 +281,25 @@ describe("runs", () => {
         { label: "aco", result: null },
       ]),
     ).toBe("brute");
+  });
+});
+
+describe("bentoLayout", () => {
+  const items = ["a", "b", "c", "d", "e"] as const;
+  const grid = (expanded: (typeof items)[number] | null) =>
+    Object.fromEntries(
+      [...bentoLayout(items, expanded)].map(([k, c]) => [k, `${c.row}.${c.col}×${c.span}`]),
+    );
+
+  it("kapalıyken ikişer dizilir, tek kalan son kutu satırı doldurur", () => {
+    expect(grid(null)).toEqual({ a: "1.1×1", b: "1.2×1", c: "2.1×1", d: "2.2×1", e: "3.1×2" });
+  });
+
+  it("açılan kutu kendi satırında büyür; üstündekiler oynamaz", () => {
+    // Sağ sütundaki d açılınca 2. satırda kalır; satır arkadaşı c alta kayar.
+    expect(grid("d")).toEqual({ a: "1.1×1", b: "1.2×1", d: "2.1×2", c: "3.1×1", e: "3.2×1" });
+    expect(grid("a")).toEqual({ a: "1.1×2", b: "2.1×1", c: "2.2×1", d: "3.1×1", e: "3.2×1" });
+    expect(grid("e")).toEqual(grid(null));
   });
 });
 

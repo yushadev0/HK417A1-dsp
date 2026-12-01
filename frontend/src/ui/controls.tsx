@@ -124,7 +124,7 @@ export function Segmented<T extends string | number>({
               aria-checked={active}
               disabled={disabled}
               onClick={() => onChange(o.value)}
-              className={`inline-flex min-h-7 flex-1 items-center justify-center gap-1.5 rounded-[6px] px-2 py-0.5 text-caption font-medium transition-colors duration-200 disabled:cursor-not-allowed ${active ? "bg-raised text-primary" : "text-secondary enabled:hover:text-primary"}`}
+              className={`inline-flex min-h-7 flex-1 items-center justify-center gap-1.5 rounded-[6px] px-2 py-0.5 text-caption font-medium transition-colors duration-200 disabled:cursor-not-allowed ${active ? "bg-selected text-on-selected" : "text-secondary enabled:hover:bg-raised enabled:hover:text-primary"}`}
             >
               {o.label}
               {o.shortcut && <Kbd k={o.shortcut} />}

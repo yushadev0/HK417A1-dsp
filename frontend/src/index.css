@@ -13,6 +13,8 @@
   --color-on-accent: var(--t-on-accent);
   --color-danger: var(--t-danger);
   --color-stage: var(--t-stage);
+  --color-selected: var(--t-selected);
+  --color-on-selected: var(--t-on-selected);
   --color-knob: var(--t-knob);
   --color-switch-off: var(--t-switch-off);
 

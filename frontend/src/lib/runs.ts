@@ -120,6 +120,38 @@ export function isPresetAvailable(label: PresetLabel, constraints: Constraints):
   return !(label === "brute" && constraints === "none");
 }
 
+/**
+ * Algoritma kutusunda bir bakışta okunacak özet: o koşunun en belirleyici parametreleri.
+ * Yalnızca yapılandırmadaki değerleri biçimler; hesap yapmaz.
+ */
+export function presetSummary(
+  label: PresetLabel,
+  config: RunConfig,
+  model: Pick<ModelOut, "parts" | "valid_sequence_count"> | undefined,
+): string {
+  if (!isPresetAvailable(label, config.constraints)) return "Kısıtsız modda kapalı";
+  const preset = RUN_PRESETS.find((p) => p.label === label);
+  const params = preset ? (config.params[preset.algorithm] ?? {}) : {};
+  const n = (key: string) => intFormat.format(Number(params[key] ?? 0));
+  switch (label) {
+    case "brute":
+      return `${intFormat.format(model?.valid_sequence_count ?? 0)} sıranın tümü`;
+    case "greedy": {
+      const start = String(params["start"] ?? "");
+      const part = model?.parts.find((p) => p.id === start);
+      return part ? `${part.name} ile başlar` : "Başlangıç otomatik";
+    }
+    case "ga_elitizmsiz":
+      return `${n("population")} birey · ${n("generations")} nesil`;
+    case "ga_elitizmli":
+      return `${n("population")} birey · ${n("generations")} nesil · ${intFormat.format(config.eliteCount)} elit`;
+    case "aco":
+      return `${n("ants")} karınca · ${n("iterations")} iterasyon`;
+  }
+}
+
+const intFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+
 export function buildRunRequest(config: RunConfig): RunRequest {
   const algorithms = RUN_PRESETS.filter(
     (p) => config.enabled[p.label] && isPresetAvailable(p.label, config.constraints),

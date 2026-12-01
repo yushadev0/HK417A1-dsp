@@ -1,29 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { useCancelRun, useScenario, useScenarioIndex, useStartRun } from "../api/queries";
-import type { AlgorithmInfo, ModelOut, ParamSchema, ParamValue } from "../api/types";
-import {
-  budgetSummary,
-  buildRunRequest,
-  expectedIterations,
-  isPresetAvailable,
-  labelStyle,
-  RUN_PRESETS,
-  type RunConfig,
-} from "../lib/runs";
+import type { AlgorithmInfo, ModelOut, ParamValue } from "../api/types";
+import { budgetSummary, buildRunRequest, expectedIterations } from "../lib/runs";
 import { useConfigStore } from "../store/configStore";
-import { palette } from "../ui/tokens";
 import { useRunStore } from "../store/runStore";
-import {
-  Button,
-  Disclosure,
-  Icon,
-  NumberField,
-  Segmented,
-  SectionTitle,
-  Slider,
-  Switch,
-} from "../ui/controls";
+import { Button, Icon, NumberField, Segmented, SectionTitle, Slider, Switch } from "../ui/controls";
+import { AlgorithmBento } from "./AlgorithmBento";
 
 const BUDGET_OPTIONS = [
   { value: "sunum" as const, label: "Sunum" },
@@ -36,6 +19,10 @@ const MODE_OPTIONS = [
   { value: "disassembly+assembly" as const, label: "Sökme + takma" },
 ];
 
+/**
+ * Canlı mod paneli: üstte algoritma kutuları (her biri kendi parametreleriyle), altında tüm
+ * algoritmalar için ortak sabitler, en altta panele yapışık "Çalıştır".
+ */
 export function ParamsPanel({
   algorithms,
   model,
@@ -45,7 +32,6 @@ export function ParamsPanel({
 }) {
   const config = useConfigStore((s) => s.config);
   const update = useConfigStore((s) => s.update);
-  const setEnabled = useConfigStore((s) => s.setEnabled);
   const reset = useConfigStore((s) => s.reset);
   const setBudget = useConfigStore((s) => s.setBudget);
   const status = useRunStore((s) => s.status);
@@ -90,36 +76,24 @@ export function ParamsPanel({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-8">
       <section className="flex flex-col gap-3" aria-labelledby="algoritmalar">
-        <SectionTitle>
-          <span id="algoritmalar">Algoritmalar</span>
-        </SectionTitle>
-        {RUN_PRESETS.map((preset) => {
-          const style = labelStyle(
-            preset.algorithm,
-            "fixed" in preset ? preset.fixed : { elite_count: config.eliteCount },
-            algorithms,
-            palette,
-          );
-          const available = isPresetAvailable(preset.label, config.constraints);
-          return (
-            <Switch
-              key={preset.label}
-              label={style.name}
-              hint={available ? preset.label : "Kısıtsız modda kapalı (13! sıra)"}
-              checked={available && config.enabled[preset.label]}
-              disabled={!available || running}
-              onChange={(v) => setEnabled(preset.label, v)}
-            />
-          );
-        })}
+        <div className="flex items-baseline justify-between gap-2">
+          <SectionTitle>
+            <span id="algoritmalar">Algoritmalar</span>
+          </SectionTitle>
+          <span className="text-caption text-tertiary">Ayarlar için kutuya basın</span>
+        </div>
+        <AlgorithmBento algorithms={algorithms} model={model} config={config} running={running} />
       </section>
 
-      <section className="flex flex-col gap-4" aria-labelledby="problem">
-        <SectionTitle>
-          <span id="problem">Problem</span>
-        </SectionTitle>
+      <section className="flex flex-col gap-4" aria-labelledby="sabitler">
+        <div className="flex flex-col gap-1">
+          <SectionTitle>
+            <span id="sabitler">Sabitler</span>
+          </SectionTitle>
+          <p className="text-caption text-tertiary">Tüm algoritmalar için ortak.</p>
+        </div>
         <Segmented
           label="Kapsam"
           options={MODE_OPTIONS}
@@ -176,19 +150,13 @@ export function ParamsPanel({
           value={config.seed}
           onChange={(seed) => update({ seed })}
         />
-      </section>
-
-      <Disclosure title="Parametreler">
-        <AlgorithmParams algorithms={algorithms} config={config} model={model} advanced={false} />
-      </Disclosure>
-      <Disclosure title="Gelişmiş">
-        <AlgorithmParams algorithms={algorithms} config={config} model={model} advanced />
-        <Button kind="plain" onClick={() => reset(algorithms)}>
+        <Button kind="plain" className="self-start" onClick={() => reset(algorithms)}>
           Varsayılanlara dön
         </Button>
-      </Disclosure>
+      </section>
 
-      <div className="flex flex-col gap-2">
+      {/* Panel kaydırılsa da birincil eylem görünür kalır. -bottom-4: aside'ın p-4 boşluğunu da örter. */}
+      <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto flex flex-col gap-2 bg-surface px-4 pt-3 pb-4">
         {running ? (
           <Button kind="secondary" onClick={() => runId && cancel.mutate(runId)} disabled={!runId}>
             <Icon name="stop" />
@@ -212,123 +180,6 @@ export function ParamsPanel({
       </div>
     </div>
   );
-}
-
-function AlgorithmParams({
-  algorithms,
-  config,
-  model,
-  advanced,
-}: {
-  algorithms: AlgorithmInfo[];
-  config: RunConfig;
-  model: ModelOut;
-  advanced: boolean;
-}) {
-  const setParam = useConfigStore((s) => s.setParam);
-  const update = useConfigStore((s) => s.update);
-
-  return (
-    <>
-      {algorithms.map((algo) => {
-        const params = algo.params.filter(
-          (p) => p.advanced === advanced && p.name !== "elite_count",
-        );
-        const showElite = !advanced && algo.name === "ga";
-        if (params.length === 0 && !showElite) return null;
-        return (
-          <div key={algo.name} className="flex flex-col gap-3">
-            <h3 className="text-body font-medium text-secondary">{algo.label}</h3>
-            {params.map((p) => (
-              <ParamControl
-                key={p.name}
-                spec={p}
-                value={config.params[algo.name]?.[p.name] ?? p.default}
-                model={model}
-                constraints={config.constraints}
-                onChange={(v) => setParam(algo.name, p.name, v)}
-              />
-            ))}
-            {showElite && (
-              <Slider
-                label="Elit birey sayısı (elitizmli GA)"
-                technical="elite_count"
-                kind="int"
-                min={1}
-                max={eliteMax(algo)}
-                value={config.eliteCount}
-                onChange={(eliteCount) => update({ eliteCount })}
-              />
-            )}
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-function eliteMax(algo: AlgorithmInfo): number {
-  return algo.params.find((p) => p.name === "elite_count")?.maximum ?? 10;
-}
-
-function ParamControl({
-  spec,
-  value,
-  model,
-  constraints,
-  onChange,
-}: {
-  spec: ParamSchema;
-  value: ParamValue;
-  model: ModelOut;
-  constraints: RunConfig["constraints"];
-  onChange: (value: ParamValue) => void;
-}) {
-  if (spec.kind === "str") {
-    // Açgözlü başlangıç kuralı: otomatik veya bir parça (kısıtlı modda yalnızca baştakiler).
-    const parts = model.parts.filter(
-      (p) => !p.body && (constraints === "none" || p.after.length === 0),
-    );
-    return (
-      <label className="flex items-center justify-between gap-3">
-        <span>
-          <span className="text-body text-primary">{spec.label}</span>
-          <span className="ml-2 text-caption text-tertiary">{spec.name}</span>
-        </span>
-        <select
-          value={String(value)}
-          onChange={(e) => onChange(e.target.value)}
-          className="h-9 rounded-control bg-bg px-2 text-body text-primary"
-        >
-          <option value={String(spec.default)}>Otomatik</option>
-          {parts.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  }
-  const min = spec.minimum ?? 0;
-  const max = spec.maximum ?? Math.max(Number(spec.default) * 4, min + 1);
-  return (
-    <Slider
-      label={spec.label}
-      technical={spec.name}
-      kind={spec.kind}
-      min={min}
-      max={max}
-      step={spec.kind === "float" ? niceStep(min, max) : 1}
-      value={Number(value)}
-      onChange={onChange}
-    />
-  );
-}
-
-function niceStep(min: number, max: number): number {
-  const range = max - min;
-  return range <= 1 ? 0.01 : range <= 10 ? 0.1 : 1;
 }
 
 /** Kayıt oynatma modu: backend yokken hazır senaryolardan biri seçilip oynatılır. */
