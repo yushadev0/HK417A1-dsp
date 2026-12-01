@@ -1,0 +1,19 @@
+# Yayın: yusa.app/hk417a1. Dış nginx /hk417a1/ → 127.0.0.1:8040 (web).
+# Not: frontend/public/models/hk417a1.glb repoda yoktur (lisans); derlemeden önce yerinde olmalı.
+name: hk417a1
+
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BASE_PATH: /hk417a1/
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8040:80"

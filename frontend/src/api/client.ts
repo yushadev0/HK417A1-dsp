@@ -87,8 +87,11 @@ export function cancelRun(runId: string): Promise<RunState> {
   return request(`${API_URL}/runs/${runId}`, { method: "DELETE" });
 }
 
+/** API adresi göreli de olabilir (yayında `/hk417a1/api`); ws/wss sayfanın adresinden türetilir. */
 export function streamUrl(runId: string): string {
-  return `${API_URL.replace(/^http/, "ws")}/runs/${runId}/stream`;
+  const url = new URL(`${API_URL}/runs/${runId}/stream`, window.location.href);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  return url.toString();
 }
 
 /** GLB gerçekten var mı? (Vite, eksik dosya için index.html dönebilir.) */
