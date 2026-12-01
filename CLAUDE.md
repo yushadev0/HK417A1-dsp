@@ -61,6 +61,13 @@ frontend/
 - Takma grafı ayrı yazılmaz; sökme grafının kenarları ters çevrilerek üretilir.
 - Sökme yönü vektörü ve mesafesi YAML'da tutulur, Blender'da değil.
 
+## İki dil (Türkçe / İngilizce)
+
+- Arayüz iki dillidir. Yeni bir arayüz metni `frontend/src/i18n/strings.ts`'e **iki dilde birden** eklenir (`en` sözlüğü eksik anahtarda derlenmez); bileşende `useT()` ile okunur. Bileşene düz metin yazma.
+- Veriden gelen görünen adların İngilizcesi verinin yanındadır: YAML'da `name_en`, `assumption_en`, `branches_en`; algoritma ve parametre tanımlarında `label_en`, `description_en`; senaryolarda `title_en`, `description_en`. Yeni parça, parametre veya senaryo eklerken bunları da yaz (backend testi eksik İngilizceyi yakalar). Frontend'de `pick(tr, en)` ile seçilir.
+- Sayılar `ui/format.ts` ile dile göre biçimlenir (`184,5 sn` / `184.5 s`).
+- Kod yorumları, `docs/` ve backend hata mesajları Türkçe kalır. README İngilizcedir; Türkçesi `README.tr.md`'dir ve ikisi birlikte güncellenir.
+
 ## Backend kuralları
 
 - Python 3.11+, tam tip ipuçları, Ruff ile format. Global değiştirilebilir durum yok.
@@ -97,7 +104,7 @@ Temel ilke: **Model sahnenin yıldızıdır, arayüz ona hizmet eder.** İzleyic
 
 **Netlik**
 - Her ekranda tek bir birincil eylem vardır (ör. "Çalıştır"). Birincil buton tek ve belirgin; diğerleri ikincil stilde.
-- Her kontrolün kısa, Türkçe bir etiketi vardır. Teknik parametre adları (`elite_count`) etiketin altında küçük ve ikincil renkte gösterilebilir.
+- Her kontrolün kısa bir etiketi vardır (Türkçe ve İngilizce). Teknik parametre adları (`elite_count`) etiketin altında küçük ve ikincil renkte gösterilebilir.
 - Sayılar tabular (eşit genişlikli) rakamlarla, birimiyle yazılır: `184,5 sn`, `%2,3`.
 - Durum her zaman görünür: çalışıyor, bitti, hata, kayıt oynatma.
 
